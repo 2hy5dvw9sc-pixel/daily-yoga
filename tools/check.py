@@ -25,7 +25,7 @@ for (S.level=0;S.level<5;S.level++) for (S.mins of [5,10,15,20]) for (const mood
 [S.level,S.mins]=keep; return n+' plans, shortest '+min+' poses, problems: '+(bad.length?bad.length+' '+JSON.stringify(bad.slice(0,3)):'none') }"""
 
 SHEET = """() => { const d=document.createElement('div'); d.id='sheet';
-d.style.cssText='position:absolute;top:0;left:0;z-index:9;width:900px;display:grid;grid-template-columns:repeat(5,1fr);gap:10px;padding:14px;background:#ffc9b0;color:#2b1a4a;font:600 14px sans-serif;text-align:center';
+d.style.cssText='position:absolute;top:0;left:0;z-index:9;width:1200px;display:grid;grid-template-columns:repeat(8,1fr);gap:10px;padding:14px;background:#ffc9b0;color:#2b1a4a;font:600 13px sans-serif;text-align:center';
 document.body.append(d); window.sheet=Object.keys(yoga.X).map(id=>{const c=document.createElement('div'),b=document.createElement('div'),l=document.createElement('span');l.textContent=yoga.X[id].n;c.append(b,l);d.append(c);const o=yoga.figure(id,b);o.seen=false;return o}) }"""
 
 with sync_playwright() as p:
@@ -54,6 +54,10 @@ with sync_playwright() as p:
             hard = pg.evaluate("[...document.querySelectorAll('#list h3')].map(h=>h.textContent)")
             assert len(hard) == len(set(hard)) and len(hard) >= 6, (name, d, hard)
         print(name, "routines ok, overflow", pg.evaluate("document.documentElement.scrollWidth-innerWidth"))
+    print(pg.evaluate("(()=>{const k=Object.keys(yoga.X),t=k.filter(i=>!yoga.asks(i)),u=new Set(yoga.R.flatMap(d=>d[2]).flatMap(l=>l.split(' ')));return k.length+' poses, not in any routine: '+k.filter(i=>!u.has(i)).join(' ')+', above level: '+yoga.R.flatMap(d=>d[2].flatMap((l,n)=>l.split(' ').filter(i=>!yoga.X[i]||yoga.lv(i)>n))).join(' ')})()"))
+    pg.fill("#find", "hips"); pg.select_option("#flv", "0")
+    print("search hips, novice:", pg.evaluate("[...document.querySelectorAll('#grid h3')].map(h=>h.textContent).join(', ')"))
+    pg.fill("#find", "zzz"); print("no match note shown:", pg.is_visible("#none")); pg.fill("#find", ""); pg.select_option("#flv", "")
     print(pg.evaluate(PLANS))
     pg.click("#level button:nth-child(3)")
     pg.click("#build")
@@ -90,7 +94,7 @@ with sync_playwright() as p:
     print("voice lines:", len(heard), *heard[:9], "...", heard[-1], sep="\n  ")
     fast.close()
 
-    s = b.new_page(viewport={"width": 900, "height": 900}, color_scheme="light")
+    s = b.new_page(viewport={"width": 1200, "height": 900}, color_scheme="light")
     s.goto((ROOT / "index.html").as_uri(), wait_until="domcontentloaded")
     s.evaluate(SHEET)
     s.add_style_tag(content="body>*:not(#sheet){visibility:hidden}")
@@ -106,7 +110,7 @@ with sync_playwright() as p:
     s.evaluate("""() => { for(const o of sheet){const f=yoga.X[o.id].f,i=o.id==='head'?2:Math.min(1,f.length-1);o.seen=true;o.t=f.slice(0,i+1).reduce((n,k)=>n+k[1],0)-.3} }""")
     s.wait_for_timeout(120)
     s.locator("#sheet").screenshot(path=str(DOCS / "poses.png"))
-    small = [f.resize((720, round(f.height * 720 / f.width)), Image.LANCZOS) for f in frames]
+    small = [f.resize((960, round(f.height * 960 / f.width)), Image.LANCZOS) for f in frames]
     pal = small[0].quantize(64)
     out = [f.quantize(palette=pal, dither=Image.Dither.NONE) for f in small]
     out[0].save(DOCS / "poses.gif", save_all=True, append_images=out[1:], duration=180, loop=0, optimize=True)

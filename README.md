@@ -2,17 +2,17 @@
 
 A yoga app with a different guided routine for each day of the week and an animated figure for every pose.
 
-![All 26 poses, animated](docs/poses.gif)
+![All 67 poses, animated](docs/poses.gif)
 
 ## What it does
 
 - **Five levels**: Novice, Beginner, Improver, Advanced and Guru
 - **35 routines**, one per weekday at each level, from Monday wake-up to Slow Sunday
 - **Plan builder**: say how you feel, what to work on and what to avoid, and get your own seven-day plan
-- **26 animated poses** in a library you can filter: warm up, strength, stretch, balance and calm
+- **67 animated poses** in a library you can search by name or area, and filter by level and type
 - **Guided sessions** of 5, 10, 15 or 20 minutes, with a countdown, breathing cues and automatic side switching
 - **Voice guide** that welcomes you, explains each pose and then guides your breath, using your device's own voices, with a picker to choose one by ear
-- **Pose check**: turn on the front or back camera, hold a pose and get a score out of 100 with tips. Covers 16 poses. Video is processed on the device and never saved or sent
+- **Pose check**: turn on the front or back camera, hold a pose and get a score out of 100 with tips. Covers 40 poses. Video is processed on the device and never saved or sent
 - **Optional chime** between poses, and a daily streak saved in your browser
 - Light and dark themes, and reduced-motion support
 

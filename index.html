@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Daily yoga</title>
-<meta name="claude:search" content="A yoga app with five levels from novice to guru, a different routine for each day of the week and an animated figure showing every pose. Check a pose with the camera for a score out of 100. Build a 7-day plan from your mood, focus areas and movements to avoid. Pick 5 to 20 minutes, follow a guided timer with a spoken voice guide and breathing cues, browse a pose library and keep a practice streak. Flat dawn colours with a sun and hills. Also: yoga timer, stretching routine, workout player.">
+<meta name="claude:search" content="A yoga app with five levels from novice to guru, a different routine for each day of the week and an animated figure showing every pose. Check a pose with the camera for a score out of 100. Build a 7-day plan from your mood, focus areas and movements to avoid. Pick 5 to 20 minutes, follow a guided timer with a spoken voice guide and breathing cues, search a library of more than 60 poses and keep a practice streak. Flat dawn colours with a sun and hills. Also: yoga timer, stretching routine, workout player.">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Gabarito:wght@600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#1c1433);--ink:light-dark(#2b1a4a,#f6ecf4);--soft:light-dark(#655a7a,#bfb2cf);--sky:light-dark(#ffc9b0,#33205a);--sun:light-dark(#ff7d50,#ff9a70);--far:light-dark(#f2a08c,#4a2c70);--near:light-dark(#d9727a,#5f3578);--line:light-dark(#eadfe6,#3b2d58);--act:light-dark(#2b1a4a,#ffc9b0);--on:light-dark(#fff,#2b1a4a);--mat:#12908a;--tint:light-dark(#fff0e9,#291d47);
@@ -72,8 +72,10 @@ ol .th{background:var(--tint);border-radius:12px;padding:4px}ol small{font-size:
 .grid button{text-align:left;padding:0;border-radius:18px;font-weight:400}.grid .th{background:var(--sky);border-radius:18px;padding:12px 8px 10px;margin-bottom:8px}
 .grid small{font-size:14px;color:var(--soft)}
 .note{color:var(--soft);font-size:14px;max-width:65ch;padding-block:24px 40px}
+.lib h2+p{margin-top:8px}.find{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:16px}.find input,.find select{font:16px Figtree,sans-serif;min-height:48px;border:0;border-radius:14px;padding:0 14px;background:var(--bg);color:var(--ink);width:100%}
 </style>
-<section class="lib"><div class="w sec"><h2>Every pose, moving</h2><div class="chips" id="chips" role="group" aria-label="Filter poses"></div><div class="grid" id="grid"></div></div></section>
+<section class="lib"><div class="w sec"><h2>All <span id="np"></span> poses, moving</h2><p>Tap a pose to practise it on its own.</p>
+<div class="find"><input id="find" type="search" placeholder="Try hips or lunge" aria-label="Search poses"><select id="flv" aria-label="Level"></select></div><div class="chips" id="chips" role="group" aria-label="Filter poses"></div><div class="grid" id="grid"></div><p id="none" hidden>No poses match. Try another word or level.</p></div></section>
 <p class="w note">Move within a comfortable range and stop if anything hurts. If you're pregnant, injured or managing a health condition, check with a professional first. Your streak, plan and scores are saved only in this browser. The voice comes from your own device, so it sounds different on each one.</p>
 </main>
 
@@ -202,7 +204,66 @@ headPike:{p:[-10,86],s:[-80,-80,-90],a:[[12,5],[9,5]],l:[[-45,8,-20],[-42,8,-20]
 headTuck:{p:[0,88],s:[-90,-90,-90],a:[[12,5],[9,5]],l:[[-10,60,-60],[-7,58,-60]]},
 head:{p:[0,88],s:[-90,-90,-90],a:[[12,5],[9,5]],l:[[0,175,90],[-3,175,90]]},
 handDog:{p:[-58,81],s:[-45,-45,-55],a:[[20,4],[17,4]],l:[[-104,8,-20],[-101,8,-20]]},
-hand:{p:[20,115],s:[-90,-90,-90],a:[[20,4],[17,4]],l:[[20,202,90],[17,202,90]]}
+hand:{p:[20,115],s:[-90,-90,-90],a:[[20,4],[17,4]],l:[[20,202,90],[17,202,90]]},
+pray:{p:[0,92],s:[90,90,90],a:[[17,126],[15,124]],l:[[0,5,0],[-3,5,0]]},
+tip:{p:[0,101],s:[90,90,90],a:[[6,211],[0,212]],l:[[0,14,-55],[-3,14,-55]]},
+sideUp:{p:[0,92],s:[82,64,56],a:[[45,191],[41,193]],l:[[0,5,0],[-3,5,0]]},
+kneeUp:{p:[0,92],s:[90,90,90],a:[[31,108],[29,106]],l:[[20,80,-30],[0,5,0]]},
+wide:{p:[0,80],s:[90,90,90],a:[[6,190],[-6,190]],l:[[40,5,0],[-40,5,180]]},
+goddess:{p:[0,52],s:[90,90,90],a:[[31,136],[-31,136]],l:[[40,5,0],[-40,5,180]]},
+garland:{p:[-18,22],s:[70,75,80],a:[[19,64],[17,62]],l:[[-6,5,0],[-9,5,0]]},
+eagle:{p:[-10,76],s:[82,83,86],a:[[17,150],[15,148]],l:[[0,5,0],[-2,26,-70]]},
+pyrUp:{p:[-4,80],s:[90,90,90],a:[[2,191],[-4,191]],l:[[36,5,0],[-36,5,0]]},
+pyramid:{p:[-4,80],s:[-10,-45,-55],a:[[46,5],[42,5]],l:[[36,5,0],[-36,5,0]]},
+high:{p:[4,50],s:[88,90,90],a:[[9,160],[2,161]],l:[[45,5,0],[-64,11,-60]]},
+angle:{p:[4,50],s:[20,15,12],a:[[58,12],[108,88]],l:[[45,5,0],[-66,7,-10]]},
+revwar:{p:[4,50],s:[102,115,120],a:[[6,155],[-44,58]],l:[[45,5,0],[-66,7,-10]]},
+half:{p:[0,88],s:[-18,-22,-18],a:[[56,14],[50,123]],l:[[20,5,0],[-84,106,180]]},
+split:{p:[-4,91],s:[-55,-80,-92],a:[[20,5],[16,5]],l:[[0,5,0],[-50,161,120]]},
+low:{p:[11,22.2],s:[8,8,4],a:[[60,4],[56,4]],l:[[-76,10,-62],[-74,10,-62]]},
+fplank0:{p:[10,16],s:[12,22,10],a:[[94,6],[90,6]],l:[[-76,9,-62],[-74,9,-62]]},
+fplank:{p:[11,23.4],s:[9,9,5],a:[[94,6],[90,6]],l:[[-76,10,-62],[-74,10,-62]]},
+splank:{p:[6.8,38.6],s:[19,19,17],a:[[60,4],[60,112]],l:[[-76,9,-30],[-74,11,-30]]},
+kplank:{p:[6.8,38.6],s:[19,19,8],a:[[60,4],[56,4]],l:[[0,16,200],[-74,10,-62]]},
+dog3:{p:[-18,81],s:[-45,-45,-55],a:[[60,4],[57,4]],l:[[-64,8,-20],[-82,137,120]]},
+dolphin0:{p:[-20,50],s:[-18,-18,-25],a:[[58,6],[54,6]],l:[[-62,6,180],[-59,6,180]]},
+dolphin:{p:[-10,80],s:[-62,-62,-75],a:[[44,6],[41,6]],l:[[-52,8,-20],[-49,8,-20]]},
+fstand:{p:[0,88],s:[-90,-90,-60],a:[[28,6],[25,6]],l:[[0,175,90],[-3,175,90]]},
+updog:{p:[10,12],s:[42,70,85],a:[[46,4],[42,4]],l:[[-76,6,180],[-74,6,180]]},
+sph0:{p:[0,10],s:[3,0,2],a:[[110,6],[107,6]],l:[[-86,6,180],[-84,6,180]]},
+sphinx:{p:[0,10],s:[18,45,75],a:[[76,5],[72,5]],l:[[-86,6,180],[-84,6,180]]},
+loc0:{p:[0,10],s:[3,0,2],a:[[2,8],[0,8]],l:[[-86,6,180],[-84,6,180]]},
+locust:{p:[0,11],s:[14,22,18],a:[[0,24],[-2,26]],l:[[-84,28,170],[-82,30,170]]},
+bow0:{p:[0,10],s:[6,4,5],a:[[4,20],[2,20]],l:[[-30,52,110],[-33,52,110]]},
+bow:{p:[0,12],s:[30,55,72],a:[[-12,60],[-14,60]],l:[[-14,62,120],[-17,62,120]]},
+puppy:{p:[-16,50],s:[-25,-38,-20],a:[[84,5],[80,5]],l:[[-60,6,180],[-57,6,180]]},
+tall:{p:[0,49],s:[90,90,90],a:[[7,56],[5,56]],l:[[-44,5,180],[-42,5,180]]},
+camel:{p:[4,49],s:[125,165,195],a:[[-46,25],[-44,25]],l:[[-42,5,180],[-40,5,180]]},
+gate0:{p:[0,49],s:[90,90,90],a:[[55,107],[-55,107]],l:[[-44,5,180],[72,5,0]]},
+gate:{p:[0,49],s:[70,45,40],a:[[57,50],[74,125]],l:[[-44,5,180],[72,5,0]]},
+hsplit:{p:[-20,47],s:[5,-28,-35],a:[[76,9],[73,9]],l:[[50,7,75],[-64,6,180]]},
+hsplit0:{p:[-20,47],s:[90,88,90],a:[[16,65],[14,64]],l:[[50,7,75],[-64,6,180]]},
+pig0:{p:[0,18],s:[80,92,90],a:[[24,24],[20,24]],l:[[0,6,180],[-85,6,180]]},
+pigeon:{p:[0,18],s:[20,-5,-8],a:[[104,5],[100,5]],l:[[0,6,180],[-85,6,180]]},
+king:{p:[0,18],s:[85,110,135],a:[[-30,57],[-32,57]],l:[[0,6,180],[-30,52,110]]},
+splits0:{p:[0,40],s:[90,90,90],a:[[20,44],[16,44]],l:[[76,7,75],[-78,7,180]]},
+splits:{p:[0,12],s:[90,90,90],a:[[6,122],[0,123]],l:[[87,7,75],[-87,6,180]]},
+sbend:{p:[0,13],s:[78,60,52],a:[[50,22],[51,109]],l:[[2,6,0],[-2,6,180]]},
+staff0:{p:[-30,11],s:[112,60,40],a:[[-4,24],[-8,24]],l:[[56,7,60],[54,7,60]]},
+staff:{p:[-30,11],s:[90,90,90],a:[[-34,12],[-37,12]],l:[[56,7,85],[54,7,85]]},
+twist0:{p:[0,11],s:[90,90,90],a:[[7,121],[-3,122]],l:[[30,5,0],[86,7,80]]},
+twist:{p:[0,11],s:[96,92,92],a:[[24,50],[-29,17]],l:[[30,5,0],[86,7,80]]},
+rt0:{p:[0,12],s:[125,120,110],a:[[-50,7],[-52,7]],l:[[48,5,0],[45,5,0]]},
+revtab:{p:[6,56],s:[178,178,175],a:[[-52,4],[-54,4]],l:[[50,5,0],[47,5,0]]},
+rp0:{p:[-30,11],s:[105,100,95],a:[[-58,13],[-60,13]],l:[[57,7,70],[55,7,70]]},
+revplank:{p:[-6.8,38.6],s:[161,161,165],a:[[-58,4],[-60,4]],l:[[76,10,40],[74,10,40]]},
+bug0:{p:[0,10],s:[180,180,180],a:[[-56,65],[-59,64]],l:[[44,54,60],[42,52,60]]},
+bugA:{p:[0,10],s:[180,180,180],a:[[-56,65],[-110,14]],l:[[86,18,70],[42,52,60]]},
+bugB:{p:[0,10],s:[180,180,180],a:[[-110,14],[-59,64]],l:[[44,54,60],[84,18,70]]},
+happy:{p:[0,11],s:[180,180,178],a:[[-39,62],[-41,60]],l:[[-38,68,170],[-40,66,170]]},
+legsup:{p:[0,11],s:[180,180,180],a:[[-2,5],[-4,5]],l:[[3,98,170],[1,98,170]]},
+plow:{p:[-22,66],s:[-88,-88,180],a:[[-4,44],[-7,44]],l:[[-82,9,250],[-80,9,250]]},
+fish:{p:[0,10],s:[155,185,205],a:[[1,7],[-1,7]],l:[[86,7,70],[84,7,60]]}
 };
 const I='Breathe in',O='Breathe out',H='Keep breathing';
 /* k: kind · two: has sides · f: [pose, seconds, breath, cue] · kn/el: joint bend directions */
@@ -232,31 +293,72 @@ crow:{n:'Crow',k:'Balance',f:[['squat',4,I,'Squat with your palms down and knees
 wheel:{n:'Wheel',k:'Strength',f:[['wheel0',4,I,'Lie back, hands by your ears, fingers towards your shoulders.'],['wheel',5,O,'Press through hands and feet. Come down if your lower back pinches.']]},
 shoulder:{n:'Shoulder stand',k:'Balance',f:[['tuck',4,O,'Draw your knees in. Rest your shoulders on a folded blanket.'],['shoulder',8,I,'Roll up, hands on your back, weight on your shoulders. Never turn your head.']]},
 head:{n:'Headstand',k:'Balance',kn:[-1,-1],f:[['headPike',4,I,'Forearms down, hands behind your head. Walk your feet in.'],['headTuck',4,O,'Draw your knees in slowly. Do not jump.'],['head',8,I,'Straighten your legs. Keep the weight in your forearms, not your neck.'],['headTuck',3.5,O,'Fold your knees back in to come down with control.']]},
-hand:{n:'Handstand',k:'Balance',f:[['handDog',4,I,'Start in downward dog, a wall nearby. Walk your feet in.'],['hand',6,O,'Kick up lightly. Push the floor away and squeeze your legs together.']]}
+hand:{n:'Handstand',k:'Balance',f:[['handDog',4,I,'Start in downward dog, a wall nearby. Walk your feet in.'],['hand',6,O,'Kick up lightly. Push the floor away and squeeze your legs together.']]},
+mount:{n:'Mountain',k:'Warm up',f:[['stand',4,I,'Stand tall with your feet under your hips and your weight even.'],['pray',5,O,'Bring your palms together at your chest and relax your shoulders.']]},
+side:{n:'Standing side bend',k:'Warm up',two:1,f:[['reach',4,I,'Reach both arms overhead.'],['sideUp',5,O,'Lean to one side, keeping both feet heavy.']]},
+toes:{n:'Rise on toes',k:'Balance',f:[['reach',4,O,'Stand tall with your arms up. Look at one still spot.'],['tip',5,I,'Lift your heels slowly, then lower with control.']]},
+knee:{n:'Standing knee hug',k:'Balance',two:1,f:[['stand',3.5,O,'Shift your weight onto one leg.'],['kneeUp',6,I,'Hug the other knee in and stand tall.']]},
+goddess:{n:'Goddess squat',k:'Strength',kn:[1,-1],el:[-1,1],f:[['wide',3.5,I,'Step wide, toes turned out, arms up.'],['goddess',6,O,'Bend your knees out over your toes and bend your elbows.']]},
+garland:{n:'Garland squat',k:'Stretch',f:[['stand',3.5,I,'Stand with your feet a little wider than your hips.'],['garland',7,O,'Sink into a deep squat. Rest your heels on a folded blanket if they lift.']]},
+eagle:{n:'Eagle',k:'Balance',two:1,f:[['reach',3.5,I,'Stand tall and reach up.'],['eagle',7,O,'Bend your knees, wrap one leg over the other and cross your arms in front.']]},
+pyramid:{n:'Pyramid',k:'Stretch',two:1,f:[['pyrUp',3.5,I,'Take a short step back, both legs long, arms up.'],['pyramid',7,O,'Fold over your front leg. Bend that knee as much as you need.']]},
+high:{n:'High lunge',k:'Strength',two:1,f:[['stride',3,O,'Take a long step back and lift your back heel.'],['high',7,I,'Bend your front knee and reach up, back leg strong.']]},
+angle:{n:'Extended side angle',k:'Stretch',two:1,f:[['war2',3.5,I,'Start in warrior two.'],['angle',7,O,'Lower your bottom hand towards the floor or rest your forearm on your thigh. Reach the top arm long.']]},
+revwar:{n:'Reverse warrior',k:'Stretch',two:1,f:[['war2',3.5,O,'Start in warrior two.'],['revwar',6,I,'Slide your back hand down your back leg and sweep your front arm up.']]},
+half:{n:'Half moon',k:'Balance',two:1,f:[['tri',4,O,'Start in triangle and look at the floor ahead.'],['half',6,I,'Lift your back leg and stack your hips. Use a block under your bottom hand.']]},
+split:{n:'Standing split',k:'Balance',two:1,f:[['fold',4,O,'Fold forward with your hands on the floor or blocks.'],['split',6,I,'Lift one leg behind you. Keep your standing knee soft.']]},
+low:{n:'Low plank',k:'Strength',f:[['plank',4,I,'Start in plank. Drop your knees to make it easier.'],['low',4,O,'Lower halfway with your elbows hugging your ribs.']]},
+fplank:{n:'Forearm plank',k:'Strength',f:[['fplank0',3,O,'Set your elbows under your shoulders.'],['fplank',7,I,'Lift your hips into one long line. Keep breathing.']]},
+splank:{n:'Side plank',k:'Strength',two:1,f:[['plank',3.5,O,'Start in plank.'],['splank',6,I,'Roll onto one hand, stack your feet and reach up. Lower your bottom knee for support.']]},
+kplank:{n:'Plank knee drive',k:'Strength',two:1,f:[['plank',3.5,I,'Hold a strong plank.'],['kplank',4,O,'Draw one knee towards your chest without lifting your hips high.']]},
+dog3:{n:'Three-legged dog',k:'Strength',two:1,f:[['dog',4,O,'Start in downward dog.'],['dog3',6,I,'Sweep one leg up behind you. Press evenly through both hands.']]},
+dolphin:{n:'Dolphin',k:'Strength',f:[['dolphin0',3.5,I,'Kneel with your forearms on the floor and tuck your toes.'],['dolphin',7,O,'Lift your hips up and back. Keep your head off the floor.']]},
+fstand:{n:'Forearm stand',k:'Balance',f:[['dolphin',4,I,'Start in dolphin with a wall in front of you. Walk your feet in.'],['fstand',7,O,'Float one leg up, then the other. Press your forearms down.']]},
+updog:{n:'Upward dog',k:'Stretch',f:[['prone',3.5,O,'Lie on your front with your hands by your ribs.'],['updog',5,I,'Press up until your arms are straight and your thighs lift. Keep your shoulders down.']]},
+sphinx:{n:'Sphinx',k:'Stretch',kn:[-1,-1],f:[['sph0',3.5,O,'Lie on your front with your arms ahead of you.'],['sphinx',7,I,'Slide your elbows under your shoulders and lift your chest gently.']]},
+locust:{n:'Locust',k:'Strength',kn:[-1,-1],f:[['loc0',3.5,O,'Lie on your front with your arms by your sides.'],['locust',5,I,'Lift your chest, arms and legs. Look down to keep your neck long.']]},
+bow:{n:'Bow',k:'Stretch',f:[['bow0',4,O,'Lie on your front, bend your knees and reach back for your ankles.'],['bow',5,I,'Kick your feet back into your hands to lift your chest.']]},
+puppy:{n:'Puppy pose',k:'Stretch',f:[['table',3.5,I,'Start on all fours.'],['puppy',7,O,'Walk your hands forward and melt your chest down. Keep your hips over your knees.']]},
+camel:{n:'Camel',k:'Stretch',f:[['tall',4,I,'Kneel tall with your hands on your lower back.'],['camel',6,O,'Lift your chest and lean back. Keep your hands on your back unless your heels are easy to reach.']]},
+gate:{n:'Gate',k:'Stretch',two:1,f:[['gate0',3.5,I,'Kneel and stretch one leg out to the side, arms wide.'],['gate',6,O,'Slide one hand down your long leg and reach the other arm over.']]},
+hsplit:{n:'Half splits',k:'Stretch',two:1,f:[['hsplit0',3.5,I,'From a low lunge, shift your hips back and straighten your front leg.'],['hsplit',7,O,'Fold over your front leg with a long back.']]},
+pigeon:{n:'Pigeon',k:'Stretch',two:1,f:[['pig0',4,I,'Slide one shin forward and the other leg back. Put a cushion under your hip.'],['pigeon',8,O,'Fold forward over your shin. Come out if your knee hurts.']]},
+king:{n:'King pigeon',k:'Stretch',two:1,f:[['pig0',4,O,'Start in upright pigeon with your hips level.'],['king',6,I,'Bend your back knee and reach overhead for your foot. Use a strap if you need one.']]},
+splits:{n:'Full splits',k:'Stretch',two:1,f:[['splits0',5,O,'Slide your front heel forward with your hands on blocks.'],['splits',7,I,'Lower only as far as feels steady, then lift your arms.']]},
+sbend:{n:'Seated side bend',k:'Calm',two:1,kn:[1,-1],el:[-1,1],f:[['seat2',4,I,'Sit tall and sweep your arms up.'],['sbend',5.5,O,'Lower one hand to the floor and reach the other arm over.']]},
+staff:{n:'Staff pose',k:'Calm',f:[['staff0',4,O,'Sit with your legs long and let your back round.'],['staff',6,I,'Press your hands down and grow tall. Pull your toes towards you.']]},
+twist:{n:'Seated twist',k:'Stretch',two:1,f:[['twist0',4,I,'Sit tall with one knee bent and your arms up.'],['twist',7,O,'Turn towards your bent knee. Hold it with one hand and rest the other behind you.']]},
+revtab:{n:'Reverse tabletop',k:'Strength',f:[['rt0',3.5,O,'Sit with your knees bent and your hands behind you.'],['revtab',5,I,'Press your feet down and lift your hips level with your shoulders.']]},
+revplank:{n:'Reverse plank',k:'Strength',f:[['rp0',3.5,O,'Sit with your legs long and your hands behind you.'],['revplank',5,I,'Press down and lift your hips into one long line.']]},
+bug:{n:'Dead bug',k:'Strength',f:[['bug0',3,I,'Lie on your back with your arms up and your knees over your hips.'],['bugA',4,O,'Reach one leg and the opposite arm away. Keep your lower back heavy.'],['bug0',3,I,'Come back to the middle.'],['bugB',4,O,'Now reach the other leg and arm away.']]},
+happy:{n:'Happy baby',k:'Calm',f:[['hug',4,I,'Lie back and draw your knees in.'],['happy',7,O,'Hold your feet or shins and let your knees sink beside your ribs.']]},
+legsup:{n:'Legs up',k:'Calm',el:[1,1],f:[['hug',4,I,'Lie back and draw your knees in.'],['legsup',8,O,'Float your legs up and let your arms rest. Use a wall to hold them if you like.']]},
+plow:{n:'Plow',k:'Stretch',f:[['tuck',4,O,'Lie back with your knees in and your shoulders on a folded blanket.'],['plow',7,I,'Roll up and lower your feet behind you, hands on your back. Never turn your head.']]},
+fish:{n:'Fish',k:'Stretch',el:[1,1],f:[['rest1',4,O,'Lie back with your legs long and your forearms pressing down.'],['fish',6,I,'Lift your chest. Keep almost no weight on your head.']]}
 };
 /* The first level each pose appears at, 0 novice to 4 guru. */
-const LV=['Novice','Beginner','Improver','Advanced','Guru'],NEEDS={dog:1,tree:1,war1:1,war2:1,chair:1,tri:1,flow:2,boat:2,war3:2,dancer:3,crow:3,wheel:3,shoulder:3,head:4,hand:4},lv=i=>NEEDS[i]||0;
+const LV=['Novice','Beginner','Improver','Advanced','Guru'],NEEDS={dog:1,tree:1,war1:1,war2:1,chair:1,tri:1,knee:1,garland:1,goddess:1,high:1,pyramid:1,angle:1,revwar:1,revtab:1,locust:1,fplank:1,flow:2,boat:2,war3:2,pigeon:2,dolphin:2,splank:2,low:2,updog:2,camel:2,fish:2,half:2,eagle:2,revplank:2,dog3:2,kplank:2,dancer:3,crow:3,wheel:3,shoulder:3,bow:3,plow:3,split:3,head:4,hand:4,king:4,splits:4,fstand:4},lv=i=>NEEDS[i]||0;
 /* One theme per day, Sunday first, each with five lists: novice to guru. */
 const R=[
 ['Slow Sunday','Long stretches and plenty of rest',[
- 'seat catcow child sit hug rest','seat catcow child lunge sit hug rest','seat catcow dog lunge cobra sit hug rest','seat salute dog lunge tri bridge sit shoulder rest','seat salute dog lunge dancer wheel sit head child rest']],
+ 'seat sbend catcow puppy child happy rest','seat sbend catcow lunge hsplit twist happy rest','seat catcow dog lunge pigeon twist sit happy rest','seat salute dog lunge pyramid pigeon camel plow fish rest','seat salute dog dancer lunge splits king plow fish rest']],
 ['Monday wake-up','Shake off the weekend and warm your spine',[
- 'seat catcow salute lunge child rest','seat catcow salute dog lunge child rest','seat catcow salute flow lunge cobra child rest','salute flow war1 lunge cobra wheel hug rest','salute flow war1 war3 cobra wheel hand child hug rest']],
+ 'mount side catcow salute sphinx child rest','mount side salute dog high locust child rest','seat catcow salute flow high cobra child twist rest','salute flow dog3 war1 updog camel wheel hug rest','salute flow dog3 war1 war3 updog bow hand child rest']],
 ['Strong legs','Steady strength from the ground up',[
- 'catcow salute lunge bridge hug rest','salute chair war2 lunge bridge hug rest','salute chair war1 war2 dog bridge hug rest','salute chair war1 war2 war3 dancer bridge hug rest','salute chair war1 war2 war3 dancer crow wheel hug rest']],
+ 'mount salute toes lunge bridge hug rest','salute chair goddess war2 high bridge hug rest','salute chair goddess war1 war2 angle eagle bridge rest','salute chair war1 war2 angle war3 dancer bridge hug rest','salute chair goddess war1 war3 dancer split wheel pigeon rest']],
 ['Back relief','Kind work for backs that sit all day',[
- 'seat catcow child bridge hug rest','catcow bird cobra child bridge hug rest','catcow bird cobra dog child bridge hug rest','catcow bird flow cobra dog wheel child hug rest','catcow bird flow cobra dancer wheel shoulder child hug rest']],
+ 'catcow puppy sphinx child bridge hug rest','catcow bird locust child revtab bridge hug rest','catcow bird puppy updog child camel twist hug rest','catcow bird dog locust bow child plow fish hug rest','catcow bird flow locust bow wheel child plow fish rest']],
 ['Find your balance','Steady feet, quiet mind',[
- 'seat catcow bird lunge child rest','seat salute bird tree war2 child rest','seat salute tree war3 tri dog child rest','salute dog tree war3 dancer crow child sit rest','salute flow tree war3 dancer crow head child sit rest']],
+ 'mount side toes bird gate child rest','mount toes knee tree war2 pyramid child rest','salute tree eagle war3 tri half child rest','salute tree eagle half dancer split crow child rest','salute eagle war3 half dancer split crow head child rest']],
 ['Core Friday','A strong middle, then a good stretch',[
- 'catcow bird cobra bridge hug rest','catcow bird chair dog bridge sit rest','catcow bird flow boat bridge cobra sit rest','bird flow boat war3 crow cobra bridge sit rest','flow boat war3 crow cobra wheel head child sit rest']],
+ 'catcow bird bug bridge staff hug rest','catcow bird fplank bug revtab sit hug rest','bird fplank kplank splank boat revplank sit rest','flow low kplank splank boat crow bow twist rest','flow low kplank splank crow boat fstand child sit rest']],
 ['Saturday flow','A bit of everything, one breath at a time',[
- 'seat salute lunge cobra sit rest','salute dog war1 war2 tree sit rest','salute flow war1 war2 tri tree sit rest','salute flow war2 tri dancer wheel shoulder sit rest','salute flow war1 war3 dancer crow wheel hand shoulder rest']]
+ 'seat salute lunge hsplit twist legsup rest','salute dog war2 revwar angle garland sit rest','salute flow low updog war2 half eagle pigeon rest','salute dog3 war2 half dancer dolphin wheel shoulder fish rest','salute flow low updog dancer hand fstand king shoulder rest']]
 ];
 
 /* ---------- Plan builder ----------
    T: what each pose works on | what it asks of the body, in a sensible session order. */
-const T={seat:'|',catcow:'back shoulders|knees wrists',bird:'core back balance|knees wrists',salute:'back legs|head',dog:'shoulders legs back|knees wrists head',flow:'core shoulders|wrists head',lunge:'hips legs|knees',chair:'legs core|',war1:'legs hips|',war2:'legs hips shoulders|',tri:'hips legs core|head',tree:'balance legs|balance',war3:'balance legs core|balance head',dancer:'balance hips shoulders|balance',crow:'balance core shoulders|balance wrists head',hand:'shoulders core balance|balance wrists head',head:'core shoulders balance|balance head',boat:'core|',cobra:'back shoulders|wrists front',bridge:'hips back legs|head',wheel:'back shoulders hips|wrists head',shoulder:'shoulders core|head',sit:'legs back|',child:'back hips|knees head',hug:'back hips|',rest:'|'};
+const T={seat:'|',sbend:'back shoulders|',mount:'balance|',side:'back shoulders|',catcow:'back shoulders|knees wrists',bird:'core back balance|knees wrists',puppy:'shoulders back|knees head',salute:'back legs|head',toes:'balance legs|balance',knee:'balance hips|balance',dog:'shoulders legs back|knees wrists head',dog3:'legs hips shoulders|wrists head',flow:'core shoulders|wrists head',low:'core shoulders|wrists',kplank:'core shoulders|wrists',splank:'core shoulders balance|wrists',fplank:'core shoulders|',dolphin:'shoulders core|knees head',chair:'legs core|',goddess:'legs hips|',high:'legs hips|',war1:'legs hips|',war2:'legs hips shoulders|',revwar:'legs back shoulders|',angle:'legs hips core|',tri:'hips legs core|head',pyramid:'legs back|head',half:'balance legs core|balance head',tree:'balance legs|balance',eagle:'balance legs shoulders|balance',war3:'balance legs core|balance head',split:'legs balance|balance head',dancer:'balance hips shoulders|balance',garland:'hips legs|',crow:'balance core shoulders|balance wrists head',hand:'shoulders core balance|balance wrists head',fstand:'shoulders core balance|balance head',head:'core shoulders balance|balance head',lunge:'hips legs|knees',hsplit:'legs hips|knees head',gate:'hips back|knees',splits:'legs hips|knees',pigeon:'hips back|knees',king:'hips back shoulders|knees',camel:'back shoulders hips|knees head',locust:'back legs|front',sphinx:'back|front',cobra:'back shoulders|wrists front',updog:'back shoulders|wrists front',bow:'back hips shoulders|front',boat:'core|',bug:'core|',revtab:'shoulders legs core|wrists',revplank:'core shoulders legs|wrists',bridge:'hips back legs|head',wheel:'back shoulders hips|wrists head',shoulder:'shoulders core|head',plow:'back shoulders|head',fish:'back shoulders|head',staff:'legs core|',twist:'back hips|',sit:'legs back|',child:'back hips|knees head',happy:'hips back|',hug:'back hips|',legsup:'legs|',rest:'|'};
 /* Moods: [button, plan name, line, weight per kind, hardest level allowed] */
 const M={
 tired:['Tired','Gentle lift','Easy movement to wake you up without draining you',{'Warm up':3,Stretch:2,Calm:1,Strength:-1,Balance:-1},1],
@@ -330,11 +432,14 @@ function home(){const[n,m]=heading(),list=ids(),today=now().getDay(),mon=plus(no
   drop($('hero'));figure([...list].sort((a,b)=>lv(b)-lv(a)||(X[a].k==='Calm')-(X[b].k==='Calm'))[0],$('hero'));
   drop($('list'));$('list').innerHTML=list.map((i,j)=>`<li><button data-j="${j}"><div class="th"></div><div><h3>${X[i].n}</h3><small>${X[i].k}${X[i].two?', both sides':''}${S.plan?works(i).filter(w=>S.plan.focus.includes(w)).map(w=>', '+w).join(''):''}</small></div><span>${clock(each())}</span></button></li>`).join('');
   $('list').querySelectorAll('.th').forEach((b,j)=>figure(list[j],b))}
-function library(){const ks=['All',...new Set(Object.values(X).map(x=>x.k))],ids=Object.keys(X).filter(i=>kind==='All'||X[i].k===kind).sort((a,b)=>lv(a)-lv(b));
+function library(){const ks=['All',...new Set(Object.values(X).map(x=>x.k))],words=$('find').value.toLowerCase().split(/\s+/).filter(Boolean),L=$('flv').value,ids=Object.keys(X).filter(i=>(kind==='All'||X[i].k===kind)&&(L===''||lv(i)===+L)&&words.every(w=>(X[i].n+' '+T[i].split('|')[0]).toLowerCase().includes(w))).sort((a,b)=>lv(a)-lv(b));
+  $('none').hidden=ids.length>0;
   $('chips').innerHTML=ks.map(k=>`<button data-k="${k}" aria-pressed="${k===kind}">${k}</button>`).join('');
   drop($('grid'));$('grid').innerHTML=ids.map(i=>`<button data-i="${i}"><div class="th"></div><h3>${X[i].n}</h3><small>${X[i].k}, ${LV[lv(i)]}</small></button>`).join('');
   $('grid').querySelectorAll('.th').forEach((b,j)=>figure(ids[j],b))}
 const on=(id,sel,fn)=>$(id).addEventListener('click',e=>{const b=e.target.closest(sel);if(b)fn(b)});
+$('flv').innerHTML='<option value="">All levels</option>'+LV.map((v,i)=>`<option value="${i}">${v}</option>`).join('');
+$('find').oninput=$('flv').onchange=()=>library();
 on('mins','button',b=>{S.mins=+b.dataset.v;save();home()});
 on('level','button',b=>{S.level=+b.dataset.v;save();home();$('level').children[S.level].focus()});
 on('week','button',b=>{day=+b.dataset.d;home();$('week').querySelector(`[data-d="${day}"]`).focus()});
@@ -358,7 +463,7 @@ on('vspeed','button',b=>{S.speed=+b.dataset.k;save();[...$('vspeed').children].f
    MediaPipe finds 33 body points in each video frame, on the device. judge() compares the
    direction of each limb with the target pose, so height and distance don't matter.
    CHECK: [how to stand, which step to hold]. Poses not listed are too folded up or upside down to read reliably. */
-const CHECK={seat:['front',0],bird:['side',1],dog:['side',1],flow:['side',0,'Plank'],cobra:['side',1],lunge:['side',1],chair:['side',1],war1:['side',1],war2:['front',1],tri:['front',1],tree:['front',1],war3:['side',1],dancer:['side',1],boat:['side',1],sit:['side',1],bridge:['side',1]};
+const CHECK={seat:['front',0],bird:['side',1],dog:['side',1],flow:['side',0,'Plank'],cobra:['side',1],lunge:['side',1],chair:['side',1],war1:['side',1],war2:['front',1],tri:['front',1],tree:['front',1],war3:['side',1],dancer:['side',1],boat:['side',1],sit:['side',1],bridge:['side',1],side:['front',1],goddess:['front',1],knee:['side',1],pyramid:['side',1],high:['side',1],angle:['front',1],revwar:['front',1],half:['front',1],split:['side',1],low:['side',1,'Low plank'],fplank:['side',1],splank:['front',1],dog3:['side',1],dolphin:['side',1],updog:['side',1],locust:['side',1],camel:['side',1],gate:['front',1],hsplit:['side',1],splits:['side',1],sbend:['front',1],staff:['side',1],revtab:['side',1],legsup:['side',1]};
 const MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14',MODEL='https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',LIVE='https://2hy5dvw9sc-pixel.github.io/daily-yoga/';
 const holdAt=id=>X[id].f.slice(0,CHECK[id][1]+1).reduce((n,k)=>n+k[1],0)-.01;
 const dir=(a,b)=>Math.atan2(b[1]-a[1],b[0]-a[0])/rad,gap=(a,b)=>{const d=Math.abs(a-b)%360;return d>180?360-d:d};
@@ -513,8 +618,8 @@ function tick(dt){if(G.paused||G.done)return;const x=X[G.ids[G.j]],hold=busy()&&
 let prev=0;function loop(ms){const dt=Math.min(.25,(ms-prev)/1000);prev=ms;
   if($('cam').open);else if(G)tick(dt);else for(const o of live)if(o.seen){o.t+=dt;draw(o,o.t)}
   requestAnimationFrame(loop)}
-home();library();requestAnimationFrame(loop);
-window.yoga={P,X,solve,figure,make,judge,CHECK,holdAt,S,M,FOCUS,AVOID,asks,works,lv}; /* handy in the console, and used by tools/check.py */
+$('np').textContent=Object.keys(X).length;home();library();requestAnimationFrame(loop);
+window.yoga={P,X,solve,figure,make,judge,CHECK,holdAt,R,S,M,FOCUS,AVOID,asks,works,lv}; /* handy in the console, and used by tools/check.py */
 }
 </script>
 </body>
