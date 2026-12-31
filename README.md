@@ -11,6 +11,7 @@ A yoga app with a different guided routine for each day of the week and an anima
 - **Plan builder**: say how you feel, what to work on and what to avoid, and get your own seven-day plan
 - **26 animated poses** in a library you can filter: warm up, strength, stretch, balance and calm
 - **Guided sessions** of 5, 10, 15 or 20 minutes, with a countdown, breathing cues and automatic side switching
+- **Voice guide** that welcomes you, explains each pose and then guides your breath, using your device's own voice
 - **Optional chime** between poses, and a daily streak saved in your browser
 - Light and dark themes, and reduced-motion support
 

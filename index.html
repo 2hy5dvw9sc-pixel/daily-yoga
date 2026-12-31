@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Daily yoga</title>
-<meta name="claude:search" content="A yoga app with five levels from novice to guru, a different routine for each day of the week and an animated figure showing every pose. Build a 7-day plan from your mood, focus areas and movements to avoid. Pick 5 to 20 minutes, follow a guided timer with breathing cues, browse a pose library and keep a practice streak. Flat dawn colours with a sun and hills. Also: yoga timer, stretching routine, workout player.">
+<meta name="claude:search" content="A yoga app with five levels from novice to guru, a different routine for each day of the week and an animated figure showing every pose. Build a 7-day plan from your mood, focus areas and movements to avoid. Pick 5 to 20 minutes, follow a guided timer with a spoken voice guide and breathing cues, browse a pose library and keep a practice streak. Flat dawn colours with a sun and hills. Also: yoga timer, stretching routine, workout player.">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Gabarito:wght@600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#1c1433);--ink:light-dark(#2b1a4a,#f6ecf4);--soft:light-dark(#655a7a,#bfb2cf);--sky:light-dark(#ffc9b0,#33205a);--sun:light-dark(#ff7d50,#ff9a70);--far:light-dark(#f2a08c,#4a2c70);--near:light-dark(#d9727a,#5f3578);--line:light-dark(#eadfe6,#3b2d58);--act:light-dark(#2b1a4a,#ffc9b0);--on:light-dark(#fff,#2b1a4a);--mat:#12908a;--tint:light-dark(#fff0e9,#291d47);
@@ -34,6 +34,7 @@ p{margin:0}button{font:600 16px Figtree,system-ui,sans-serif;color:inherit;backg
 .seg button{padding:0 14px;border-radius:11px}.seg [aria-pressed=true]{background:var(--sky)}
 #level{margin-top:18px;max-width:440px}#level button{flex:1 1 auto;padding:0 4px;font-size:clamp(13px,3.7vw,15px)}
 .warn{margin-top:12px;max-width:48ch;font-size:15px;background:var(--bg);padding:10px 14px;border-radius:14px}
+.pick .vo{background:var(--bg);padding:0 16px}
 .stage{align-self:end;max-width:520px;width:100%;margin-inline:auto}
 @media(min-width:760px){.hero .w{grid-template-columns:1fr 1.1fr;min-height:440px}.hero .txt{align-self:center;padding-bottom:40px}}
 </style>
@@ -43,7 +44,7 @@ p{margin:0}button{font:600 16px Figtree,system-ui,sans-serif;color:inherit;backg
 <h1 id="rname"></h1><p class="meta" id="rmeta"></p>
 <div class="seg" id="level" role="group" aria-label="Level"></div>
 <p class="warn" id="warn" hidden>Has backbends and upside-down poses. Learn these with a teacher first. Skip them if you're pregnant or have neck, eye, heart or blood pressure problems.</p>
-<div class="pick"><button class="go" id="start">Start</button><div class="seg" id="mins" role="group" aria-label="Session length"></div></div>
+<div class="pick"><button class="go" id="start">Start</button><div class="seg" id="mins" role="group" aria-label="Session length"></div><button class="vo"></button></div>
 </div><div class="stage" id="hero"></div></div>
 </header>
 
@@ -73,14 +74,14 @@ ol .th{background:var(--tint);border-radius:12px;padding:4px}ol small{font-size:
 .note{color:var(--soft);font-size:14px;max-width:65ch;padding-block:24px 40px}
 </style>
 <section class="lib"><div class="w sec"><h2>Every pose, moving</h2><div class="chips" id="chips" role="group" aria-label="Filter poses"></div><div class="grid" id="grid"></div></div></section>
-<p class="w note">Move within a comfortable range and stop if anything hurts. If you're pregnant, injured or managing a health condition, check with a professional first. Your streak is saved only in this browser.</p>
+<p class="w note">Move within a comfortable range and stop if anything hurts. If you're pregnant, injured or managing a health condition, check with a professional first. Your streak and plan are saved only in this browser. The voice comes from your own device, so it sounds different on each one.</p>
 </main>
 
 <style>
 dialog{width:100%;height:100%;max-width:none;max-height:none;border:0;padding:0;background:var(--sky);color:var(--ink);overflow:auto}
 dialog .in{min-height:100%;max-width:640px;margin:auto;padding:14px max(4vw,16px) 24px;display:flex;flex-direction:column;gap:12px}
 .bar{display:flex;gap:4px;align-items:center}.bar div{flex:1;height:6px;border-radius:3px;background:var(--far);overflow:hidden}.bar b{display:block;height:100%;background:var(--ink);width:0}
-.top{display:flex;justify-content:space-between;align-items:center}.top button{padding:0 12px}
+.top{display:flex;justify-content:space-between;align-items:center}.top button{padding:0 8px;font-size:15px}
 .scene{flex:1;display:grid;place-items:end center;position:relative;min-height:230px}
 .scene::before{content:"";position:absolute;width:min(62vw,300px);aspect-ratio:1;border-radius:50%;background:var(--sun);top:50%;left:50%;translate:-50% -50%;scale:var(--br,1)}
 .scene .fig{position:relative;max-height:52vh}
@@ -90,7 +91,7 @@ dialog .in{min-height:100%;max-width:640px;margin:auto;padding:14px max(4vw,16px
 [hidden]{display:none!important}
 </style>
 <dialog id="play" aria-labelledby="pname"><div class="in">
-<div class="top"><button id="close">Close</button><span id="side"></span><button id="snd" aria-pressed="false">Sound off</button></div>
+<div class="top"><button id="close">Close</button><span id="side"></span><span><button class="vo"></button><button id="snd" aria-pressed="false">Chime off</button></span></div>
 <div class="bar" id="bar"></div>
 <div class="scene" id="scene"></div>
 <div class="now"><div><h2 id="pname"></h2><p id="breath"></p></div><div class="time" id="time"></div></div>
@@ -274,7 +275,7 @@ function draw(o,t){const v=solve(o.id,t),e=o.e,{z,sh,hd}=v;
 const drop=box=>box.querySelectorAll('svg').forEach(s=>{live.delete(s._o);seen.unobserve(s)});
 
 /* ---------- Saved state ---------- */
-let S={mins:10,level:0,log:[],n:[0,0,0,0,0]};try{S={...S,...JSON.parse(localStorage.getItem('daily-yoga')||'{}')}}catch{}
+let S={mins:10,level:0,voice:true,log:[],n:[0,0,0,0,0]};try{S={...S,...JSON.parse(localStorage.getItem('daily-yoga')||'{}')}}catch{}
 const save=()=>{try{localStorage.setItem('daily-yoga',JSON.stringify(S))}catch{}};
 const key=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
 const plus=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
@@ -323,29 +324,53 @@ $('qno').onclick=()=>$('make').close();
 $('std').onclick=()=>{S.plan=null;save();home();scrollTo(0,0)};
 
 /* ---------- Player ---------- */
+/* Voice guide: the browser's own speech, so nothing is downloaded or sent by the app.
+   Some browsers never report that speech started or ended, so each line also has a time limit. */
+const SP=window.speechSynthesis;let talk=null;
+if(SP)SP.getVoices();
+function voice(){const v=SP.getVoices().filter(x=>/^en/i.test(x.lang)),mine=v.filter(x=>x.lang.replace('_','-')===(/^en-/i.test(navigator.language)?navigator.language:'en-GB')),nice=/natural|premium|enhanced|serena|sonia|libby|martha|kate|samantha|female/i;
+  return mine.find(x=>nice.test(x.name))||mine[0]||v.find(x=>nice.test(x.name))||v[0]}
+function quiet(){talk=null;if(SP&&(SP.speaking||SP.pending))SP.cancel()}
+function say(text,hold){if(!S.voice||!SP)return;quiet();const u=new SpeechSynthesisUtterance(text),v=voice(),t=performance.now();if(v)u.voice=v;u.lang=v?v.lang:'en-GB';u.rate=.86;u.volume=.9;
+  talk={u,hold,born:t,end:t+text.split(' ').length*560+2500,began:false};u.onstart=()=>{if(talk&&talk.u===u)talk.began=true};u.onend=u.onerror=()=>{if(talk&&talk.u===u)talk=null};SP.speak(u)}
+function busy(){if(!talk)return false;const t=performance.now();if(t>talk.end||(!talk.began&&t>talk.born+2500))talk=null;return!!talk}
+const voiceUI=()=>document.querySelectorAll('.vo').forEach(b=>{b.textContent=!SP?'No voice here':S.voice?'Voice on':'Voice off';b.disabled=!SP;b.setAttribute('aria-pressed',!!SP&&S.voice)});
+document.querySelectorAll('.vo').forEach(b=>b.onclick=()=>{S.voice=!S.voice;save();voiceUI();if(!S.voice)quiet();else if(G&&!G.done&&!G.paused)G.c=-1});
+voiceUI();
+const hello=()=>{const h=now().getHours();return h<12?'Good morning':h<18?'Good afternoon':'Good evening'};
+/* On the first time through a pose, explain each step. On the second, just guide the breath. Then leave quiet. */
+function guide(x,c,w){const n=x.f.length,first=c===0;
+  if(G.flip){if(c<n)say((first?'Now the other side. ':'')+w.step[2]+'.')}
+  else if(c<n)say((first?(G.j===G.ids.length-1&&G.session?'Last one. ':'')+x.n+'. ':'')+w.step[2]+'. '+w.step[3]);
+  else if(c<2*n)say(w.step[2]+'.')}
+
 let G=null,ac=null,sound=false;
 function chime(f=528){if(!sound||!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.18,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+1.8);o.connect(g).connect(ac.destination);o.start();o.stop(t+1.9)}
 function open(ids,j,session){G={ids,j,session,sec:session?each():60,left:0,paused:false,done:false,start:j};
-  $('ctl').hidden=false;$('bar').innerHTML=ids.map(()=>'<div><b></b></div>').join('');$('play').showModal();load(j);$('pause').focus()}
-function load(j){G.j=j;G.left=G.sec;G.t=0;G.last='';G.flip=false;const x=X[G.ids[j]];drop($('scene'));G.fig=figure(G.ids[j],$('scene'));
+  $('ctl').hidden=false;$('bar').innerHTML=ids.map(()=>'<div><b></b></div>').join('');$('play').showModal();load(j);if(session&&j===0)say(`${hello()}, and welcome. This is ${heading()[0]}: ${ids.length} poses over ${S.mins} minutes. Move gently, breathe slowly, and stop if anything hurts. Let's begin.`,true);$('pause').focus()}
+function load(j){quiet();G.j=j;G.left=G.sec;G.t=0;G.last='';G.flip=false;const x=X[G.ids[j]];drop($('scene'));G.fig=figure(G.ids[j],$('scene'));
   $('pname').textContent=x.n;$('prev').disabled=j===0;$('next').textContent=j===G.ids.length-1?'Finish':'Next';setPause(false);chime()}
-function setPause(v){G.paused=v;$('pause').textContent=v?'Resume':'Pause'}
+function setPause(v){G.paused=v;G.c=-1;if(v)quiet();$('pause').textContent=v?'Resume':'Pause'}
 function next(skipped){if(G.j<G.ids.length-1)return load(G.j+1);
   if(!G.session)return $('play').close();
-  G.done=true;G.paused=true;$('bar').querySelectorAll('b').forEach(b=>b.style.width='100%');
+  G.done=true;G.paused=true;quiet();$('bar').querySelectorAll('b').forEach(b=>b.style.width='100%');
   const full=G.start===0&&!G.skip;if(full){S.n[S.level]++;if(!S.log.includes(key(now())))S.log.push(key(now()));save()}
   $('pname').textContent=full?'Session complete':'All done';$('breath').textContent='';$('side').textContent='';$('time').textContent='';
   $('cue').textContent=full?`That's ${streak()} day${streak()>1?'s':''} in a row. Take a slow breath before you get up.`:'You skipped some poses, so this one is not added to your streak.';
-  $('ctl').hidden=true;chime(396);home();$('close').focus()}
+  $('ctl').hidden=true;chime(396);say(full?'Well done. Your session is complete. Take a slow breath before you get up, and enjoy the rest of your day.':'That is the end of the session. Take a slow breath before you get up.');home();$('close').focus()}
 $('next').onclick=()=>{G.skip=true;next()};
 $('prev').onclick=()=>load(Math.max(0,G.j-1));
 $('pause').onclick=()=>setPause(!G.paused);
 $('close').onclick=()=>$('play').close();
-$('play').addEventListener('close',()=>{drop($('scene'));$('scene').replaceChildren();G=null});
-$('snd').onclick=()=>{sound=!sound;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{sound=false}$('snd').textContent=sound?'Sound on':'Sound off';$('snd').setAttribute('aria-pressed',sound);chime()};
+$('play').addEventListener('close',()=>{quiet();drop($('scene'));$('scene').replaceChildren();G=null});
+$('snd').onclick=()=>{sound=!sound;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{sound=false}$('snd').textContent=sound?'Chime on':'Chime off';$('snd').setAttribute('aria-pressed',sound);chime()};
 document.addEventListener('keydown',e=>{if(!G||G.done)return;if(e.key==='ArrowRight')$('next').click();else if(e.key==='ArrowLeft')$('prev').click();else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$('pause').click()}});
-function tick(dt){if(G.paused||G.done)return;G.t+=dt;G.left-=dt;if(G.left<=0)return next();
-  const x=X[G.ids[G.j]],flip=!!x.two&&G.left<G.sec/2;if(flip&&!G.flip){G.flip=true;G.t=0;G.fig.g.setAttribute('transform','scale(-1 1)');chime(660)}
+function tick(dt){if(G.paused||G.done)return;const x=X[G.ids[G.j]],hold=busy()&&talk.hold;
+  if(!hold){G.t+=dt;G.left-=dt}if(G.left<=0)return next();
+  const flip=!!x.two&&G.left<G.sec/2;if(flip&&!G.flip){G.flip=true;G.t=0;G.c=-1;quiet();G.fig.g.setAttribute('transform','scale(-1 1)');chime(660)}
+  /* Wait for the voice to finish a step before the figure moves on to the next. */
+  if(!hold){const T=x.f.reduce((n,k)=>n+k[1],0),c=Math.floor(G.t/T)*x.f.length+at(G.ids[G.j],G.t).i;
+    if(c!==G.c){if(G.c>=0&&busy())G.t-=dt;else{G.c=c;guide(x,c,at(G.ids[G.j],G.t))}}}
   const w=draw(G.fig,G.t).w,put=(i,v)=>{if($(i).textContent!==v)$(i).textContent=v};
   put('side',x.two?(G.flip?'Second side':'First side'):'');put('time',clock(Math.ceil(G.left)));put('breath',w.step[2]);put('cue',w.step[3]);
   if(!still.matches){const b=w.step[2]===I?w.q:1-w.q;$('scene').style.setProperty('--br',(.9+.14*b).toFixed(3))}
