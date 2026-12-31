@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Daily yoga</title>
-<meta name="claude:search" content="A yoga app with five levels from novice to guru, a different routine for each day of the week and an animated figure showing every pose. Build a 7-day plan from your mood, focus areas and movements to avoid. Pick 5 to 20 minutes, follow a guided timer with a spoken voice guide and breathing cues, browse a pose library and keep a practice streak. Flat dawn colours with a sun and hills. Also: yoga timer, stretching routine, workout player.">
+<meta name="claude:search" content="A yoga app with five levels from novice to guru, a different routine for each day of the week and an animated figure showing every pose. Check a pose with the camera for a score out of 100. Build a 7-day plan from your mood, focus areas and movements to avoid. Pick 5 to 20 minutes, follow a guided timer with a spoken voice guide and breathing cues, browse a pose library and keep a practice streak. Flat dawn colours with a sun and hills. Also: yoga timer, stretching routine, workout player.">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Gabarito:wght@600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#1c1433);--ink:light-dark(#2b1a4a,#f6ecf4);--soft:light-dark(#655a7a,#bfb2cf);--sky:light-dark(#ffc9b0,#33205a);--sun:light-dark(#ff7d50,#ff9a70);--far:light-dark(#f2a08c,#4a2c70);--near:light-dark(#d9727a,#5f3578);--line:light-dark(#eadfe6,#3b2d58);--act:light-dark(#2b1a4a,#ffc9b0);--on:light-dark(#fff,#2b1a4a);--mat:#12908a;--tint:light-dark(#fff0e9,#291d47);
@@ -54,7 +54,7 @@ p{margin:0}button{font:600 16px Figtree,system-ui,sans-serif;color:inherit;backg
 .week i{width:14px;height:14px;border-radius:50%;border:2px solid var(--soft)}
 .week .done i{background:var(--mat);border-color:var(--mat)}.week [aria-pressed=true]{background:var(--tint)}
 .streak{color:var(--soft);padding-bottom:8px}
-.own{display:flex;flex-wrap:wrap;gap:8px;padding-block:8px}.own .go{font-size:16px;background:var(--mat);color:#fff}.own #std{padding:0 14px}
+.own{display:flex;flex-wrap:wrap;gap:8px;padding-block:8px}.own .go{font-size:16px;background:var(--mat);color:#fff}.own #std{padding:0 14px}.own #chk{padding:0 22px;background:var(--act);color:var(--on)}
 .sec{padding-block:28px}
 ol{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:0 32px}
 ol button{display:grid;grid-template-columns:92px 1fr auto;gap:14px;align-items:center;width:100%;text-align:left;padding:8px 0;border-radius:0;border-bottom:1px solid var(--line);font-weight:400}
@@ -62,7 +62,7 @@ ol .th{background:var(--tint);border-radius:12px;padding:4px}ol small{font-size:
 @media(min-width:760px){ol{grid-template-columns:1fr 1fr}}
 </style>
 <main>
-<div class="w"><div class="week" id="week" role="group" aria-label="Choose a day"></div><p class="streak" id="streak"></p><div class="own"><button id="build" class="go"></button><button id="std" hidden>Back to the standard week</button></div></div>
+<div class="w"><div class="week" id="week" role="group" aria-label="Choose a day"></div><p class="streak" id="streak"></p><div class="own"><button id="build" class="go"></button><button id="chk">Check my pose</button><button id="std" hidden>Back to the standard week</button></div></div>
 <section class="w sec"><h2>In this session</h2><ol id="list"></ol></section>
 
 <style>
@@ -74,7 +74,7 @@ ol .th{background:var(--tint);border-radius:12px;padding:4px}ol small{font-size:
 .note{color:var(--soft);font-size:14px;max-width:65ch;padding-block:24px 40px}
 </style>
 <section class="lib"><div class="w sec"><h2>Every pose, moving</h2><div class="chips" id="chips" role="group" aria-label="Filter poses"></div><div class="grid" id="grid"></div></div></section>
-<p class="w note">Move within a comfortable range and stop if anything hurts. If you're pregnant, injured or managing a health condition, check with a professional first. Your streak and plan are saved only in this browser. The voice comes from your own device, so it sounds different on each one.</p>
+<p class="w note">Move within a comfortable range and stop if anything hurts. If you're pregnant, injured or managing a health condition, check with a professional first. Your streak, plan and scores are saved only in this browser. The voice comes from your own device, so it sounds different on each one.</p>
 </main>
 
 <style>
@@ -88,6 +88,7 @@ dialog .in{min-height:100%;max-width:640px;margin:auto;padding:14px max(4vw,16px
 .cue{min-height:3em;font-size:18px}.now{display:flex;justify-content:space-between;align-items:end;gap:12px}
 .time{font:700 44px/1 Gabarito,sans-serif;font-variant-numeric:tabular-nums}
 .ctl{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:10px}.ctl button{background:var(--bg);min-height:56px}.ctl .go{background:var(--act);padding:0}
+#pchk{align-self:start;padding:0;text-decoration:underline;text-underline-offset:4px}
 [hidden]{display:none!important}
 </style>
 <dialog id="play" aria-labelledby="pname"><div class="in">
@@ -96,6 +97,7 @@ dialog .in{min-height:100%;max-width:640px;margin:auto;padding:14px max(4vw,16px
 <div class="scene" id="scene"></div>
 <div class="now"><div><h2 id="pname"></h2><p id="breath"></p></div><div class="time" id="time"></div></div>
 <p class="cue" id="cue"></p>
+<button id="pchk">Check my pose with the camera</button>
 <div class="ctl" id="ctl"><button id="prev">Back</button><button class="go" id="pause">Pause</button><button id="next">Next</button></div>
 </div></dialog>
 
@@ -120,6 +122,27 @@ dialog .in{min-height:100%;max-width:640px;margin:auto;padding:14px max(4vw,16px
 <div class="chips" id="vspeed" role="group" aria-label="Speed"></div>
 <div id="vlist" role="group" aria-label="Voices"></div>
 <p><small>All sound robotic? On iPhone and iPad, websites can only use the voices that came with the device, not better ones you download. On Android, look for Text-to-speech in Settings, then reopen this page. You can also turn the voice off and follow the written cues.</small></p>
+</div></dialog>
+<style>
+#cam{background:var(--tint)}#cam h2{padding-top:4px}
+#cam select{font:600 16px Figtree,sans-serif;width:100%;min-height:48px;padding:0 14px;border-radius:14px;border:0;background:var(--bg);color:var(--ink)}
+.view{position:relative;flex:1;min-height:300px;border-radius:18px;overflow:hidden;background:var(--sky);display:grid;place-items:center}
+.view canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#1c1433}
+#cv{position:absolute;width:2px;height:2px;opacity:.01;pointer-events:none}
+#goal{position:absolute;right:10px;bottom:10px;width:34%;max-width:170px;background:var(--sky);border-radius:14px;padding:6px}.view.off #goal{position:static;width:70%;max-width:300px;background:none}
+#live{position:absolute;left:10px;top:10px;background:var(--bg);border-radius:14px;padding:8px 14px;font:700 34px/1 Gabarito,sans-serif;font-variant-numeric:tabular-nums}
+#count{position:absolute;font:700 120px/1 Gabarito,sans-serif;color:#fff}
+#res{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;align-items:center}#res b{font:700 64px/1 Gabarito,sans-serif}#res ul{margin:0;padding-left:18px}
+#cam .row{display:flex;gap:10px}#cam .row button{flex:1;padding:0 14px;min-height:56px}#cam .row :not(.go){background:var(--bg)}#cam small{font-size:14px;color:var(--soft)}
+</style>
+<dialog id="cam" aria-labelledby="ch"><div class="in">
+<div class="top"><h2 id="ch">Check my pose</h2><button id="cdone">Done</button></div>
+<select id="cpose" aria-label="Pose to check"></select>
+<p id="cmsg" role="status"></p>
+<div class="view off" id="view"><video id="cv" playsinline muted></video><canvas id="cc" hidden></canvas><div id="goal"></div><div id="live" hidden></div><div id="count" hidden></div></div>
+<div id="res" hidden></div>
+<div class="row"><button id="cflip" hidden>Switch camera</button><button class="go" id="cgo">Turn camera on</button></div>
+<p><small>The video stays on your device. It is never recorded, saved or sent anywhere. The score compares the angles of your body with the picture. It can't see pain, strain or small alignment details, so don't push into a pose for a higher number.</small></p>
 </div></dialog>
 
 <script>
@@ -322,7 +345,7 @@ $('start').onclick=()=>open(ids(),0,true);
 
 /* ---------- Voice picker ---------- */
 const SAMPLE="Welcome. Breathe in, and sweep your arms up. Breathe out, and soften your shoulders.";
-function vform(){const v=voices(),now=voice(),t=document.createDocumentFragment();
+function vform(){const v=[...(CT?Object.keys(CV).map(k=>({name:CV[k]+' (natural)',lang:'Claude',voiceURI:'claude:'+k})):[]),...voices()],now=v.find(x=>x.voiceURI===S.vname)||v[0],t=document.createDocumentFragment();
   $('vspeed').innerHTML=[[.84,'Slow'],[.94,'Gentle'],[1,'Normal']].map(([k,n])=>`<button data-k="${k}" aria-pressed="${S.speed===k}">${n}</button>`).join('');
   v.slice(0,14).forEach(x=>{const b=document.createElement('button'),n=document.createElement('span'),l=document.createElement('small');n.textContent=x.name.replace(/\s*\(.*?English.*?\)/,'');l.textContent=tag(x);b.append(n,l);b.setAttribute('aria-pressed',x===now);
     b.onclick=()=>{S.vname=x.voiceURI;S.voice=true;save();voiceUI();[...$('vlist').children].forEach(c=>c.setAttribute('aria-pressed',c===b));say(SAMPLE,false,true)};t.append(b)});
@@ -330,6 +353,84 @@ function vform(){const v=voices(),now=voice(),t=document.createDocumentFragment(
 $('vopen').onclick=()=>{vform();$('vox').showModal()};
 $('vdone').onclick=()=>$('vox').close();$('vox').addEventListener('close',quiet);
 on('vspeed','button',b=>{S.speed=+b.dataset.k;save();[...$('vspeed').children].forEach(c=>c.setAttribute('aria-pressed',c===b));say(SAMPLE,false,true)});
+
+/* ---------- Pose checker ----------
+   MediaPipe finds 33 body points in each video frame, on the device. judge() compares the
+   direction of each limb with the target pose, so height and distance don't matter.
+   CHECK: [how to stand, which step to hold]. Poses not listed are too folded up or upside down to read reliably. */
+const CHECK={seat:['front',0],bird:['side',1],dog:['side',1],flow:['side',0,'Plank'],cobra:['side',1],lunge:['side',1],chair:['side',1],war1:['side',1],war2:['front',1],tri:['front',1],tree:['front',1],war3:['side',1],dancer:['side',1],boat:['side',1],sit:['side',1],bridge:['side',1]};
+const MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14',MODEL='https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',LIVE='https://2hy5dvw9sc-pixel.github.io/daily-yoga/';
+const holdAt=id=>X[id].f.slice(0,CHECK[id][1]+1).reduce((n,k)=>n+k[1],0)-.01;
+const dir=(a,b)=>Math.atan2(b[1]-a[1],b[0]-a[0])/rad,gap=(a,b)=>{const d=Math.abs(a-b)%360;return d>180?360-d:d};
+/* pts: 33 points [x, y up, visibility]. Returns {score 0-100, tips} or null when too little of the body is visible. */
+function judge(pts,id){const v=solve(id,holdAt(id)),avg=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2,Math.max(a[2],b[2])];
+  const hip=avg(pts[23],pts[24]),sho=avg(pts[11],pts[12]);let best=null;
+  const user={torso:[hip,sho],arm:[[pts[11],pts[13],pts[15]],[pts[12],pts[14],pts[16]]],leg:[[pts[23],pts[25],pts[27]],[pts[24],pts[26],pts[28]]]};
+  for(const m of[1,-1]){const F=q=>[q[0]*m,q[1]],T={torso:[F(v.z.p),F(v.sh)],arm:v.A.map(a=>[v.sh,...a].map(F)),leg:v.L.map(a=>[v.z.p,...a].map(F))};
+    const parts=[];const seg=(k,side,n,w,a,b,c,d)=>{if(Math.min(a[2],b[2])<.5)return;const u=dir(a,b),t=dir(c,d);parts.push({k,side,n,w,e:gap(u,t),up:Math.sin(t*rad)-Math.sin(u*rad),t})};
+    seg('torso',0,0,2,...user.torso,...T.torso);
+    for(const[k,w]of[['leg',1.5],['arm',1]]){const run=sw=>{const at=parts.length;[0,1].forEach(i=>{const U=user[k][i],G=T[k][sw?1-i:i];seg(k,i,0,w,U[0],U[1],G[0],G[1]);seg(k,i,1,w,U[1],U[2],G[1],G[2]);
+        if(U.every(q=>q[2]>=.5)&&parts.length)parts[parts.length-1].bend=gap(dir(U[0],U[1]),dir(U[1],U[2]))-gap(dir(G[0],G[1]),dir(G[1],G[2]))});return parts.splice(at)};
+      const A=run(false),B=run(true),sum=l=>l.reduce((n,q)=>n+q.w*q.e,0);parts.push(...(sum(A)<=sum(B)?A:B))}
+    const W=parts.reduce((n,q)=>n+q.w,0);if(W<7||!parts.some(q=>q.k==='torso'))continue;
+    parts.forEach(q=>q.s=Math.max(0,Math.min(1,1-(q.e-12)/50)));
+    const low=[...parts].sort((a,b)=>a.s-b.s).slice(0,3),score=Math.round(100*(.6*parts.reduce((n,q)=>n+q.w*q.s,0)/W+.4*low.reduce((n,q)=>n+q.s,0)/3));
+    if(!best||score>best.score)best={score,parts}}
+  if(!best)return null;const tips=[],used=new Set();
+  for(const q of best.parts.filter(q=>q.e>18).sort((a,b)=>b.w*b.e-a.w*a.e)){const limb=q.k+q.side,S2=q.side?'right':'left';if(used.has(limb))continue;used.add(limb);const b=best.parts.find(z=>z.k===q.k&&z.side===q.side&&z.bend!==undefined);
+    if(q.k==='torso')tips.push(gap(q.t,90)<15?'Bring your shoulders over your hips.':q.up>0?'Lift your chest a little higher.':'Lower your chest a little more.');
+    else if(b&&Math.abs(b.bend)>20)tips.push(`${b.bend>0?'Straighten':'Bend'} your ${S2} ${q.k==='leg'?'knee':'elbow'}${b.bend>0?'':' more'}.`);
+    else if(q.k==='arm')tips.push(Math.abs(q.up)<.15?`Turn your ${S2} arm to match the picture.`:`${q.up>0?'Raise':'Lower'} your ${S2} arm.`);
+    else tips.push(`Move your ${S2} leg closer to the picture.`)}
+  return{score:best.score,tips}}
+const C={on:false,run:0,face:'user',id:'tree',phase:'idle'};let LM=null;
+const cmsg=t=>$('cmsg').textContent=t,howto=()=>`${CHECK[C.id][0]==='front'?'Face the camera':'Stand or lie side-on to the camera'}. Prop your phone up low and step back until your whole body shows.`;
+function goal(){drop($('goal'));const o=figure(C.id,$('goal'));draw(o,holdAt(C.id));$('res').hidden=true;cmsg(howto())}
+function camOff(){C.run++;C.on=false;C.phase='idle';if(C.stream)C.stream.getTracks().forEach(t=>t.stop());C.stream=null;$('cv').srcObject=null;$('cc').hidden=$('live').hidden=$('count').hidden=$('cflip').hidden=true;$('view').classList.add('off');$('cgo').textContent='Turn camera on';$('cgo').disabled=false}
+function camOpen(id){if(G&&!G.done)setPause(true);quiet();C.id=CHECK[id]?id:'tree';
+  $('cpose').innerHTML=Object.keys(X).filter(i=>CHECK[i]).sort((a,b)=>lv(a)-lv(b)).map(i=>`<option value="${i}">${CHECK[i][2]||X[i].n}${S.best&&S.best[i]?` (best ${S.best[i]})`:''}</option>`).join('');$('cpose').value=C.id;
+  goal();$('cam').showModal();$('cam').scrollTop=0;
+  if(window.claude){$('cgo').hidden=true;$('cmsg').replaceChildren("The camera can't run inside Claude. Open the app at its own address: ",Object.assign(document.createElement('a'),{href:LIVE,textContent:LIVE.slice(8),target:'_blank',rel:'noopener'}))}}
+async function finder(){if(LM)return LM;const V=await import(MP+'/vision_bundle.mjs'),files=await V.FilesetResolver.forVisionTasks(MP+'/wasm'),mk=d=>V.PoseLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:MODEL,delegate:d},runningMode:'VIDEO',numPoses:1});
+  return LM=await mk('GPU').catch(()=>mk('CPU'))}
+async function camOn(){const run=++C.run;$('cgo').disabled=true;cmsg('Getting the pose checker ready. The first time takes a little longer.');
+  if(C.stream)C.stream.getTracks().forEach(t=>t.stop());C.stream=null;
+  const cam=navigator.mediaDevices&&navigator.mediaDevices.getUserMedia?navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:C.face,width:{ideal:640},height:{ideal:480}}}):Promise.reject({name:'None'});
+  const got=cam.then(s=>({s}),e=>({e})),stop=()=>got.then(g=>g.s&&g.s.getTracks().forEach(t=>t.stop()));
+  try{await finder()}catch{if(run===C.run){camOff();cmsg("The pose checker couldn't load. Check your connection and try again.")}return stop()}
+  const g=await got;if(run!==C.run)return stop();
+  if(g.e){camOff();return cmsg(g.e.name==='NotAllowedError'?'Camera access is off. Allow it for this site in your browser settings, then try again.':"No camera is available in this browser.")}
+  C.stream=g.s;const v=$('cv');v.srcObject=g.s;try{await v.play()}catch{}if(run!==C.run)return;
+  C.on=true;C.phase='idle';C.last=-1;$('view').classList.remove('off');$('cc').hidden=false;$('cflip').hidden=false;$('cgo').disabled=false;$('cgo').textContent='Start 10-second timer';cmsg(howto());
+  $('cgo').scrollIntoView({block:'end'});requestAnimationFrame(t=>watch(t,run))}
+const BONES=[[11,13],[13,15],[12,14],[14,16],[11,12],[23,24],[11,23],[12,24],[23,25],[25,27],[24,26],[26,28]];
+function watch(ms,run){if(run!==C.run||!C.on)return;requestAnimationFrame(t=>watch(t,run));const v=$('cv');if(v.readyState<2||!v.videoWidth)return;
+  if(v.currentTime!==C.last&&ms-(C.at||0)>60){C.last=v.currentTime;C.at=ms;const w=v.videoWidth,h=v.videoHeight,c=$('cc'),x=c.getContext('2d');if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+    let lm=null;try{const o=LM.detectForVideo(v,performance.now());lm=o.landmarks[0]}catch{}
+    x.save();if(C.face==='user'){x.translate(w,0);x.scale(-1,1)}x.drawImage(v,0,0,w,h);
+    const j=lm?judge(lm.map(q=>[q.x*w,-q.y*h,q.visibility??1]),C.id):null;
+    if(lm){x.lineWidth=w/90;x.lineCap='round';x.strokeStyle=!j?'#fff':j.score>=85?'#2fd0c4':j.score>=60?'#ffd9a0':'#ff7d50';for(const[a,b]of BONES)if(Math.min(lm[a].visibility??1,lm[b].visibility??1)>.5){x.beginPath();x.moveTo(lm[a].x*w,lm[a].y*h);x.lineTo(lm[b].x*w,lm[b].y*h);x.stroke()}}
+    x.restore();C.j=j;if(j)C.show=C.show==null?j.score:C.show*.75+j.score*.25;$('live').hidden=!j;if(j)$('live').textContent=Math.round(C.show);
+    if(C.phase==='hold'&&j)C.got.push(j);if(C.phase==='hold')C.seen++}
+  const left=(C.until-ms)/1000;
+  if(C.phase==='wait'){$('count').textContent=Math.ceil(left);if(left<=3&&!C.said){C.said=true;say('Hold it there.')}if(left<=0){C.phase='hold';C.until=ms+5000;C.got=[];C.seen=0;cmsg('Hold still and keep breathing.');chime(660)}}
+  else if(C.phase==='hold'){$('count').textContent='';if(left<=0)result()}}
+function result(){C.phase='idle';$('count').hidden=true;$('cgo').textContent='Try again';chime(396);
+  if(C.got.length<5||C.got.length<C.seen*.4){cmsg("I couldn't see enough of you. Step back, add some light and make sure your head and feet are in the picture.");say("I couldn't see enough of you. Try stepping back a little.");return}
+  const n=C.got.map(q=>q.score).sort((a,b)=>a-b),score=n[n.length>>1],tally={};C.got.forEach(q=>q.tips.slice(0,3).forEach(t=>tally[t]=(tally[t]||0)+1));
+  const tips=Object.keys(tally).filter(t=>tally[t]>C.got.length*.4).sort((a,b)=>tally[b]-tally[a]).slice(0,2),word=score>=90?'Lovely shape.':score>=75?'Nearly there.':score>=50?'Good start.':'Take it slowly and try again.';
+  S.best=S.best||{};S.best[C.id]=Math.max(score,S.best[C.id]||0);save();
+  $('res').innerHTML=`<b>${score}</b><div><h3>out of 100. ${word}</h3><ul>${tips.map(t=>`<li>${t}</li>`).join('')}</ul></div>`;$('res').hidden=false;cmsg(`Your best for this pose is ${S.best[C.id]}.`);
+  say(`You scored ${score} out of 100. ${word} ${tips.join(' ')}`);$('res').scrollIntoView({block:'nearest'})}
+$('chk').onclick=()=>camOpen(ids().filter(i=>CHECK[i]).sort((a,b)=>lv(b)-lv(a))[0]);
+$('pchk').onclick=()=>camOpen(G.ids[G.j]);
+$('cpose').onchange=e=>{C.id=e.target.value;C.show=null;C.phase='idle';$('count').hidden=true;if(C.on)$('cgo').textContent='Start 10-second timer';if(!window.claude)goal();else{const m=[...$('cmsg').childNodes];goal();$('cmsg').replaceChildren(...m)}};
+$('cgo').onclick=()=>{if(!C.on)return camOn();if(C.phase!=='idle'){C.phase='idle';$('count').hidden=true;$('cgo').textContent='Start 10-second timer';quiet();return cmsg(howto())}
+  C.phase='wait';C.until=performance.now()+10000;C.said=false;$('res').hidden=true;$('count').hidden=false;$('cgo').textContent='Cancel';cmsg('Get into position.');say(`Get into ${CHECK[C.id][2]||X[C.id].n}. ${CHECK[C.id][0]==='front'?'Face the camera':'Turn side-on'}. I'll check in ten seconds.`)};
+$('cflip').onclick=()=>{C.face=C.face==='user'?'environment':'user';$('count').hidden=true;camOn()};
+$('cdone').onclick=()=>{camOff();$('cam').close()};
+$('cam').addEventListener('close',()=>{camOff();quiet();drop($('goal'));$('goal').replaceChildren()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&(C.on||C.stream)){camOff();cmsg('The camera was turned off because you left the page.')}});
 
 /* ---------- Plan form ---------- */
 let Q;
@@ -346,7 +447,10 @@ $('std').onclick=()=>{S.plan=null;save();home();scrollTo(0,0)};
 /* ---------- Player ---------- */
 /* Voice guide: the browser's own speech, so nothing is downloaded or sent by the app.
    Some browsers never report that speech started or ended, so each line also has a time limit. */
-const SP=window.speechSynthesis;let talk=null;
+const SP=window.speechSynthesis;let talk=null,CT=null;
+const CV={buttery:'Warm',airy:'Airy',glassy:'Clear',rounded:'Soft'};
+/* Opened as a Claude artifact, the page can use a natural Claude voice instead. */
+if(window.claude&&claude.use)claude.use('tts').then(t=>{if(t){CT=t;voiceUI();if($('vox').open)vform()}}).catch(()=>{});
 if(SP)SP.getVoices();
 if(SP&&SP.addEventListener)SP.addEventListener('voiceschanged',()=>{if($('vox').open)vform()});
 /* Rank voices: natural ones first, old synthesiser and joke voices left out. */
@@ -356,11 +460,15 @@ const rank=v=>(/premium|natural|neural/i.test(v.name+v.voiceURI)?9:/enhanced|sir
 function voices(){const seen=new Set(),en=(SP?SP.getVoices():[]).filter(v=>/^en/i.test(v.lang)),ok=en.filter(v=>!BAD.test(v.name));
   return(ok.length?ok:en).filter(v=>!seen.has(v.voiceURI)&&seen.add(v.voiceURI)).sort((a,b)=>rank(b)-rank(a))}
 const voice=()=>{const v=voices();return v.find(x=>x.voiceURI===S.vname)||v[0]};
-function quiet(){talk=null;if(SP&&(SP.speaking||SP.pending))SP.cancel()}
-function say(text,hold,test){if(!SP||!(S.voice||test))return;quiet();const u=new SpeechSynthesisUtterance(text),v=voice(),t=performance.now();if(v)u.voice=v;u.lang=v?v.lang:'en-GB';u.rate=S.speed;u.volume=.9;
+function quiet(){const was=talk;talk=null;if(CT&&was&&was.claude)try{CT.stop()}catch{}if(SP&&(SP.speaking||SP.pending))SP.cancel()}
+function say(text,hold,test){if(!(SP||CT)||!(S.voice||test))return;quiet();const cv=CT&&(S.vname.startsWith('claude:')?S.vname.slice(7):S.vname?'':'buttery');
+  if(cv){const me=talk={claude:true,hold,began:true,born:performance.now(),end:performance.now()+text.split(' ').length*520/S.speed+5000},off=()=>{if(talk===me)talk=null};
+    CT.speak(text,{voice:cv,rate:S.speed,language:'en'}).then(off).catch(e=>{if(talk!==me)return;off();if(e&&e.code==='not_granted')CT=null;if(SP&&e&&(e.code==='rate_limited'||e.code==='not_granted'))speak(text,hold)});return}
+  if(SP)speak(text,hold)}
+function speak(text,hold){const u=new SpeechSynthesisUtterance(text),v=voice(),t=performance.now();if(v)u.voice=v;u.lang=v?v.lang:'en-GB';u.rate=S.speed;u.volume=.9;
   talk={u,hold,born:t,end:t+text.split(' ').length*520/S.speed+2500,began:false};u.onstart=()=>{if(talk&&talk.u===u)talk.began=true};u.onend=u.onerror=()=>{if(talk&&talk.u===u)talk=null};SP.speak(u)}
 function busy(){if(!talk)return false;const t=performance.now();if(t>talk.end||(!talk.began&&t>talk.born+2500))talk=null;return!!talk}
-const voiceUI=()=>document.querySelectorAll('.vo').forEach(b=>{b.textContent=!SP?'No voice here':S.voice?'Voice on':'Voice off';b.disabled=!SP;b.setAttribute('aria-pressed',!!SP&&S.voice)});
+const voiceUI=()=>document.querySelectorAll('.vo').forEach(b=>{b.textContent=!(SP||CT)?'No voice here':S.voice?'Voice on':'Voice off';b.disabled=!(SP||CT);b.setAttribute('aria-pressed',!!(SP||CT)&&S.voice)});
 document.querySelectorAll('.vo').forEach(b=>b.onclick=()=>{S.voice=!S.voice;save();voiceUI();if(!S.voice)quiet();else if(G&&!G.done&&!G.paused)G.c=-1});
 voiceUI();
 const hello=()=>{const h=now().getHours();return h<12?'Good morning':h<18?'Good afternoon':'Good evening'};
@@ -375,7 +483,7 @@ function chime(f=528){if(!sound||!ac)return;const o=ac.createOscillator(),g=ac.c
 function open(ids,j,session){G={ids,j,session,sec:session?each():60,left:0,paused:false,done:false,start:j};
   $('ctl').hidden=false;$('bar').innerHTML=ids.map(()=>'<div><b></b></div>').join('');$('play').showModal();load(j);if(session&&j===0)say(`${hello()}, and welcome. This is ${heading()[0]}: ${ids.length} poses over ${S.mins} minutes. Move gently, breathe slowly, and stop if anything hurts. Let's begin.`,true);$('pause').focus()}
 function load(j){quiet();G.j=j;G.left=G.sec;G.t=0;G.last='';G.flip=false;const x=X[G.ids[j]];drop($('scene'));G.fig=figure(G.ids[j],$('scene'));
-  $('pname').textContent=x.n;$('prev').disabled=j===0;$('next').textContent=j===G.ids.length-1?'Finish':'Next';setPause(false);chime()}
+  $('pname').textContent=x.n;$('pchk').hidden=!CHECK[G.ids[j]];$('prev').disabled=j===0;$('next').textContent=j===G.ids.length-1?'Finish':'Next';setPause(false);chime()}
 function setPause(v){G.paused=v;G.c=-1;if(v)quiet();$('pause').textContent=v?'Resume':'Pause'}
 function next(skipped){if(G.j<G.ids.length-1)return load(G.j+1);
   if(!G.session)return $('play').close();
@@ -383,14 +491,14 @@ function next(skipped){if(G.j<G.ids.length-1)return load(G.j+1);
   const full=G.start===0&&!G.skip;if(full){S.n[S.level]++;if(!S.log.includes(key(now())))S.log.push(key(now()));save()}
   $('pname').textContent=full?'Session complete':'All done';$('breath').textContent='';$('side').textContent='';$('time').textContent='';
   $('cue').textContent=full?`That's ${streak()} day${streak()>1?'s':''} in a row. Take a slow breath before you get up.`:'You skipped some poses, so this one is not added to your streak.';
-  $('ctl').hidden=true;chime(396);say(full?'Well done. Your session is complete. Take a slow breath before you get up, and enjoy the rest of your day.':'That is the end of the session. Take a slow breath before you get up.');home();$('close').focus()}
+  $('ctl').hidden=$('pchk').hidden=true;chime(396);say(full?'Well done. Your session is complete. Take a slow breath before you get up, and enjoy the rest of your day.':'That is the end of the session. Take a slow breath before you get up.');home();$('close').focus()}
 $('next').onclick=()=>{G.skip=true;next()};
 $('prev').onclick=()=>load(Math.max(0,G.j-1));
 $('pause').onclick=()=>setPause(!G.paused);
 $('close').onclick=()=>$('play').close();
 $('play').addEventListener('close',()=>{quiet();drop($('scene'));$('scene').replaceChildren();G=null});
 $('snd').onclick=()=>{sound=!sound;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{sound=false}$('snd').textContent=sound?'Chime on':'Chime off';$('snd').setAttribute('aria-pressed',sound);chime()};
-document.addEventListener('keydown',e=>{if(!G||G.done)return;if(e.key==='ArrowRight')$('next').click();else if(e.key==='ArrowLeft')$('prev').click();else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$('pause').click()}});
+document.addEventListener('keydown',e=>{if(!G||G.done||$('cam').open)return;if(e.key==='ArrowRight')$('next').click();else if(e.key==='ArrowLeft')$('prev').click();else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$('pause').click()}});
 function tick(dt){if(G.paused||G.done)return;const x=X[G.ids[G.j]],hold=busy()&&talk.hold;
   if(!hold){G.t+=dt;G.left-=dt}if(G.left<=0)return next();
   const flip=!!x.two&&G.left<G.sec/2;if(flip&&!G.flip){G.flip=true;G.t=0;G.c=-1;quiet();G.fig.g.setAttribute('transform','scale(-1 1)');chime(660)}
@@ -403,10 +511,10 @@ function tick(dt){if(G.paused||G.done)return;const x=X[G.ids[G.j]],hold=busy()&&
   [...$('bar').children].forEach((d,i)=>d.firstChild.style.width=(i<G.j?100:i>G.j?0:(1-G.left/G.sec)*100)+'%')}
 
 let prev=0;function loop(ms){const dt=Math.min(.25,(ms-prev)/1000);prev=ms;
-  if(G)tick(dt);else for(const o of live)if(o.seen){o.t+=dt;draw(o,o.t)}
+  if($('cam').open);else if(G)tick(dt);else for(const o of live)if(o.seen){o.t+=dt;draw(o,o.t)}
   requestAnimationFrame(loop)}
 home();library();requestAnimationFrame(loop);
-window.yoga={P,X,solve,figure,make,S,M,FOCUS,AVOID,asks,works,lv}; /* handy in the console, and used by tools/check.py */
+window.yoga={P,X,solve,figure,make,judge,CHECK,holdAt,S,M,FOCUS,AVOID,asks,works,lv}; /* handy in the console, and used by tools/check.py */
 }
 </script>
 </body>
