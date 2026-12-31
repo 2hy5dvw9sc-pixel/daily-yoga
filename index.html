@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Daily yoga</title>
-<meta name="claude:search" content="A yoga app with a different routine for each day of the week and an animated figure showing every pose. Pick 5, 10 or 15 minutes, follow a guided timer with breathing cues, browse a pose library and keep a practice streak. Flat dawn colours with a sun and hills. Also: yoga timer, stretching routine, workout player.">
+<meta name="claude:search" content="A yoga app with five levels from novice to guru, a different routine for each day of the week and an animated figure showing every pose. Build a 7-day plan from your mood, focus areas and movements to avoid. Pick 5 to 20 minutes, follow a guided timer with breathing cues, browse a pose library and keep a practice streak. Flat dawn colours with a sun and hills. Also: yoga timer, stretching routine, workout player.">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Gabarito:wght@600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#1c1433);--ink:light-dark(#2b1a4a,#f6ecf4);--soft:light-dark(#655a7a,#bfb2cf);--sky:light-dark(#ffc9b0,#33205a);--sun:light-dark(#ff7d50,#ff9a70);--far:light-dark(#f2a08c,#4a2c70);--near:light-dark(#d9727a,#5f3578);--line:light-dark(#eadfe6,#3b2d58);--act:light-dark(#2b1a4a,#ffc9b0);--on:light-dark(#fff,#2b1a4a);--mat:#12908a;--tint:light-dark(#fff0e9,#291d47);
@@ -32,6 +32,8 @@ p{margin:0}button{font:600 16px Figtree,system-ui,sans-serif;color:inherit;backg
 .pick{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:18px}
 .seg{display:flex;background:var(--bg);border-radius:14px;padding:3px}
 .seg button{padding:0 14px;border-radius:11px}.seg [aria-pressed=true]{background:var(--sky)}
+#level{margin-top:18px;max-width:440px}#level button{flex:1 1 auto;padding:0 4px;font-size:clamp(13px,3.7vw,15px)}
+.warn{margin-top:12px;max-width:48ch;font-size:15px;background:var(--bg);padding:10px 14px;border-radius:14px}
 .stage{align-self:end;max-width:520px;width:100%;margin-inline:auto}
 @media(min-width:760px){.hero .w{grid-template-columns:1fr 1.1fr;min-height:440px}.hero .txt{align-self:center;padding-bottom:40px}}
 </style>
@@ -39,6 +41,8 @@ p{margin:0}button{font:600 16px Figtree,system-ui,sans-serif;color:inherit;backg
 <svg class="land" viewBox="0 0 800 500" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="560" cy="230" r="135" fill="var(--sun)"/><path d="M0 370C140 290 250 330 390 350S640 270 800 340V500H0Z" fill="var(--far)"/><path d="M0 435C180 385 330 445 480 425S700 390 800 415V500H0Z" fill="var(--near)"/></svg>
 <div class="w"><div class="txt">
 <h1 id="rname"></h1><p class="meta" id="rmeta"></p>
+<div class="seg" id="level" role="group" aria-label="Level"></div>
+<p class="warn" id="warn" hidden>Has backbends and upside-down poses. Learn these with a teacher first. Skip them if you're pregnant or have neck, eye, heart or blood pressure problems.</p>
 <div class="pick"><button class="go" id="start">Start</button><div class="seg" id="mins" role="group" aria-label="Session length"></div></div>
 </div><div class="stage" id="hero"></div></div>
 </header>
@@ -49,6 +53,7 @@ p{margin:0}button{font:600 16px Figtree,system-ui,sans-serif;color:inherit;backg
 .week i{width:14px;height:14px;border-radius:50%;border:2px solid var(--soft)}
 .week .done i{background:var(--mat);border-color:var(--mat)}.week [aria-pressed=true]{background:var(--tint)}
 .streak{color:var(--soft);padding-bottom:8px}
+.own{display:flex;flex-wrap:wrap;gap:8px;padding-block:8px}.own .go{font-size:16px;background:var(--mat);color:#fff}.own #std{padding:0 14px}
 .sec{padding-block:28px}
 ol{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:0 32px}
 ol button{display:grid;grid-template-columns:92px 1fr auto;gap:14px;align-items:center;width:100%;text-align:left;padding:8px 0;border-radius:0;border-bottom:1px solid var(--line);font-weight:400}
@@ -56,7 +61,7 @@ ol .th{background:var(--tint);border-radius:12px;padding:4px}ol small{font-size:
 @media(min-width:760px){ol{grid-template-columns:1fr 1fr}}
 </style>
 <main>
-<div class="w"><div class="week" id="week" role="group" aria-label="Choose a day"></div><p class="streak" id="streak"></p></div>
+<div class="w"><div class="week" id="week" role="group" aria-label="Choose a day"></div><p class="streak" id="streak"></p><div class="own"><button id="build" class="go"></button><button id="std" hidden>Back to the standard week</button></div></div>
 <section class="w sec"><h2>In this session</h2><ol id="list"></ol></section>
 
 <style>
@@ -91,6 +96,20 @@ dialog .in{min-height:100%;max-width:640px;margin:auto;padding:14px max(4vw,16px
 <div class="now"><div><h2 id="pname"></h2><p id="breath"></p></div><div class="time" id="time"></div></div>
 <p class="cue" id="cue"></p>
 <div class="ctl" id="ctl"><button id="prev">Back</button><button class="go" id="pause">Pause</button><button id="next">Next</button></div>
+</div></dialog>
+
+<style>
+#make{background:var(--tint)}#make h2{padding-top:4px}#make h3{margin-top:12px}#make .chips{margin:0}#make small{font:400 14px Figtree,sans-serif;color:var(--soft)}
+#make .foot{position:sticky;bottom:0;background:var(--tint);padding-block:12px;margin-top:auto}#make .foot button{width:100%}
+</style>
+<dialog id="make" aria-labelledby="qh"><div class="in">
+<div class="top"><h2 id="qh">Build my plan</h2><button id="qno">Cancel</button></div>
+<h3>How do you feel?</h3><div class="chips" id="qmood" role="group" aria-label="Mood"></div>
+<h3>What do you want to work on? <small>Pick any</small></h3><div class="chips" id="qfocus" role="group" aria-label="Focus"></div>
+<h3>Anything to avoid? <small>Pick any</small></h3><div class="chips" id="qavoid" role="group" aria-label="Avoid"></div>
+<h3>Level</h3><div class="chips" id="qlevel" role="group" aria-label="Plan level"></div>
+<h3>Time each day</h3><div class="chips" id="qmins" role="group" aria-label="Plan length"></div>
+<div class="foot"><button class="go" id="qgo">Make my 7-day plan</button></div>
 </div></dialog>
 
 <script>
@@ -137,7 +156,20 @@ sitFold:{p:[-30,11],s:[45,5,-8],a:[[52,16],[49,16]],l:[[56,7,80],[54,7,80]]},
 boat0:{p:[-10,12],s:[112,108,100],a:[[18,40],[15,40]],l:[[34,6,0],[31,6,0]]},
 boat:{p:[-10,12],s:[122,116,105],a:[[16,52],[13,52]],l:[[56,68,50],[53,69,50]]},
 seat1:{p:[0,13],s:[90,90,90],a:[[32,29],[-32,29]],l:[[2,6,0],[-2,6,180]]},
-seat2:{p:[0,13],s:[90,90,90],a:[[7,123],[-7,123]],l:[[2,6,0],[-2,6,180]]}
+seat2:{p:[0,13],s:[90,90,90],a:[[7,123],[-7,123]],l:[[2,6,0],[-2,6,180]]},
+squat:{p:[-18,24],s:[45,28,35],a:[[28,4],[24,4]],l:[[-10,5,0],[-13,5,0]]},
+crow:{p:[-16,52],s:[10,-15,25],a:[[28,4],[24,4]],l:[[-22,30,200],[-25,32,200]]},
+dancer0:{p:[0,92],s:[90,90,90],a:[[40,186],[-15,96]],l:[[0,5,0],[-20,88,110]]},
+dancer:{p:[0,92],s:[75,85,85],a:[[62,162],[-36,122]],l:[[0,5,0],[-38,121,110]]},
+wheel0:{p:[10,10],s:[180,180,180],a:[[-62,4],[-65,4]],l:[[40,5,0],[37,5,0]]},
+wheel:{p:[6,62],s:[165,215,250],a:[[-62,4],[-65,4]],l:[[40,5,0],[37,5,0]]},
+tuck:{p:[38,11],s:[180,180,180],a:[[36,5],[34,5]],l:[[42,52,20],[38,50,20]]},
+shoulder:{p:[-14,66],s:[-95,-95,180],a:[[-4,44],[-7,44]],l:[[-10,152,90],[-12,152,90]]},
+headPike:{p:[-10,86],s:[-80,-80,-90],a:[[12,5],[9,5]],l:[[-45,8,-20],[-42,8,-20]]},
+headTuck:{p:[0,88],s:[-90,-90,-90],a:[[12,5],[9,5]],l:[[-10,60,-60],[-7,58,-60]]},
+head:{p:[0,88],s:[-90,-90,-90],a:[[12,5],[9,5]],l:[[0,175,90],[-3,175,90]]},
+handDog:{p:[-58,81],s:[-45,-45,-55],a:[[20,4],[17,4]],l:[[-104,8,-20],[-101,8,-20]]},
+hand:{p:[20,115],s:[-90,-90,-90],a:[[20,4],[17,4]],l:[[20,202,90],[17,202,90]]}
 };
 const I='Breathe in',O='Breathe out',H='Keep breathing';
 /* k: kind · two: has sides · f: [pose, seconds, breath, cue] · kn/el: joint bend directions */
@@ -161,17 +193,57 @@ boat:{n:'Boat',k:'Strength',f:[['boat0',3.5,I,'Sit tall with your feet on the fl
 sit:{n:'Seated forward fold',k:'Stretch',f:[['sitUp',4,I,'Legs long, arms up, spine tall.'],['sitFold',7,O,'Fold from your hips and reach towards your feet.']]},
 bridge:{n:'Bridge',k:'Strength',el:[1,1],f:[['lie',3.5,O,'Lie back with your knees bent, feet hip width apart.'],['bridge',5,I,'Press your feet down and lift your hips.']]},
 hug:{n:'Knees to chest',k:'Calm',f:[['hugOut',4,I,'Let your knees drift away.'],['hug',5,O,'Hug your knees in and let your lower back widen.']]},
-rest:{n:'Final rest',k:'Calm',el:[1,1],f:[['rest2',4.5,I,'Feel your ribs rise.'],['rest1',5.5,O,'Let your whole body get heavy.']]}
+rest:{n:'Final rest',k:'Calm',el:[1,1],f:[['rest2',4.5,I,'Feel your ribs rise.'],['rest1',5.5,O,'Let your whole body get heavy.']]},
+dancer:{n:'Dancer',k:'Balance',two:1,f:[['dancer0',4,I,'Hold your back foot and bring your knees together.'],['dancer',6,O,'Kick your foot into your hand and tip forward, chest lifted.']]},
+crow:{n:'Crow',k:'Balance',f:[['squat',4,I,'Squat with your palms down and knees high on your upper arms.'],['crow',6,O,'Look ahead, lean forward and let your feet float up.']]},
+wheel:{n:'Wheel',k:'Strength',f:[['wheel0',4,I,'Lie back, hands by your ears, fingers towards your shoulders.'],['wheel',5,O,'Press through hands and feet. Come down if your lower back pinches.']]},
+shoulder:{n:'Shoulder stand',k:'Balance',f:[['tuck',4,O,'Draw your knees in. Rest your shoulders on a folded blanket.'],['shoulder',8,I,'Roll up, hands on your back, weight on your shoulders. Never turn your head.']]},
+head:{n:'Headstand',k:'Balance',kn:[-1,-1],f:[['headPike',4,I,'Forearms down, hands behind your head. Walk your feet in.'],['headTuck',4,O,'Draw your knees in slowly. Do not jump.'],['head',8,I,'Straighten your legs. Keep the weight in your forearms, not your neck.'],['headTuck',3.5,O,'Fold your knees back in to come down with control.']]},
+hand:{n:'Handstand',k:'Balance',f:[['handDog',4,I,'Start in downward dog, a wall nearby. Walk your feet in.'],['hand',6,O,'Kick up lightly. Push the floor away and squeeze your legs together.']]}
 };
+/* The first level each pose appears at, 0 novice to 4 guru. */
+const LV=['Novice','Beginner','Improver','Advanced','Guru'],NEEDS={dog:1,tree:1,war1:1,war2:1,chair:1,tri:1,flow:2,boat:2,war3:2,dancer:3,crow:3,wheel:3,shoulder:3,head:4,hand:4},lv=i=>NEEDS[i]||0;
+/* One theme per day, Sunday first, each with five lists: novice to guru. */
 const R=[
-['Slow Sunday','Long stretches and plenty of rest',['seat','catcow','child','lunge','sit','hug','rest']],
-['Monday wake-up','Shake off the weekend and warm your spine',['seat','catcow','salute','dog','lunge','cobra','child','rest']],
-['Strong legs','Warriors and chair for steady strength',['salute','chair','war1','war2','dog','bridge','hug','rest']],
-['Back relief','Gentle work for backs that sit all day',['catcow','bird','cobra','child','bridge','hug','rest']],
-['Find your balance','Steady feet, quiet mind',['seat','salute','tree','war3','tri','dog','child','rest']],
-['Core Friday','Plank, boat and bird dog, then a good stretch',['catcow','bird','flow','boat','bridge','cobra','sit','rest']],
-['Saturday flow','A bit of everything, one breath at a time',['salute','flow','war1','war2','tri','tree','sit','rest']]
+['Slow Sunday','Long stretches and plenty of rest',[
+ 'seat catcow child sit hug rest','seat catcow child lunge sit hug rest','seat catcow dog lunge cobra sit hug rest','seat salute dog lunge tri bridge sit shoulder rest','seat salute dog lunge dancer wheel sit head child rest']],
+['Monday wake-up','Shake off the weekend and warm your spine',[
+ 'seat catcow salute lunge child rest','seat catcow salute dog lunge child rest','seat catcow salute flow lunge cobra child rest','salute flow war1 lunge cobra wheel hug rest','salute flow war1 war3 cobra wheel hand child hug rest']],
+['Strong legs','Steady strength from the ground up',[
+ 'catcow salute lunge bridge hug rest','salute chair war2 lunge bridge hug rest','salute chair war1 war2 dog bridge hug rest','salute chair war1 war2 war3 dancer bridge hug rest','salute chair war1 war2 war3 dancer crow wheel hug rest']],
+['Back relief','Kind work for backs that sit all day',[
+ 'seat catcow child bridge hug rest','catcow bird cobra child bridge hug rest','catcow bird cobra dog child bridge hug rest','catcow bird flow cobra dog wheel child hug rest','catcow bird flow cobra dancer wheel shoulder child hug rest']],
+['Find your balance','Steady feet, quiet mind',[
+ 'seat catcow bird lunge child rest','seat salute bird tree war2 child rest','seat salute tree war3 tri dog child rest','salute dog tree war3 dancer crow child sit rest','salute flow tree war3 dancer crow head child sit rest']],
+['Core Friday','A strong middle, then a good stretch',[
+ 'catcow bird cobra bridge hug rest','catcow bird chair dog bridge sit rest','catcow bird flow boat bridge cobra sit rest','bird flow boat war3 crow cobra bridge sit rest','flow boat war3 crow cobra wheel head child sit rest']],
+['Saturday flow','A bit of everything, one breath at a time',[
+ 'seat salute lunge cobra sit rest','salute dog war1 war2 tree sit rest','salute flow war1 war2 tri tree sit rest','salute flow war2 tri dancer wheel shoulder sit rest','salute flow war1 war3 dancer crow wheel hand shoulder rest']]
 ];
+
+/* ---------- Plan builder ----------
+   T: what each pose works on | what it asks of the body, in a sensible session order. */
+const T={seat:'|',catcow:'back shoulders|knees wrists',bird:'core back balance|knees wrists',salute:'back legs|head',dog:'shoulders legs back|knees wrists head',flow:'core shoulders|wrists head',lunge:'hips legs|knees',chair:'legs core|',war1:'legs hips|',war2:'legs hips shoulders|',tri:'hips legs core|head',tree:'balance legs|balance',war3:'balance legs core|balance head',dancer:'balance hips shoulders|balance',crow:'balance core shoulders|balance wrists head',hand:'shoulders core balance|balance wrists head',head:'core shoulders balance|balance head',boat:'core|',cobra:'back shoulders|wrists front',bridge:'hips back legs|head',wheel:'back shoulders hips|wrists head',shoulder:'shoulders core|head',sit:'legs back|',child:'back hips|knees head',hug:'back hips|',rest:'|'};
+/* Moods: [button, plan name, line, weight per kind, hardest level allowed] */
+const M={
+tired:['Tired','Gentle lift','Easy movement to wake you up without draining you',{'Warm up':3,Stretch:2,Calm:1,Strength:-1,Balance:-1},1],
+stressed:['Stressed','Settle down','Long exhales and slow, grounded stretches',{Calm:3,Stretch:2,'Warm up':1,Strength:-1,Balance:-1},1],
+stiff:['Stiff','Loosen up','Stretches to get you moving freely again',{Stretch:3,'Warm up':3,Calm:1,Strength:0,Balance:-1},3],
+restless:['Restless','Burn it off','Strong work first, then time to land',{Strength:3,Balance:1,'Warm up':1,Stretch:1,Calm:-1},4],
+flat:['A bit flat','Little spark','Open, upward shapes to bring some energy back',{'Warm up':3,Strength:2,Stretch:2,Balance:0,Calm:-1},2],
+strong:['Full of energy','Big energy','Strength and balance while you feel good',{Strength:3,Balance:3,Stretch:0,'Warm up':1,Calm:-2},4],
+sleep:['Ready for bed','Wind down','Quiet floor poses to finish the day',{Calm:4,Stretch:1,'Warm up':-1,Strength:-4,Balance:-4},1]};
+const FOCUS={back:'Back',hips:'Hips',legs:'Legs',core:'Core',shoulders:'Shoulders',balance:'Balance'},AVOID={knees:'Kneeling',wrists:'Weight on my wrists',head:'Head below my heart',balance:'Balancing',front:'Lying on my front'};
+const works=i=>T[i].split('|')[0].split(' '),asks=i=>T[i].split('|')[1].split(' ');
+const size=()=>({5:5,10:7,15:8,20:10}[S.mins]);
+function make(q,d){const m=M[q.mood],cap=Math.min(S.level,m?m[4]:4),all=Object.keys(T);
+  const score=i=>(m?m[3][X[i].k]:1)+works(i).filter(w=>q.focus.includes(w)).length*8+lv(i)*.6+([...i].reduce((n,c)=>n*31+c.charCodeAt(0),d*7+3)%97)/97*3.5;
+  const pool=all.filter(i=>i!=='seat'&&i!=='rest'&&lv(i)<=cap&&!asks(i).some(a=>q.avoid.includes(a))).sort((a,b)=>score(b)-score(a)).slice(0,size()-2);
+  return['seat',...all.filter(i=>pool.includes(i)),'rest']}
+const ids=()=>S.plan?make(S.plan,day):R[day][2][S.level].split(' ');
+const and=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1);
+function heading(){const q=S.plan;if(!q)return R[day];const m=M[q.mood]||['','Made for you','A mix of everything'];
+  return[m[1],m[2]+(q.focus.length?', with a focus on '+and(q.focus):'')]}
 const D=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],$=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion:reduce)');
 
 const rad=Math.PI/180,go=(q,a,n)=>[q[0]+Math.cos(a*rad)*n,q[1]+Math.sin(a*rad)*n];
@@ -202,7 +274,7 @@ function draw(o,t){const v=solve(o.id,t),e=o.e,{z,sh,hd}=v;
 const drop=box=>box.querySelectorAll('svg').forEach(s=>{live.delete(s._o);seen.unobserve(s)});
 
 /* ---------- Saved state ---------- */
-let S={mins:10,log:[]};try{S={...S,...JSON.parse(localStorage.getItem('daily-yoga')||'{}')}}catch{}
+let S={mins:10,level:0,log:[],n:[0,0,0,0,0]};try{S={...S,...JSON.parse(localStorage.getItem('daily-yoga')||'{}')}}catch{}
 const save=()=>{try{localStorage.setItem('daily-yoga',JSON.stringify(S))}catch{}};
 const key=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
 const plus=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
@@ -211,26 +283,44 @@ function streak(){let d=now(),n=0;if(!S.log.includes(key(d)))d=plus(d,-1);while(
 
 /* ---------- Home ---------- */
 const clock=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
-const each=()=>Math.round(S.mins*60/R[day][2].length);
-function home(){const[n,m,ids]=R[day],today=now().getDay(),mon=plus(now(),-((today+6)%7));
-  $('rname').textContent=n;$('rmeta').textContent=`${m}. ${ids.length} poses, ${S.mins} minutes.`;
-  $('mins').innerHTML=[5,10,15].map(v=>`<button data-v="${v}" aria-pressed="${v===S.mins}">${v} min</button>`).join('');
+const each=()=>Math.round(S.mins*60/ids().length);
+function home(){const[n,m]=heading(),list=ids(),today=now().getDay(),mon=plus(now(),-((today+6)%7));
+  $('rname').textContent=n;$('rmeta').textContent=`${m}. ${list.length} poses, ${S.mins} minutes.`+(S.plan&&list.length<size()?' Fewer poses, held longer, to fit what you want to avoid.':'');
+  const miss=S.plan?S.plan.focus.filter(f=>!list.some(i=>works(i).includes(f))):[];if(miss.length)$('rmeta').textContent+=` Nothing for ${and(miss)} fits this day.`;
+  $('build').textContent=S.plan?'Change my plan':'Build my own plan';$('std').hidden=!S.plan;
+  $('level').innerHTML=LV.map((v,i)=>`<button data-v="${i}" aria-pressed="${i===S.level}">${v}</button>`).join('');
+  $('warn').hidden=!list.some(i=>lv(i)>2);
+  $('mins').innerHTML=[5,10,15,20].map(v=>`<button data-v="${v}" aria-pressed="${v===S.mins}">${v} min</button>`).join('');
   $('week').innerHTML=[1,2,3,4,5,6,0].map((d,i)=>{const done=S.log.includes(key(plus(mon,i)));return`<button data-d="${d}" class="${done?'done':''}" aria-pressed="${d===day}" aria-label="${D[d]}${d===today?', today':''}${done?', done':''}"><span>${d===today?'<b>Today</b>':D[d]}</span><i></i></button>`}).join('');
   const k=streak();$('streak').textContent=k?`${k} day${k>1?'s':''} in a row. ${S.log.length} session day${S.log.length>1?'s':''} in total.`:'Finish a session to start your streak.';
-  drop($('hero'));figure(ids.find(i=>X[i].k!=='Calm'&&X[i].k!=='Warm up')||ids[0],$('hero'));
-  drop($('list'));$('list').innerHTML=ids.map((i,j)=>`<li><button data-j="${j}"><div class="th"></div><div><h3>${X[i].n}</h3><small>${X[i].k}${X[i].two?', both sides':''}</small></div><span>${clock(each())}</span></button></li>`).join('');
-  $('list').querySelectorAll('.th').forEach((b,j)=>figure(ids[j],b))}
-function library(){const ks=['All',...new Set(Object.values(X).map(x=>x.k))],ids=Object.keys(X).filter(i=>kind==='All'||X[i].k===kind);
+  const c=S.n[S.level];if(c)$('streak').textContent+=` ${c} at ${LV[S.level]} level.`+(c>=10&&S.level<4?` Feeling steady? Try ${LV[S.level+1]}.`:'');
+  drop($('hero'));figure([...list].sort((a,b)=>lv(b)-lv(a)||(X[a].k==='Calm')-(X[b].k==='Calm'))[0],$('hero'));
+  drop($('list'));$('list').innerHTML=list.map((i,j)=>`<li><button data-j="${j}"><div class="th"></div><div><h3>${X[i].n}</h3><small>${X[i].k}${X[i].two?', both sides':''}${S.plan?works(i).filter(w=>S.plan.focus.includes(w)).map(w=>', '+w).join(''):''}</small></div><span>${clock(each())}</span></button></li>`).join('');
+  $('list').querySelectorAll('.th').forEach((b,j)=>figure(list[j],b))}
+function library(){const ks=['All',...new Set(Object.values(X).map(x=>x.k))],ids=Object.keys(X).filter(i=>kind==='All'||X[i].k===kind).sort((a,b)=>lv(a)-lv(b));
   $('chips').innerHTML=ks.map(k=>`<button data-k="${k}" aria-pressed="${k===kind}">${k}</button>`).join('');
-  drop($('grid'));$('grid').innerHTML=ids.map(i=>`<button data-i="${i}"><div class="th"></div><h3>${X[i].n}</h3><small>${X[i].k}</small></button>`).join('');
+  drop($('grid'));$('grid').innerHTML=ids.map(i=>`<button data-i="${i}"><div class="th"></div><h3>${X[i].n}</h3><small>${X[i].k}, ${LV[lv(i)]}</small></button>`).join('');
   $('grid').querySelectorAll('.th').forEach((b,j)=>figure(ids[j],b))}
 const on=(id,sel,fn)=>$(id).addEventListener('click',e=>{const b=e.target.closest(sel);if(b)fn(b)});
 on('mins','button',b=>{S.mins=+b.dataset.v;save();home()});
+on('level','button',b=>{S.level=+b.dataset.v;save();home();$('level').children[S.level].focus()});
 on('week','button',b=>{day=+b.dataset.d;home();$('week').querySelector(`[data-d="${day}"]`).focus()});
 on('chips','button',b=>{kind=b.dataset.k;library()});
-on('list','button',b=>open(R[day][2],+b.dataset.j,true));
+on('list','button',b=>open(ids(),+b.dataset.j,true));
 on('grid','button',b=>open([b.dataset.i],0,false));
-$('start').onclick=()=>open(R[day][2],0,true);
+$('start').onclick=()=>open(ids(),0,true);
+
+/* ---------- Plan form ---------- */
+let Q;
+function form(){const row=(id,o,has)=>$(id).innerHTML=Object.entries(o).map(([k,v])=>`<button type="button" data-k="${k}" aria-pressed="${has(k)}">${Array.isArray(v)?v[0]:v}</button>`).join('');
+  row('qmood',M,k=>Q.mood===k);row('qfocus',FOCUS,k=>Q.focus.includes(k));row('qavoid',AVOID,k=>Q.avoid.includes(k));
+  row('qlevel',LV,k=>Q.level===+k);row('qmins',{5:'5 min',10:'10 min',15:'15 min',20:'20 min'},k=>Q.mins===+k)}
+$('build').onclick=()=>{const q=S.plan||{mood:'',focus:[],avoid:[]};Q={mood:q.mood,focus:[...q.focus],avoid:[...q.avoid],level:S.level,mins:S.mins};form();$('make').showModal();$('make').scrollTop=0};
+const chip=(id,fn)=>on(id,'button',b=>{const k=b.dataset.k;fn(k);form();$(id).querySelector(`[data-k="${k}"]`).focus()}),flip=(a,k)=>a.includes(k)?a.splice(a.indexOf(k),1):a.push(k);
+chip('qmood',k=>Q.mood=Q.mood===k?'':k);chip('qfocus',k=>flip(Q.focus,k));chip('qavoid',k=>flip(Q.avoid,k));chip('qlevel',k=>Q.level=+k);chip('qmins',k=>Q.mins=+k);
+$('qgo').onclick=()=>{S.plan={mood:Q.mood,focus:Q.focus,avoid:Q.avoid};S.level=Q.level;S.mins=Q.mins;day=now().getDay();save();$('make').close();home();scrollTo(0,0);$('start').focus()};
+$('qno').onclick=()=>$('make').close();
+$('std').onclick=()=>{S.plan=null;save();home();scrollTo(0,0)};
 
 /* ---------- Player ---------- */
 let G=null,ac=null,sound=false;
@@ -243,7 +333,7 @@ function setPause(v){G.paused=v;$('pause').textContent=v?'Resume':'Pause'}
 function next(skipped){if(G.j<G.ids.length-1)return load(G.j+1);
   if(!G.session)return $('play').close();
   G.done=true;G.paused=true;$('bar').querySelectorAll('b').forEach(b=>b.style.width='100%');
-  const full=G.start===0&&!G.skip;if(full&&!S.log.includes(key(now()))){S.log.push(key(now()));save()}
+  const full=G.start===0&&!G.skip;if(full){S.n[S.level]++;if(!S.log.includes(key(now())))S.log.push(key(now()));save()}
   $('pname').textContent=full?'Session complete':'All done';$('breath').textContent='';$('side').textContent='';$('time').textContent='';
   $('cue').textContent=full?`That's ${streak()} day${streak()>1?'s':''} in a row. Take a slow breath before you get up.`:'You skipped some poses, so this one is not added to your streak.';
   $('ctl').hidden=true;chime(396);home();$('close').focus()}
@@ -265,7 +355,7 @@ let prev=0;function loop(ms){const dt=Math.min(.25,(ms-prev)/1000);prev=ms;
   if(G)tick(dt);else for(const o of live)if(o.seen){o.t+=dt;draw(o,o.t)}
   requestAnimationFrame(loop)}
 home();library();requestAnimationFrame(loop);
-window.yoga={P,X,solve,figure}; /* handy in the console, and used by tools/check.py */
+window.yoga={P,X,solve,figure,make,S,M,FOCUS,AVOID,asks,works,lv}; /* handy in the console, and used by tools/check.py */
 }
 </script>
 </body>

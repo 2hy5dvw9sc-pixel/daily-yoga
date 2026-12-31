@@ -17,6 +17,13 @@ for (const id in X) { let t=0; for (const [name,secs] of X[id].f) { t+=secs-.01;
   v.z.a.forEach((q,i)=>{const e=v.A[i][1],d=Math.hypot(q[0]-e[0],q[1]-e[1]); if(d>1.5) bad.push([id,name,'arm'+i+' short by',+d.toFixed(1)]); if(v.A[i][0][1]<2) bad.push([id,name,'elbow under floor',+v.A[i][0][1].toFixed(1)])});
   if(v.hd[1]<9) bad.push([id,name,'head under floor',+v.hd[1].toFixed(1)]); } } return bad }"""
 
+PLANS = """() => { const {make,S,M,FOCUS,AVOID,asks,works,lv}=yoga, keep=[S.level,S.mins], av=Object.keys(AVOID); let n=0, min=99; const bad=[];
+for (S.level=0;S.level<5;S.level++) for (S.mins of [5,10,15,20]) for (const mood of ['',...Object.keys(M)]) for (const f of [[],...Object.keys(FOCUS).map(x=>[x])]) for (let b=0;b<32;b++) for (let d=0;d<7;d++) {
+  const q={mood,focus:f,avoid:av.filter((_,i)=>b>>i&1)}, l=make(q,d); n++; min=Math.min(min,l.length);
+  if (new Set(l).size!==l.length||l[0]!=='seat'||l.at(-1)!=='rest'||l.some(i=>lv(i)>S.level||asks(i).some(a=>q.avoid.includes(a)))) bad.push([S.level,S.mins,mood,f,q.avoid,d,l]);
+  if (!b&&f.length&&f[0]!=='balance'&&!l.some(i=>works(i).includes(f[0]))) bad.push(['focus missed',mood,f,l]); }
+[S.level,S.mins]=keep; return n+' plans, shortest '+min+' poses, problems: '+(bad.length?bad.length+' '+JSON.stringify(bad.slice(0,3)):'none') }"""
+
 SHEET = """() => { const d=document.createElement('div'); d.id='sheet';
 d.style.cssText='position:absolute;top:0;left:0;z-index:9;width:900px;display:grid;grid-template-columns:repeat(5,1fr);gap:10px;padding:14px;background:#ffc9b0;color:#2b1a4a;font:600 14px sans-serif;text-align:center';
 document.body.append(d); window.sheet=Object.keys(yoga.X).map(id=>{const c=document.createElement('div'),b=document.createElement('div'),l=document.createElement('span');l.textContent=yoga.X[id].n;c.append(b,l);d.append(c);const o=yoga.figure(id,b);o.seen=false;return o}) }"""
@@ -35,10 +42,31 @@ with sync_playwright() as p:
     pg.click("#start")
     pg.wait_for_timeout(6500)
     pg.screenshot(path="/tmp/play.png")
-    for _ in range(8):
+    while pg.is_visible("#next"):
         pg.click("#next")
     print("after skipping:", pg.inner_text("#pname"), "| log:", pg.evaluate("localStorage.getItem('daily-yoga')"))
     pg.click("#close")
+
+    for i, name in enumerate(["novice", "beginner", "improver", "advanced", "guru"]):
+        pg.click(f"#level button:nth-child({i + 1})")
+        for d in range(7):
+            pg.click(f"#week button:nth-child({d + 1})")
+            hard = pg.evaluate("[...document.querySelectorAll('#list h3')].map(h=>h.textContent)")
+            assert len(hard) == len(set(hard)) and len(hard) >= 6, (name, d, hard)
+        print(name, "routines ok, overflow", pg.evaluate("document.documentElement.scrollWidth-innerWidth"))
+    print(pg.evaluate(PLANS))
+    pg.click("#level button:nth-child(3)")
+    pg.click("#build")
+    for t in ["Stiff", "Back", "Hips", "Weight on my wrists"]:
+        pg.click(f"#make button:text-is('{t}')")
+    pg.screenshot(path="/tmp/form.png")
+    pg.click("#qgo")
+    print("plan:", pg.inner_text("#rname"), "|", pg.inner_text("#rmeta"), "|", pg.evaluate("[...document.querySelectorAll('#list h3')].map(h=>h.textContent).join(', ')"))
+    pg.reload(wait_until="domcontentloaded")
+    print("after reload:", pg.inner_text("#rname"))
+    pg.evaluate("scrollTo(0,0)")
+    pg.wait_for_timeout(5500)
+    pg.screenshot(path="/tmp/guru.png")
 
     # Let a session run to its end on a fast clock.
     fast = b.new_page(viewport={"width": 390, "height": 844})
@@ -64,7 +92,7 @@ with sync_playwright() as p:
         im = Image.open(io.BytesIO(s.locator("#sheet").screenshot())).convert("RGB")
         frames.append(im)
     # A still of every pose held at the end of its last-but-one step.
-    s.evaluate("""() => { for(const o of sheet){const f=yoga.X[o.id].f,i=Math.min(1,f.length-1);o.seen=true;o.t=f.slice(0,i+1).reduce((n,k)=>n+k[1],0)-.3} }""")
+    s.evaluate("""() => { for(const o of sheet){const f=yoga.X[o.id].f,i=o.id==='head'?2:Math.min(1,f.length-1);o.seen=true;o.t=f.slice(0,i+1).reduce((n,k)=>n+k[1],0)-.3} }""")
     s.wait_for_timeout(120)
     s.locator("#sheet").screenshot(path=str(DOCS / "poses.png"))
     small = [f.resize((720, round(f.height * 720 / f.width)), Image.LANCZOS) for f in frames]
