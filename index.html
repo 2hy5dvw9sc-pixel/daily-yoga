@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily yoga</title>
+<meta name="claude:search" content="A yoga app with a different routine for each day of the week and an animated figure showing every pose. Pick 5, 10 or 15 minutes, follow a guided timer with breathing cues, browse a pose library and keep a practice streak. Flat dawn colours with a sun and hills. Also: yoga timer, stretching routine, workout player.">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Gabarito:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1c1433);--ink:light-dark(#2b1a4a,#f6ecf4);--soft:light-dark(#655a7a,#bfb2cf);--sky:light-dark(#ffc9b0,#33205a);--sun:light-dark(#ff7d50,#ff9a70);--far:light-dark(#f2a08c,#4a2c70);--near:light-dark(#d9727a,#5f3578);--line:light-dark(#eadfe6,#3b2d58);--act:light-dark(#2b1a4a,#ffc9b0);--on:light-dark(#fff,#2b1a4a);--mat:#12908a;--tint:light-dark(#fff0e9,#291d47);
+--skin:light-dark(#a85f3f,#d89570);--skin2:light-dark(#8a4a30,#b27351);--top:light-dark(#fff,#fff);--leg:light-dark(#2b1a4a,#9a86e0);--leg2:light-dark(#4a3472,#7560b8);--hair:light-dark(#331a1c,#120a1c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Gabarito,Figtree,system-ui,sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,7vw,52px)}h2{font-size:clamp(26px,4vw,34px)}h3{font-size:18px;font-weight:600}
+p{margin:0}button{font:600 16px Figtree,system-ui,sans-serif;color:inherit;background:none;border:0;cursor:pointer;min-height:44px;border-radius:14px;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--mat);outline-offset:2px}
+.w{max-width:1100px;margin:auto;padding-inline:max(5vw,16px)}
+.go{background:var(--act);color:var(--on);padding:14px 30px;font-size:18px}
+.fig{display:block;width:100%;height:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{position:relative;background:var(--sky);overflow:hidden}
+.hero>svg.land{position:absolute;inset:0;width:100%;height:100%}
+.hero .w{position:relative;display:grid;gap:12px 32px;padding-block:24px 0}
+.hero p.meta{font-size:17px;margin-top:10px;max-width:42ch}
+.pick{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:18px}
+.seg{display:flex;background:var(--bg);border-radius:14px;padding:3px}
+.seg button{padding:0 14px;border-radius:11px}.seg [aria-pressed=true]{background:var(--sky)}
+.stage{align-self:end;max-width:520px;width:100%;margin-inline:auto}
+@media(min-width:760px){.hero .w{grid-template-columns:1fr 1.1fr;min-height:440px}.hero .txt{align-self:center;padding-bottom:40px}}
+</style>
+<header class="hero">
+<svg class="land" viewBox="0 0 800 500" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="560" cy="230" r="135" fill="var(--sun)"/><path d="M0 370C140 290 250 330 390 350S640 270 800 340V500H0Z" fill="var(--far)"/><path d="M0 435C180 385 330 445 480 425S700 390 800 415V500H0Z" fill="var(--near)"/></svg>
+<div class="w"><div class="txt">
+<h1 id="rname"></h1><p class="meta" id="rmeta"></p>
+<div class="pick"><button class="go" id="start">Start</button><div class="seg" id="mins" role="group" aria-label="Session length"></div></div>
+</div><div class="stage" id="hero"></div></div>
+</header>
+
+<style>
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding-block:18px}
+.week button{display:grid;justify-items:center;gap:6px;padding:8px 0;font-size:15px}
+.week i{width:14px;height:14px;border-radius:50%;border:2px solid var(--soft)}
+.week .done i{background:var(--mat);border-color:var(--mat)}.week [aria-pressed=true]{background:var(--tint)}
+.streak{color:var(--soft);padding-bottom:8px}
+.sec{padding-block:28px}
+ol{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:0 32px}
+ol button{display:grid;grid-template-columns:92px 1fr auto;gap:14px;align-items:center;width:100%;text-align:left;padding:8px 0;border-radius:0;border-bottom:1px solid var(--line);font-weight:400}
+ol .th{background:var(--tint);border-radius:12px;padding:4px}ol small{font-size:14px;color:var(--soft)}
+@media(min-width:760px){ol{grid-template-columns:1fr 1fr}}
+</style>
+<main>
+<div class="w"><div class="week" id="week" role="group" aria-label="Choose a day"></div><p class="streak" id="streak"></p></div>
+<section class="w sec"><h2>In this session</h2><ol id="list"></ol></section>
+
+<style>
+.lib{background:var(--tint)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}.chips button{padding:0 16px;background:var(--bg)}.chips [aria-pressed=true]{background:var(--act);color:var(--on)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:20px 12px}
+.grid button{text-align:left;padding:0;border-radius:18px;font-weight:400}.grid .th{background:var(--sky);border-radius:18px;padding:12px 8px 10px;margin-bottom:8px}
+.grid small{font-size:14px;color:var(--soft)}
+.note{color:var(--soft);font-size:14px;max-width:65ch;padding-block:24px 40px}
+</style>
+<section class="lib"><div class="w sec"><h2>Every pose, moving</h2><div class="chips" id="chips" role="group" aria-label="Filter poses"></div><div class="grid" id="grid"></div></div></section>
+<p class="w note">Move within a comfortable range and stop if anything hurts. If you're pregnant, injured or managing a health condition, check with a professional first. Your streak is saved only in this browser.</p>
+</main>
+
+<style>
+dialog{width:100%;height:100%;max-width:none;max-height:none;border:0;padding:0;background:var(--sky);color:var(--ink);overflow:auto}
+dialog .in{min-height:100%;max-width:640px;margin:auto;padding:14px max(4vw,16px) 24px;display:flex;flex-direction:column;gap:12px}
+.bar{display:flex;gap:4px;align-items:center}.bar div{flex:1;height:6px;border-radius:3px;background:var(--far);overflow:hidden}.bar b{display:block;height:100%;background:var(--ink);width:0}
+.top{display:flex;justify-content:space-between;align-items:center}.top button{padding:0 12px}
+.scene{flex:1;display:grid;place-items:end center;position:relative;min-height:230px}
+.scene::before{content:"";position:absolute;width:min(62vw,300px);aspect-ratio:1;border-radius:50%;background:var(--sun);top:50%;left:50%;translate:-50% -50%;scale:var(--br,1)}
+.scene .fig{position:relative;max-height:52vh}
+.cue{min-height:3em;font-size:18px}.now{display:flex;justify-content:space-between;align-items:end;gap:12px}
+.time{font:700 44px/1 Gabarito,sans-serif;font-variant-numeric:tabular-nums}
+.ctl{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:10px}.ctl button{background:var(--bg);min-height:56px}.ctl .go{background:var(--act);padding:0}
+[hidden]{display:none!important}
+</style>
+<dialog id="play" aria-labelledby="pname"><div class="in">
+<div class="top"><button id="close">Close</button><span id="side"></span><button id="snd" aria-pressed="false">Sound off</button></div>
+<div class="bar" id="bar"></div>
+<div class="scene" id="scene"></div>
+<div class="now"><div><h2 id="pname"></h2><p id="breath"></p></div><div class="time" id="time"></div></div>
+<p class="cue" id="cue"></p>
+<div class="ctl" id="ctl"><button id="prev">Back</button><button class="go" id="pause">Pause</button><button id="next">Next</button></div>
+</div></dialog>
+
+<script>
+{
+/* ---------- Figure ----------
+   A pose is a side-view skeleton, y up, floor at 0.
+   p: hip position · s: [lower spine, upper spine, head] angles
+   a: two hand targets · l: two foot targets [x, y, toe angle]
+   Elbows and knees are solved, so planted hands and feet stay planted. */
+const P={
+stand:{p:[0,92],s:[90,90,90],a:[[7,94],[3,94]],l:[[0,5,0],[-3,5,0]]},
+reach:{p:[0,92],s:[90,90,90],a:[[6,202],[0,203]],l:[[0,5,0],[-3,5,0]]},
+fold:{p:[-8,91],s:[-50,-80,-95],a:[[18,5],[14,5]],l:[[0,5,0],[-3,5,0]]},
+lift:{p:[-8,91],s:[5,5,8],a:[[16,52],[12,55]],l:[[0,5,0],[-3,5,0]]},
+chair:{p:[-22,58],s:[65,65,68],a:[[30,156],[26,158]],l:[[0,5,0],[-3,5,0]]},
+plank:{p:[6.8,38.6],s:[19,19,14],a:[[60,4],[56,4]],l:[[-76,10,-62],[-74,10,-62]]},
+dog:{p:[-18,81],s:[-45,-45,-55],a:[[60,4],[57,4]],l:[[-64,8,-20],[-61,8,-20]]},
+prone:{p:[0,10],s:[3,0,2],a:[[46,4],[42,4]],l:[[-86,6,180],[-84,6,180]]},
+cobra:{p:[0,10],s:[25,55,78],a:[[46,4],[42,4]],l:[[-86,6,180],[-84,6,180]]},
+child:{p:[-27,23],s:[15,-10,-20],a:[[78,5],[74,5]],l:[[-30,6,180],[-28,6,180]]},
+kneel:{p:[-27,23],s:[85,90,90],a:[[0,32],[-4,32]],l:[[-30,6,180],[-28,6,180]]},
+table:{p:[-16,50],s:[7,7,5],a:[[40,4],[36,4]],l:[[-60,6,180],[-57,6,180]]},
+cat:{p:[-16,50],s:[35,-20,-52],a:[[40,4],[36,4]],l:[[-60,6,180],[-57,6,180]]},
+cow:{p:[-16,50],s:[-20,30,45],a:[[40,4],[36,4]],l:[[-60,6,180],[-57,6,180]]},
+bird:{p:[-16,50],s:[7,7,8],a:[[40,4],[94,62]],l:[[-60,6,180],[-102,58,180]]},
+stride:{p:[-8,82],s:[90,90,90],a:[[-2,86],[-12,86]],l:[[26,5,0],[-46,6,0]]},
+war1:{p:[4,50],s:[88,92,90],a:[[10,160],[3,161]],l:[[45,5,0],[-66,7,-10]]},
+war2:{p:[4,50],s:[90,90,90],a:[[59,107],[-51,107]],l:[[45,5,0],[-66,7,-10]]},
+lunge:{p:[0,46],s:[80,85,85],a:[[24,58],[20,58]],l:[[40,5,0],[-62,6,180]]},
+lungeUp:{p:[6,39],s:[92,98,96],a:[[2,149],[-6,149]],l:[[40,5,0],[-62,6,180]]},
+tri0:{p:[-4,76],s:[90,90,90],a:[[51,130],[-59,130]],l:[[36,5,0],[-44,5,180]]},
+tri:{p:[-4,76],s:[12,8,8],a:[[42,34],[53,141]],l:[[36,5,0],[-44,5,180]]},
+tree:{p:[0,92],s:[90,90,90],a:[[4,202],[-1,203]],l:[[3,52,-75],[0,5,0]]},
+tree0:{p:[0,92],s:[90,90,90],a:[[18,128],[16,126]],l:[[2,30,-75],[0,5,0]]},
+war3:{p:[0,92],s:[5,5,12],a:[[110,104],[107,108]],l:[[0,5,0],[-86,100,180]]},
+lie:{p:[10,10],s:[180,180,180],a:[[8,5],[6,5]],l:[[38,5,0],[35,5,0]]},
+bridge:{p:[0,42],s:[215,215,180],a:[[8,5],[6,5]],l:[[38,5,0],[35,5,0]]},
+hug:{p:[0,11],s:[180,180,176],a:[[-32,40],[-34,38]],l:[[4,52,20],[0,50,20]]},
+hugOut:{p:[0,11],s:[180,180,180],a:[[-14,44],[-16,42]],l:[[24,48,20],[20,46,20]]},
+rest1:{p:[0,10],s:[180,180,180],a:[[-4,5],[-7,5]],l:[[86,7,70],[84,7,60]]},
+rest2:{p:[0,10],s:[174,186,180],a:[[-4,5],[-7,5]],l:[[86,7,70],[84,7,60]]},
+sitUp:{p:[-30,11],s:[88,90,90],a:[[-24,121],[-30,122]],l:[[56,7,80],[54,7,80]]},
+sitFold:{p:[-30,11],s:[45,5,-8],a:[[52,16],[49,16]],l:[[56,7,80],[54,7,80]]},
+boat0:{p:[-10,12],s:[112,108,100],a:[[18,40],[15,40]],l:[[34,6,0],[31,6,0]]},
+boat:{p:[-10,12],s:[122,116,105],a:[[16,52],[13,52]],l:[[56,68,50],[53,69,50]]},
+seat1:{p:[0,13],s:[90,90,90],a:[[32,29],[-32,29]],l:[[2,6,0],[-2,6,180]]},
+seat2:{p:[0,13],s:[90,90,90],a:[[7,123],[-7,123]],l:[[2,6,0],[-2,6,180]]}
+};
+const I='Breathe in',O='Breathe out',H='Keep breathing';
+/* k: kind · two: has sides · f: [pose, seconds, breath, cue] · kn/el: joint bend directions */
+const X={
+seat:{n:'Seated breath',k:'Calm',kn:[1,-1],el:[-1,1],f:[['seat2',4.5,I,'Sweep your arms up and grow tall through your spine.'],['seat1',5,O,'Float your hands down to your knees. Soften your shoulders.']]},
+catcow:{n:'Cat and cow',k:'Warm up',f:[['cow',4,I,'Drop your belly, lift your chest and look forward.'],['cat',4,O,'Press the floor away, round your back and tuck your chin.']]},
+bird:{n:'Bird dog',k:'Strength',two:1,f:[['table',3,O,'Hands under shoulders, knees under hips.'],['bird',5,I,'Reach one arm forward and the opposite leg back. Keep your hips level.']]},
+child:{n:"Child's pose",k:'Calm',f:[['kneel',3.5,I,'Sit back on your heels and lengthen your spine.'],['child',7,O,'Fold forward, reach your hands out and rest your forehead.']]},
+dog:{n:'Downward dog',k:'Stretch',f:[['table',3,I,'Start on all fours and tuck your toes.'],['dog',8,O,'Lift your hips up and back. Bend your knees if your back rounds.']]},
+flow:{n:'Plank to dog',k:'Strength',f:[['plank',4,I,'Glide forward to plank. One long line from head to heels.'],['dog',4,O,'Push back through your hands to downward dog.']]},
+cobra:{n:'Cobra',k:'Stretch',kn:[-1,-1],f:[['prone',3.5,O,'Lie on your front, hands by your ribs, elbows close.'],['cobra',5,I,'Peel your chest up. Keep your shoulders away from your ears.']]},
+salute:{n:'Half sun salute',k:'Warm up',f:[['reach',3.5,I,'Sweep your arms overhead.'],['fold',4,O,'Hinge at the hips and fold. Soft knees are fine.'],['lift',3.5,I,'Lift halfway with a long, flat back.'],['fold',3.5,O,'Fold back down.'],['reach',4,I,'Rise all the way up, arms high.'],['stand',3,O,'Lower your arms to your sides.']]},
+chair:{n:'Chair pose',k:'Strength',f:[['reach',3,I,'Stand tall and reach up.'],['chair',6,O,'Sit back as if into a chair, weight in your heels.']]},
+war1:{n:'Warrior one',k:'Strength',two:1,f:[['stride',3,O,'Take a long step back.'],['war1',7,I,'Bend your front knee over the ankle and reach up.']]},
+war2:{n:'Warrior two',k:'Strength',two:1,f:[['stride',3,O,'Step your feet wide apart.'],['war2',7,I,'Bend your front knee, stretch your arms wide and look over your front hand.']]},
+lunge:{n:'Low lunge',k:'Stretch',two:1,f:[['lunge',3.5,O,'Rest your back knee down and your hands on your front thigh.'],['lungeUp',6,I,'Sink your hips forward and lift your arms.']]},
+tri:{n:'Triangle',k:'Stretch',two:1,f:[['tri0',3.5,I,'Legs wide and straight, arms out.'],['tri',7,O,'Reach over your front leg, then turn your top arm to the sky.']]},
+tree:{n:'Tree',k:'Balance',two:1,kn:[1,1],f:[['tree0',3.5,O,'Place your foot on your calf. Fix your eyes on one spot.'],['tree',7,I,'Slide your foot to your inner thigh, never the knee, and reach up.']]},
+war3:{n:'Warrior three',k:'Balance',two:1,f:[['reach',3.5,I,'Stand on one leg, arms high.'],['war3',5.5,O,'Tip forward and lift your back leg until you make a T.']]},
+boat:{n:'Boat',k:'Strength',f:[['boat0',3.5,I,'Sit tall with your feet on the floor.'],['boat',5,O,'Lean back and lift your legs. Keep your chest open.']]},
+sit:{n:'Seated forward fold',k:'Stretch',f:[['sitUp',4,I,'Legs long, arms up, spine tall.'],['sitFold',7,O,'Fold from your hips and reach towards your feet.']]},
+bridge:{n:'Bridge',k:'Strength',el:[1,1],f:[['lie',3.5,O,'Lie back with your knees bent, feet hip width apart.'],['bridge',5,I,'Press your feet down and lift your hips.']]},
+hug:{n:'Knees to chest',k:'Calm',f:[['hugOut',4,I,'Let your knees drift away.'],['hug',5,O,'Hug your knees in and let your lower back widen.']]},
+rest:{n:'Final rest',k:'Calm',el:[1,1],f:[['rest2',4.5,I,'Feel your ribs rise.'],['rest1',5.5,O,'Let your whole body get heavy.']]}
+};
+const R=[
+['Slow Sunday','Long stretches and plenty of rest',['seat','catcow','child','lunge','sit','hug','rest']],
+['Monday wake-up','Shake off the weekend and warm your spine',['seat','catcow','salute','dog','lunge','cobra','child','rest']],
+['Strong legs','Warriors and chair for steady strength',['salute','chair','war1','war2','dog','bridge','hug','rest']],
+['Back relief','Gentle work for backs that sit all day',['catcow','bird','cobra','child','bridge','hug','rest']],
+['Find your balance','Steady feet, quiet mind',['seat','salute','tree','war3','tri','dog','child','rest']],
+['Core Friday','Plank, boat and bird dog, then a good stretch',['catcow','bird','flow','boat','bridge','cobra','sit','rest']],
+['Saturday flow','A bit of everything, one breath at a time',['salute','flow','war1','war2','tri','tree','sit','rest']]
+];
+const D=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],$=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion:reduce)');
+
+const rad=Math.PI/180,go=(q,a,n)=>[q[0]+Math.cos(a*rad)*n,q[1]+Math.sin(a*rad)*n];
+const mix=(a,b,t)=>Array.isArray(a)?a.map((v,i)=>mix(v,b[i],t)):a+(b-a)*t;
+/* Nearly straight limbs are drawn fully straight; the length error is too small to see. */
+function joint(a,b,n,s){let x=b[0]-a[0],y=b[1]-a[1],d=Math.hypot(x,y)||.01,m=Math.min(d,2*n-.01),o=Math.sqrt(n*n-m*m/4)*s*Math.max(0,Math.min(1,(.93-m/2/n)/.08));x/=d;y/=d;
+  return[[a[0]+x*m/2-y*o,a[1]+y*m/2+x*o],[a[0]+x*m,a[1]+y*m]]}
+const N='http://www.w3.org/2000/svg',f1=q=>q[0].toFixed(1)+' '+(-q[1]).toFixed(1),line=(...q)=>'M'+q.map(f1).join('L');
+const PARTS=[['a1','skin2',9],['f1','skin2',8],['l1','leg2',13],['bun','hair',0],['hair','hair',0],['neck','skin',9],['f0','skin',8],['l0','leg',14],['body','top',20],['head','skin',0],['a0','skin',9]];
+const live=new Set();
+function figure(id,box){
+  const s=document.createElementNS(N,'svg');s.setAttribute('viewBox','-125 -218 250 230');s.setAttribute('class','fig');s.setAttribute('role','img');s.setAttribute('aria-label','Animated figure: '+X[id].n);
+  s.innerHTML='<rect x="-118" y="0" width="236" height="8" rx="4" fill="var(--mat)"/><g fill="none" stroke-linecap="round" stroke-linejoin="round">'+PARTS.map(([k,c,w])=>w?`<path data-k="${k}" stroke="var(--${c})" stroke-width="${w}"/>`:`<circle data-k="${k}" fill="var(--${c})" r="${{bun:5.5,hair:11.5,head:10}[k]}"/>`).join('')+'</g>';
+  const g=s.lastChild,e={};g.querySelectorAll('[data-k]').forEach(n=>e[n.dataset.k]=n);
+  const o={id,s,g,e,seen:true,t:0};box.replaceChildren(s);live.add(o);seen.observe(s);s._o=o;draw(o,0);return o}
+const seen=new IntersectionObserver(r=>r.forEach(i=>{if(i.target._o)i.target._o.seen=i.isIntersecting}));
+/* Where in the loop are we? The first part of each step moves, the rest holds. */
+function at(id,t){const f=X[id].f,T=f.reduce((n,k)=>n+k[1],0);t%=T;let i=0;while(t>=f[i][1])t-=f[i++][1];
+  const m=Math.min(f[i][1]*.65,2.8),u=still.matches?1:Math.min(1,t/m);return{i,u:u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2,step:f[i],q:t/f[i][1]}}
+function solve(id,t){const x=X[id],w=at(id,t),A=P[x.f[(w.i+x.f.length-1)%x.f.length][0]],B=P[w.step[0]],z={};for(const k in B)z[k]=mix(A[k],B[k],w.u);
+  const mid=go(z.p,z.s[0],28),sh=go(mid,z.s[1],28),kn=x.kn||[1,1],el=x.el||[-1,-1];
+  return{z,w,mid,sh,hd:go(sh,z.s[2],21),L:z.l.map((q,i)=>joint(z.p,q,44,kn[i])),A:z.a.map((q,i)=>joint(sh,q,28,el[i]))}}
+function draw(o,t){const v=solve(o.id,t),e=o.e,{z,sh,hd}=v;
+  [0,1].forEach(i=>{e['l'+i].setAttribute('d',line(z.p,...v.L[i]));e['f'+i].setAttribute('d',line(v.L[i][1],go(v.L[i][1],z.l[i][2],13)));e['a'+i].setAttribute('d',line(sh,...v.A[i]))});
+  e.body.setAttribute('d',`M${f1(z.p)}Q${f1(v.mid)} ${f1(sh)}`);e.neck.setAttribute('d',line(sh,hd));
+  const face=z.s[2]-90,c=(n,q)=>{e[n].setAttribute('cx',q[0].toFixed(1));e[n].setAttribute('cy',(-q[1]).toFixed(1))};
+  c('head',go(hd,face,1.5));c('hair',go(hd,face+165,2.5));c('bun',go(hd,face+150,14));return v}
+const drop=box=>box.querySelectorAll('svg').forEach(s=>{live.delete(s._o);seen.unobserve(s)});
+
+/* ---------- Saved state ---------- */
+let S={mins:10,log:[]};try{S={...S,...JSON.parse(localStorage.getItem('daily-yoga')||'{}')}}catch{}
+const save=()=>{try{localStorage.setItem('daily-yoga',JSON.stringify(S))}catch{}};
+const key=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+const plus=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const now=()=>new Date();let day=now().getDay(),kind='All';
+function streak(){let d=now(),n=0;if(!S.log.includes(key(d)))d=plus(d,-1);while(S.log.includes(key(d))){n++;d=plus(d,-1)}return n}
+
+/* ---------- Home ---------- */
+const clock=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const each=()=>Math.round(S.mins*60/R[day][2].length);
+function home(){const[n,m,ids]=R[day],today=now().getDay(),mon=plus(now(),-((today+6)%7));
+  $('rname').textContent=n;$('rmeta').textContent=`${m}. ${ids.length} poses, ${S.mins} minutes.`;
+  $('mins').innerHTML=[5,10,15].map(v=>`<button data-v="${v}" aria-pressed="${v===S.mins}">${v} min</button>`).join('');
+  $('week').innerHTML=[1,2,3,4,5,6,0].map((d,i)=>{const done=S.log.includes(key(plus(mon,i)));return`<button data-d="${d}" class="${done?'done':''}" aria-pressed="${d===day}" aria-label="${D[d]}${d===today?', today':''}${done?', done':''}"><span>${d===today?'<b>Today</b>':D[d]}</span><i></i></button>`}).join('');
+  const k=streak();$('streak').textContent=k?`${k} day${k>1?'s':''} in a row. ${S.log.length} session day${S.log.length>1?'s':''} in total.`:'Finish a session to start your streak.';
+  drop($('hero'));figure(ids.find(i=>X[i].k!=='Calm'&&X[i].k!=='Warm up')||ids[0],$('hero'));
+  drop($('list'));$('list').innerHTML=ids.map((i,j)=>`<li><button data-j="${j}"><div class="th"></div><div><h3>${X[i].n}</h3><small>${X[i].k}${X[i].two?', both sides':''}</small></div><span>${clock(each())}</span></button></li>`).join('');
+  $('list').querySelectorAll('.th').forEach((b,j)=>figure(ids[j],b))}
+function library(){const ks=['All',...new Set(Object.values(X).map(x=>x.k))],ids=Object.keys(X).filter(i=>kind==='All'||X[i].k===kind);
+  $('chips').innerHTML=ks.map(k=>`<button data-k="${k}" aria-pressed="${k===kind}">${k}</button>`).join('');
+  drop($('grid'));$('grid').innerHTML=ids.map(i=>`<button data-i="${i}"><div class="th"></div><h3>${X[i].n}</h3><small>${X[i].k}</small></button>`).join('');
+  $('grid').querySelectorAll('.th').forEach((b,j)=>figure(ids[j],b))}
+const on=(id,sel,fn)=>$(id).addEventListener('click',e=>{const b=e.target.closest(sel);if(b)fn(b)});
+on('mins','button',b=>{S.mins=+b.dataset.v;save();home()});
+on('week','button',b=>{day=+b.dataset.d;home();$('week').querySelector(`[data-d="${day}"]`).focus()});
+on('chips','button',b=>{kind=b.dataset.k;library()});
+on('list','button',b=>open(R[day][2],+b.dataset.j,true));
+on('grid','button',b=>open([b.dataset.i],0,false));
+$('start').onclick=()=>open(R[day][2],0,true);
+
+/* ---------- Player ---------- */
+let G=null,ac=null,sound=false;
+function chime(f=528){if(!sound||!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.18,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+1.8);o.connect(g).connect(ac.destination);o.start();o.stop(t+1.9)}
+function open(ids,j,session){G={ids,j,session,sec:session?each():60,left:0,paused:false,done:false,start:j};
+  $('ctl').hidden=false;$('bar').innerHTML=ids.map(()=>'<div><b></b></div>').join('');$('play').showModal();load(j);$('pause').focus()}
+function load(j){G.j=j;G.left=G.sec;G.t=0;G.last='';G.flip=false;const x=X[G.ids[j]];drop($('scene'));G.fig=figure(G.ids[j],$('scene'));
+  $('pname').textContent=x.n;$('prev').disabled=j===0;$('next').textContent=j===G.ids.length-1?'Finish':'Next';setPause(false);chime()}
+function setPause(v){G.paused=v;$('pause').textContent=v?'Resume':'Pause'}
+function next(skipped){if(G.j<G.ids.length-1)return load(G.j+1);
+  if(!G.session)return $('play').close();
+  G.done=true;G.paused=true;$('bar').querySelectorAll('b').forEach(b=>b.style.width='100%');
+  const full=G.start===0&&!G.skip;if(full&&!S.log.includes(key(now()))){S.log.push(key(now()));save()}
+  $('pname').textContent=full?'Session complete':'All done';$('breath').textContent='';$('side').textContent='';$('time').textContent='';
+  $('cue').textContent=full?`That's ${streak()} day${streak()>1?'s':''} in a row. Take a slow breath before you get up.`:'You skipped some poses, so this one is not added to your streak.';
+  $('ctl').hidden=true;chime(396);home();$('close').focus()}
+$('next').onclick=()=>{G.skip=true;next()};
+$('prev').onclick=()=>load(Math.max(0,G.j-1));
+$('pause').onclick=()=>setPause(!G.paused);
+$('close').onclick=()=>$('play').close();
+$('play').addEventListener('close',()=>{drop($('scene'));$('scene').replaceChildren();G=null});
+$('snd').onclick=()=>{sound=!sound;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{sound=false}$('snd').textContent=sound?'Sound on':'Sound off';$('snd').setAttribute('aria-pressed',sound);chime()};
+document.addEventListener('keydown',e=>{if(!G||G.done)return;if(e.key==='ArrowRight')$('next').click();else if(e.key==='ArrowLeft')$('prev').click();else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$('pause').click()}});
+function tick(dt){if(G.paused||G.done)return;G.t+=dt;G.left-=dt;if(G.left<=0)return next();
+  const x=X[G.ids[G.j]],flip=!!x.two&&G.left<G.sec/2;if(flip&&!G.flip){G.flip=true;G.t=0;G.fig.g.setAttribute('transform','scale(-1 1)');chime(660)}
+  const w=draw(G.fig,G.t).w,put=(i,v)=>{if($(i).textContent!==v)$(i).textContent=v};
+  put('side',x.two?(G.flip?'Second side':'First side'):'');put('time',clock(Math.ceil(G.left)));put('breath',w.step[2]);put('cue',w.step[3]);
+  if(!still.matches){const b=w.step[2]===I?w.q:1-w.q;$('scene').style.setProperty('--br',(.9+.14*b).toFixed(3))}
+  [...$('bar').children].forEach((d,i)=>d.firstChild.style.width=(i<G.j?100:i>G.j?0:(1-G.left/G.sec)*100)+'%')}
+
+let prev=0;function loop(ms){const dt=Math.min(.25,(ms-prev)/1000);prev=ms;
+  if(G)tick(dt);else for(const o of live)if(o.seen){o.t+=dt;draw(o,o.t)}
+  requestAnimationFrame(loop)}
+home();library();requestAnimationFrame(loop);
+window.yoga={P,X,solve,figure}; /* handy in the console, and used by tools/check.py */
+}
+</script>
+</body>
+</html>
