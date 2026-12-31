@@ -76,7 +76,7 @@ with sync_playwright() as p:
     fast = b.new_page(viewport={"width": 390, "height": 844})
     fast.on("pageerror", lambda e: errs.append(str(e)))
     fast.add_init_script("const r=requestAnimationFrame.bind(window);let n=0;window.requestAnimationFrame=f=>r(()=>f(n+=250))")
-    fast.add_init_script("""window.heard=[];const fake={speaking:false,pending:false,getVoices:()=>[['Eddy','en-GB'],['Daniel','en-GB'],['Zarvox','en-US'],['Samantha','en-US'],['Serena (Premium)','en-GB'],['Thomas','fr-FR']].map(([name,lang])=>({name,lang,voiceURI:name})),cancel(){this.speaking=false},speak(u){heard.push(u.text);this.speaking=true;setTimeout(()=>{u.onstart&&u.onstart();setTimeout(()=>{this.speaking=false;u.onend&&u.onend()},40)},5)}};Object.defineProperty(window,'speechSynthesis',{value:fake})""")
+    fast.add_init_script("""window.heard=[];const fake={speaking:false,pending:false,getVoices:()=>[['Eddy','en-GB'],['Daniel','en-GB','compact.Daniel'],['Daniel','en-GB','Daniel'],['Daniel','en_GB','super-compact.Daniel'],['Zarvox','en-US'],['Samantha','en-US'],['Serena (Premium)','en-GB'],['Thomas','fr-FR']].map(([name,lang,id])=>({name,lang,voiceURI:id||name})),cancel(){this.speaking=false},speak(u){heard.push(u.text);this.speaking=true;setTimeout(()=>{u.onstart&&u.onstart();setTimeout(()=>{this.speaking=false;u.onend&&u.onend()},40)},5)}};Object.defineProperty(window,'speechSynthesis',{value:fake})""")
     fast.goto((ROOT / "index.html").as_uri(), wait_until="domcontentloaded")
     # The stand-in voices are not real SpeechSynthesisVoice objects, so accept any object.
     fast.evaluate("window.SpeechSynthesisUtterance=function(t){this.text=t}")
@@ -88,7 +88,7 @@ with sync_playwright() as p:
     fast.click("#vdone")
     fast.click("#mins button")
     fast.click("#start")
-    fast.wait_for_function("document.getElementById('ctl').hidden", timeout=90000)
+    fast.wait_for_function("document.getElementById('ctl').hidden", timeout=120000)
     print("after full run:", fast.inner_text("#pname"), "|", fast.inner_text("#cue"))
     heard = fast.evaluate("heard")
     print("voice lines:", len(heard), *heard[:9], "...", heard[-1], sep="\n  ")

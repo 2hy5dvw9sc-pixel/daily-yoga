@@ -134,7 +134,7 @@ dialog .in{min-height:100%;max-width:640px;margin:auto;padding:14px max(4vw,16px
 #goal{position:absolute;right:10px;bottom:10px;width:34%;max-width:170px;background:var(--sky);border-radius:14px;padding:6px}.view.off #goal{position:static;width:70%;max-width:300px;background:none}
 #live{position:absolute;left:10px;top:10px;background:var(--bg);border-radius:14px;padding:8px 14px;font:700 34px/1 Gabarito,sans-serif;font-variant-numeric:tabular-nums}
 #count{position:absolute;font:700 120px/1 Gabarito,sans-serif;color:#fff}
-#res{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;align-items:center}#res b{font:700 64px/1 Gabarito,sans-serif}#res ul{margin:0;padding-left:18px}
+#res{display:grid;gap:8px;scroll-margin-top:12px}.sc{display:flex;gap:16px;align-items:center}#cam #res h3{margin-top:4px}#res li{margin-bottom:4px}#res b{font:700 64px/1 Gabarito,sans-serif}#res ul{margin:0;padding-left:18px}
 #cam .row{display:flex;gap:10px}#cam .row button{flex:1;padding:0 14px;min-height:56px}#cam .row :not(.go){background:var(--bg)}#cam small{font-size:14px;color:var(--soft)}
 </style>
 <dialog id="cam" aria-labelledby="ch"><div class="in">
@@ -153,7 +153,9 @@ dialog .in{min-height:100%;max-width:640px;margin:auto;padding:14px max(4vw,16px
    A pose is a side-view skeleton, y up, floor at 0.
    p: hip position · s: [lower spine, upper spine, head] angles
    a: two hand targets · l: two foot targets [x, y, toe angle]
-   Elbows and knees are solved, so planted hands and feet stay planted. */
+   Elbows and knees are solved, so planted hands and feet stay planted.
+   Front and overhead poses add: w [shoulder, hip] half widths · b body width · t, h torso and
+   head length as seen from here (negative points down) · ej, kj elbows and knees set by hand. */
 const P={
 stand:{p:[0,92],s:[90,90,90],a:[[7,94],[3,94]],l:[[0,5,0],[-3,5,0]]},
 reach:{p:[0,92],s:[90,90,90],a:[[6,202],[0,203]],l:[[0,5,0],[-3,5,0]]},
@@ -263,7 +265,31 @@ bugB:{p:[0,10],s:[180,180,180],a:[[-110,14],[-59,64]],l:[[44,54,60],[84,18,70]]}
 happy:{p:[0,11],s:[180,180,178],a:[[-39,62],[-41,60]],l:[[-38,68,170],[-40,66,170]]},
 legsup:{p:[0,11],s:[180,180,180],a:[[-2,5],[-4,5]],l:[[3,98,170],[1,98,170]]},
 plow:{p:[-22,66],s:[-88,-88,180],a:[[-4,44],[-7,44]],l:[[-82,9,250],[-80,9,250]]},
-fish:{p:[0,10],s:[155,185,205],a:[[1,7],[-1,7]],l:[[86,7,70],[84,7,60]]}
+fish:{p:[0,10],s:[155,185,205],a:[[1,7],[-1,7]],l:[[86,7,70],[84,7,60]]},
+sPray:{p:[42, 92],s:[90, 90, 90],a:[[59, 126], [57, 124]],l:[[42, 5, 0], [39, 5, 0]]},
+sReach:{p:[42, 92],s:[90, 90, 90],a:[[48, 202], [42, 203]],l:[[42, 5, 0], [39, 5, 0]]},
+sFold:{p:[34, 91],s:[-50, -80, -95],a:[[60, 5], [56, 5]],l:[[42, 5, 0], [39, 5, 0]]},
+sLift:{p:[34, 91],s:[5, 5, 8],a:[[58, 52], [54, 55]],l:[[42, 5, 0], [39, 5, 0]]},
+sUp:{p:[24, 12],s:[42, 70, 85],a:[[60, 4], [56, 4]],l:[[-62, 6, 180], [-60, 6, 180]]},
+plank0:{p:[4, 50],s:[7, 7, 5],a:[[60, 4], [56, 4]],l:[[-40, 6, 180], [-37, 6, 180]]},
+wf0:{p:[0,80],s:[90,90,90],t:1,h:1,b:30,w:[13,9],a:[[17,88],[-17,88]],ej:[[37,112],[-37,112]],l:[[46,5,-20],[-46,5,200]],kj:[[28,43],[-28,43]]},
+wf:{p:[0,80],s:[90,90,90],t:-.62,h:-1,b:30,w:[13,9],a:[[20,5],[-20,5]],ej:[[29,26],[-29,26]],l:[[46,5,-20],[-46,5,200]],kj:[[28,43],[-28,43]]},
+bf0:{p:[0,24],s:[90,90,90],b:30,w:[13,9],a:[[7,12],[-7,12]],ej:[[27,48],[-27,48]],l:[[5,6,180],[-5,6,0]],kj:[[41,38],[-41,38]]},
+bf:{p:[0,24],s:[90,90,90],b:30,w:[13,9],a:[[7,12],[-7,12]],ej:[[29,46],[-29,46]],l:[[5,6,180],[-5,6,0]],kj:[[50,16],[-50,16]]},
+lt0:{p:[14,64],s:[180,180,180],b:30,w:[13,9],a:[[-36,120],[-36,8]],ej:[[-40,100],[-40,28]],l:[[70,72,0],[70,56,0]],kj:[[46,73],[46,55]]},
+lt:{p:[14,64],s:[180,180,180],b:30,w:[13,9],a:[[-36,120],[-36,8]],ej:[[-40,100],[-40,28]],l:[[78,34,-20],[82,20,-20]],kj:[[36,31],[40,18]]},
+ff0:{p:[14,64],s:[180,180,180],b:30,w:[13,9],a:[[4,104],[4,24]],ej:[[-20,96],[-20,32]],l:[[50,50,-60],[72,54,0]],kj:[[44,100],[48,54]]},
+ff:{p:[14,64],s:[180,180,180],b:30,w:[13,9],a:[[6,68],[6,42]],ej:[[-22,98],[-22,30]],l:[[8,48,-60],[34,54,0]],kj:[[10,102],[-4,55]]},
+nd0:{p:[-16,50],s:[7,7,20],a:[[40,4],[46,112]],l:[[-60,6,180],[-57,6,180]]},
+nd:{p:[-16,50],s:[-25,-42,-22],a:[[83,5],[-18,5]],l:[[-60,6,180],[-57,6,180]]},
+hk0:{p:[-30,11],s:[88,90,90],a:[[-24,121],[-30,122]],l:[[10,7,0],[56,7,80]],kj:[[-6,8],[13,9]]},
+hk:{p:[-30,11],s:[45,5,-8],a:[[52,16],[49,16]],l:[[10,7,0],[56,7,80]],kj:[[-6,8],[13,9]]},
+lz0:{p:[0,38],s:[15,10,15],a:[[62,5],[58,5]],l:[[45,5,0],[-78,6,180]]},
+lz:{p:[0,38],s:[-2,-11,5],a:[[81,6],[78,6]],l:[[45,5,0],[-78,6,180]]},
+tc0:{p:[-22,58],s:[65,65,68],a:[[32,98],[30,98]],ej:[[14,84],[12,84]],l:[[0,5,0],[-3,5,0]]},
+tc:{p:[-22,58],s:[42,36,36],a:[[34,84],[33,86]],ej:[[30,58],[30,112]],l:[[0,5,0],[-3,5,0]]},
+cf0:{p:[0,22],s:[90,90,90],b:30,w:[13,9],a:[[69,80],[-69,80]],ej:[[41,78],[-41,78]],l:[[42,7,0],[-42,7,180]],kj:[[-3,28],[3,14]]},
+cf:{p:[0,22],s:[90,90,90],b:30,w:[13,9],a:[[2,84],[-2,66]],ej:[[25,124],[-37,54]],l:[[42,7,0],[-42,7,180]],kj:[[-3,28],[3,14]]}
 };
 const I='Breathe in',O='Breathe out',H='Keep breathing';
 /* k: kind · two: has sides · f: [pose, seconds, breath, cue] · kn/el: joint bend directions */
@@ -334,31 +360,43 @@ bug:{n:'Dead bug',k:'Strength',f:[['bug0',3,I,'Lie on your back with your arms u
 happy:{n:'Happy baby',k:'Calm',f:[['hug',4,I,'Lie back and draw your knees in.'],['happy',7,O,'Hold your feet or shins and let your knees sink beside your ribs.']]},
 legsup:{n:'Legs up',k:'Calm',el:[1,1],f:[['hug',4,I,'Lie back and draw your knees in.'],['legsup',8,O,'Float your legs up and let your arms rest. Use a wall to hold them if you like.']]},
 plow:{n:'Plow',k:'Stretch',f:[['tuck',4,O,'Lie back with your knees in and your shoulders on a folded blanket.'],['plow',7,I,'Roll up and lower your feet behind you, hands on your back. Never turn your head.']]},
-fish:{n:'Fish',k:'Stretch',el:[1,1],f:[['rest1',4,O,'Lie back with your legs long and your forearms pressing down.'],['fish',6,I,'Lift your chest. Keep almost no weight on your head.']]}
+fish:{n:'Fish',k:'Stretch',el:[1,1],f:[['rest1',4,O,'Lie back with your legs long and your forearms pressing down.'],['fish',6,I,'Lift your chest. Keep almost no weight on your head.']]},
+sun:{n:'Full sun salutation',k:'Warm up',wt:2,f:[['sReach',3.5,I,'Sweep your arms overhead.'],['sFold',3.5,O,'Fold forward. Soft knees are fine.'],['sLift',3,I,'Lift halfway with a long back.'],['plank',3.5,O,'Plant your hands and step back to plank.'],['low',3,O,'Lower halfway, or bring your knees down first.'],['sUp',3.5,I,'Straighten your arms and lift your chest.'],['dog',7,O,'Press your hips up and back. Take a few breaths here.'],['sLift',3.5,I,'Step your feet to your hands and lift halfway.'],['sFold',3,O,'Fold down.'],['sReach',3.5,I,'Rise all the way up, arms high.'],['sPray',3.5,O,'Bring your palms to your chest.']]},
+fold:{n:'Standing forward fold',k:'Stretch',f:[['reach',3.5,I,'Stand tall and reach up.'],['fold',7,O,'Hinge at your hips and hang forward. Bend your knees as much as you like.']]},
+plank:{n:'Plank',k:'Strength',f:[['plank0',3,I,'Start on all fours with your hands under your shoulders.'],['plank',8,O,'Step your feet back and make one long line. Keep your knees down for an easier version.']]},
+wfold:{n:'Wide-legged forward fold',k:'Stretch',v:'front',f:[['wf0',3.5,I,'Step your feet wide with your hands on your hips.'],['wf',8,O,'Fold forward and bring your hands to the floor or a block.']]},
+bfly:{n:'Butterfly',k:'Stretch',v:'front',bk:'top',f:[['bf0',3.5,I,'Sit tall, bring the soles of your feet together and hold your ankles.'],['bf',7,O,'Let your knees drop out to the sides. Never push them down.']]},
+ltwist:{n:'Lying twist',k:'Calm',two:1,v:'top',f:[['lt0',4,I,'Lie on your back with your knees bent and your arms wide.'],['lt',8,O,'Let both knees fall to one side. Keep both shoulders heavy.']]},
+four:{n:'Reclined figure four',k:'Stretch',two:1,v:'top',f:[['ff0',4,I,'Lie on your back and cross one ankle over the other thigh.'],['ff',8,O,'Hold behind your thigh and draw your legs in. Keep your crossed foot flexed.']]},
+needle:{n:'Thread the needle',k:'Stretch',two:1,f:[['nd0',4,I,'From all fours, sweep one arm up to the sky.'],['nd',7,O,'Slide that arm under your chest and rest your shoulder and head down.']]},
+hknee:{n:'Head to knee',k:'Stretch',two:1,f:[['hk0',4,I,'Sit with one leg long and the other foot against your inner thigh. Reach up.'],['hk',7,O,'Fold over your long leg from your hips.']]},
+lizard:{n:'Lizard',k:'Stretch',two:1,f:[['lz0',4,I,'From a lunge, place both hands inside your front foot.'],['lz',7,O,'Lower to your forearms or stay on your hands. Drop your back knee if you need to.']]},
+tchair:{n:'Twisted chair',k:'Strength',two:1,f:[['tc0',4,I,'Sit back into chair pose with your palms together.'],['tc',6,O,'Turn and bring your elbow to the outside of your opposite knee. Keep your knees level.']]},
+cow:{n:'Cow face',k:'Stretch',two:1,v:'front',bk:'back',f:[['cf0',4,I,'Sit with one knee stacked over the other and your arms wide.'],['cf',7,O,'Reach one hand down your back and the other up to meet it. Hold a strap if they do not touch.']]}
 };
 /* The first level each pose appears at, 0 novice to 4 guru. */
-const LV=['Novice','Beginner','Improver','Advanced','Guru'],NEEDS={dog:1,tree:1,war1:1,war2:1,chair:1,tri:1,knee:1,garland:1,goddess:1,high:1,pyramid:1,angle:1,revwar:1,revtab:1,locust:1,fplank:1,flow:2,boat:2,war3:2,pigeon:2,dolphin:2,splank:2,low:2,updog:2,camel:2,fish:2,half:2,eagle:2,revplank:2,dog3:2,kplank:2,dancer:3,crow:3,wheel:3,shoulder:3,bow:3,plow:3,split:3,head:4,hand:4,king:4,splits:4,fstand:4},lv=i=>NEEDS[i]||0;
+const LV=['Novice','Beginner','Improver','Advanced','Guru'],NEEDS={sun:1,plank:1,wfold:1,lizard:2,tchair:2,cow:2,dog:1,tree:1,war1:1,war2:1,chair:1,tri:1,knee:1,garland:1,goddess:1,high:1,pyramid:1,angle:1,revwar:1,revtab:1,locust:1,fplank:1,flow:2,boat:2,war3:2,pigeon:2,dolphin:2,splank:2,low:2,updog:2,camel:2,fish:2,half:2,eagle:2,revplank:2,dog3:2,kplank:2,dancer:3,crow:3,wheel:3,shoulder:3,bow:3,plow:3,split:3,head:4,hand:4,king:4,splits:4,fstand:4},lv=i=>NEEDS[i]||0;
 /* One theme per day, Sunday first, each with five lists: novice to guru. */
 const R=[
 ['Slow Sunday','Long stretches and plenty of rest',[
- 'seat sbend catcow puppy child happy rest','seat sbend catcow lunge hsplit twist happy rest','seat catcow dog lunge pigeon twist sit happy rest','seat salute dog lunge pyramid pigeon camel plow fish rest','seat salute dog dancer lunge splits king plow fish rest']],
+ 'seat sbend catcow needle child bfly happy rest','seat sbend catcow lunge hsplit bfly four ltwist rest','seat catcow dog lizard pigeon cow hknee ltwist rest','seat salute dog lunge pyramid pigeon camel plow fish rest','seat salute dog dancer lunge splits king plow fish rest']],
 ['Monday wake-up','Shake off the weekend and warm your spine',[
- 'mount side catcow salute sphinx child rest','mount side salute dog high locust child rest','seat catcow salute flow high cobra child twist rest','salute flow dog3 war1 updog camel wheel hug rest','salute flow dog3 war1 war3 updog bow hand child rest']],
+ 'mount side fold catcow sphinx child ltwist rest','mount side sun high locust child ltwist rest','seat catcow sun high tchair cobra child twist rest','sun dog3 war1 tchair updog camel wheel ltwist rest','sun dog3 war1 war3 tchair bow hand child ltwist rest']],
 ['Strong legs','Steady strength from the ground up',[
- 'mount salute toes lunge bridge hug rest','salute chair goddess war2 high bridge hug rest','salute chair goddess war1 war2 angle eagle bridge rest','salute chair war1 war2 angle war3 dancer bridge hug rest','salute chair goddess war1 war3 dancer split wheel pigeon rest']],
+ 'mount salute toes lunge bridge hug rest','salute chair goddess war2 wfold bridge four rest','salute tchair goddess war1 war2 angle wfold bridge four rest','salute chair war1 war2 angle war3 dancer bridge hug rest','salute chair goddess war1 war3 dancer split wheel pigeon rest']],
 ['Back relief','Kind work for backs that sit all day',[
- 'catcow puppy sphinx child bridge hug rest','catcow bird locust child revtab bridge hug rest','catcow bird puppy updog child camel twist hug rest','catcow bird dog locust bow child plow fish hug rest','catcow bird flow locust bow wheel child plow fish rest']],
+ 'catcow puppy needle sphinx bridge ltwist rest','catcow bird needle locust child bridge four ltwist rest','catcow bird needle updog camel child cow ltwist rest','catcow bird dog locust bow child plow fish hug rest','catcow bird flow locust bow wheel child plow fish rest']],
 ['Find your balance','Steady feet, quiet mind',[
  'mount side toes bird gate child rest','mount toes knee tree war2 pyramid child rest','salute tree eagle war3 tri half child rest','salute tree eagle half dancer split crow child rest','salute eagle war3 half dancer split crow head child rest']],
 ['Core Friday','A strong middle, then a good stretch',[
- 'catcow bird bug bridge staff hug rest','catcow bird fplank bug revtab sit hug rest','bird fplank kplank splank boat revplank sit rest','flow low kplank splank boat crow bow twist rest','flow low kplank splank crow boat fstand child sit rest']],
+ 'catcow bird bug bridge staff hug rest','catcow bird plank fplank bug revtab hknee rest','bird fplank kplank splank boat revplank sit rest','flow low kplank splank boat crow bow twist rest','flow low kplank splank crow boat fstand child sit rest']],
 ['Saturday flow','A bit of everything, one breath at a time',[
- 'seat salute lunge hsplit twist legsup rest','salute dog war2 revwar angle garland sit rest','salute flow low updog war2 half eagle pigeon rest','salute dog3 war2 half dancer dolphin wheel shoulder fish rest','salute flow low updog dancer hand fstand king shoulder rest']]
+ 'seat fold lunge hsplit hknee bfly legsup rest','sun war2 revwar angle wfold garland hknee rest','sun war2 half eagle lizard cow four rest','sun war2 half dancer lizard dolphin wheel shoulder fish rest','salute flow low updog dancer hand fstand king shoulder rest']]
 ];
 
 /* ---------- Plan builder ----------
    T: what each pose works on | what it asks of the body, in a sensible session order. */
-const T={seat:'|',sbend:'back shoulders|',mount:'balance|',side:'back shoulders|',catcow:'back shoulders|knees wrists',bird:'core back balance|knees wrists',puppy:'shoulders back|knees head',salute:'back legs|head',toes:'balance legs|balance',knee:'balance hips|balance',dog:'shoulders legs back|knees wrists head',dog3:'legs hips shoulders|wrists head',flow:'core shoulders|wrists head',low:'core shoulders|wrists',kplank:'core shoulders|wrists',splank:'core shoulders balance|wrists',fplank:'core shoulders|',dolphin:'shoulders core|knees head',chair:'legs core|',goddess:'legs hips|',high:'legs hips|',war1:'legs hips|',war2:'legs hips shoulders|',revwar:'legs back shoulders|',angle:'legs hips core|',tri:'hips legs core|head',pyramid:'legs back|head',half:'balance legs core|balance head',tree:'balance legs|balance',eagle:'balance legs shoulders|balance',war3:'balance legs core|balance head',split:'legs balance|balance head',dancer:'balance hips shoulders|balance',garland:'hips legs|',crow:'balance core shoulders|balance wrists head',hand:'shoulders core balance|balance wrists head',fstand:'shoulders core balance|balance head',head:'core shoulders balance|balance head',lunge:'hips legs|knees',hsplit:'legs hips|knees head',gate:'hips back|knees',splits:'legs hips|knees',pigeon:'hips back|knees',king:'hips back shoulders|knees',camel:'back shoulders hips|knees head',locust:'back legs|front',sphinx:'back|front',cobra:'back shoulders|wrists front',updog:'back shoulders|wrists front',bow:'back hips shoulders|front',boat:'core|',bug:'core|',revtab:'shoulders legs core|wrists',revplank:'core shoulders legs|wrists',bridge:'hips back legs|head',wheel:'back shoulders hips|wrists head',shoulder:'shoulders core|head',plow:'back shoulders|head',fish:'back shoulders|head',staff:'legs core|',twist:'back hips|',sit:'legs back|',child:'back hips|knees head',happy:'hips back|',hug:'back hips|',legsup:'legs|',rest:'|'};
+const T={seat:'|',sbend:'back shoulders|',mount:'balance|',side:'back shoulders|',catcow:'back shoulders|knees wrists',bird:'core back balance|knees wrists',puppy:'shoulders back|knees head',needle:'shoulders back|knees head',salute:'back legs|head',sun:'back legs shoulders core|wrists head',fold:'back legs|head',toes:'balance legs|balance',knee:'balance hips|balance',dog:'shoulders legs back|knees wrists head',dog3:'legs hips shoulders|wrists head',flow:'core shoulders|wrists head',low:'core shoulders|wrists',kplank:'core shoulders|wrists',plank:'core shoulders|wrists',splank:'core shoulders balance|wrists',fplank:'core shoulders|',dolphin:'shoulders core|knees head',chair:'legs core|',tchair:'legs core back|',goddess:'legs hips|',high:'legs hips|',war1:'legs hips|',war2:'legs hips shoulders|',revwar:'legs back shoulders|',angle:'legs hips core|',tri:'hips legs core|head',pyramid:'legs back|head',wfold:'legs hips|head',half:'balance legs core|balance head',tree:'balance legs|balance',eagle:'balance legs shoulders|balance',war3:'balance legs core|balance head',split:'legs balance|balance head',dancer:'balance hips shoulders|balance',garland:'hips legs|',crow:'balance core shoulders|balance wrists head',hand:'shoulders core balance|balance wrists head',fstand:'shoulders core balance|balance head',head:'core shoulders balance|balance head',lunge:'hips legs|knees',lizard:'hips legs|knees',hsplit:'legs hips|knees head',gate:'hips back|knees',splits:'legs hips|knees',pigeon:'hips back|knees',king:'hips back shoulders|knees',camel:'back shoulders hips|knees head',locust:'back legs|front',sphinx:'back|front',cobra:'back shoulders|wrists front',updog:'back shoulders|wrists front',bow:'back hips shoulders|front',boat:'core|',bug:'core|',revtab:'shoulders legs core|wrists',revplank:'core shoulders legs|wrists',bridge:'hips back legs|head',wheel:'back shoulders hips|wrists head',shoulder:'shoulders core|head',plow:'back shoulders|head',fish:'back shoulders|head',staff:'legs core|',twist:'back hips|',sit:'legs back|',hknee:'legs back|',bfly:'hips|',cow:'hips shoulders|',child:'back hips|knees head',four:'hips|',ltwist:'back hips|',happy:'hips back|',hug:'back hips|',legsup:'legs|',rest:'|'};
 /* Moods: [button, plan name, line, weight per kind, hardest level allowed] */
 const M={
 tired:['Tired','Gentle lift','Easy movement to wake you up without draining you',{'Warm up':3,Stretch:2,Calm:1,Strength:-1,Balance:-1},1],
@@ -388,10 +426,11 @@ function joint(a,b,n,s){let x=b[0]-a[0],y=b[1]-a[1],d=Math.hypot(x,y)||.01,m=Mat
   return[[a[0]+x*m/2-y*o,a[1]+y*m/2+x*o],[a[0]+x*m,a[1]+y*m]]}
 const N='http://www.w3.org/2000/svg',f1=q=>q[0].toFixed(1)+' '+(-q[1]).toFixed(1),line=(...q)=>'M'+q.map(f1).join('L');
 const PARTS=[['a1','skin2',9],['f1','skin2',8],['l1','leg2',13],['bun','hair',0],['hair','hair',0],['neck','skin',9],['f0','skin',8],['l0','leg',14],['body','top',20],['head','skin',0],['a0','skin',9]];
+const by=k=>PARTS.find(q=>q[0]===k),ORDER={top:['neck','body','bun','hair','head','f1','l1','f0','l0','a1','a0'].map(by),back:['a1','a0','bun','hair','neck','body','f1','l1','f0','l0','head'].map(by)};
 const live=new Set();
 function figure(id,box){
   const s=document.createElementNS(N,'svg');s.setAttribute('viewBox','-125 -218 250 230');s.setAttribute('class','fig');s.setAttribute('role','img');s.setAttribute('aria-label','Animated figure: '+X[id].n);
-  s.innerHTML='<rect x="-118" y="0" width="236" height="8" rx="4" fill="var(--mat)"/><g fill="none" stroke-linecap="round" stroke-linejoin="round">'+PARTS.map(([k,c,w])=>w?`<path data-k="${k}" stroke="var(--${c})" stroke-width="${w}"/>`:`<circle data-k="${k}" fill="var(--${c})" r="${{bun:5.5,hair:11.5,head:10}[k]}"/>`).join('')+'</g>';
+  const top=X[id].v==='top';s.innerHTML=(top?'<rect x="-118" y="-124" width="236" height="120" rx="10" fill="var(--mat)"/>':'<rect x="-118" y="0" width="236" height="8" rx="4" fill="var(--mat)"/>')+'<g fill="none" stroke-linecap="round" stroke-linejoin="round">'+(ORDER[X[id].bk||X[id].v]||PARTS).map(([k,c,w])=>w?`<path data-k="${k}" stroke="var(--${c})" stroke-width="${w}"/>`:`<circle data-k="${k}" fill="var(--${c})" r="${{bun:5.5,hair:11.5,head:10}[k]}"/>`).join('')+'</g>';
   const g=s.lastChild,e={};g.querySelectorAll('[data-k]').forEach(n=>e[n.dataset.k]=n);
   const o={id,s,g,e,seen:true,t:0};box.replaceChildren(s);live.add(o);seen.observe(s);s._o=o;draw(o,0);return o}
 const seen=new IntersectionObserver(r=>r.forEach(i=>{if(i.target._o)i.target._o.seen=i.isIntersecting}));
@@ -399,12 +438,14 @@ const seen=new IntersectionObserver(r=>r.forEach(i=>{if(i.target._o)i.target._o.
 function at(id,t){const f=X[id].f,T=f.reduce((n,k)=>n+k[1],0);t%=T;let i=0;while(t>=f[i][1])t-=f[i++][1];
   const m=Math.min(f[i][1]*.65,2.8),u=still.matches?1:Math.min(1,t/m);return{i,u:u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2,step:f[i],q:t/f[i][1]}}
 function solve(id,t){const x=X[id],w=at(id,t),A=P[x.f[(w.i+x.f.length-1)%x.f.length][0]],B=P[w.step[0]],z={};for(const k in B)z[k]=mix(A[k],B[k],w.u);
-  const mid=go(z.p,z.s[0],28),sh=go(mid,z.s[1],28),kn=x.kn||[1,1],el=x.el||[-1,-1];
-  return{z,w,mid,sh,hd:go(sh,z.s[2],21),L:z.l.map((q,i)=>joint(z.p,q,44,kn[i])),A:z.a.map((q,i)=>joint(sh,q,28,el[i]))}}
+  const n=z.t??1,mid=go(z.p,z.s[0],28*n),sh=go(mid,z.s[1],28*n),kn=x.kn||[1,1],el=x.el||[-1,-1],[ws,wh]=z.w||[0,0];
+  const S=[go(sh,z.s[1]-90,ws),go(sh,z.s[1]-90,-ws)],B2=[go(z.p,z.s[0]-90,wh),go(z.p,z.s[0]-90,-wh)];
+  return{z,w,mid,sh,S,H:B2,hd:go(sh,z.s[2],21*(z.h??1)),L:z.l.map((q,i)=>z.kj?[z.kj[i],q]:joint(B2[i],q,44,kn[i])),A:z.a.map((q,i)=>z.ej?[z.ej[i],q]:joint(S[i],q,28,el[i]))}}
 function draw(o,t){const v=solve(o.id,t),e=o.e,{z,sh,hd}=v;
-  [0,1].forEach(i=>{e['l'+i].setAttribute('d',line(z.p,...v.L[i]));e['f'+i].setAttribute('d',line(v.L[i][1],go(v.L[i][1],z.l[i][2],13)));e['a'+i].setAttribute('d',line(sh,...v.A[i]))});
-  e.body.setAttribute('d',`M${f1(z.p)}Q${f1(v.mid)} ${f1(sh)}`);e.neck.setAttribute('d',line(sh,hd));
+  [0,1].forEach(i=>{e['l'+i].setAttribute('d',line(v.H[i],...v.L[i]));e['f'+i].setAttribute('d',line(v.L[i][1],go(v.L[i][1],z.l[i][2],13)));e['a'+i].setAttribute('d',line(v.S[i],...v.A[i]))});
+  e.body.setAttribute('d',`M${f1(z.p)}Q${f1(v.mid)} ${f1(sh)}`);e.body.setAttribute('stroke-width',z.b||20);e.neck.setAttribute('d',line(sh,hd));
   const face=z.s[2]-90,c=(n,q)=>{e[n].setAttribute('cx',q[0].toFixed(1));e[n].setAttribute('cy',(-q[1]).toFixed(1))};
+  if(X[o.id].v){const k=z.h??1;c('head',hd);c('hair',go(hd,z.s[2],4*k));c('bun',go(hd,z.s[2],15*k));return v}
   c('head',go(hd,face,1.5));c('hair',go(hd,face+165,2.5));c('bun',go(hd,face+150,14));return v}
 const drop=box=>box.querySelectorAll('svg').forEach(s=>{live.delete(s._o);seen.unobserve(s)});
 
@@ -418,7 +459,7 @@ function streak(){let d=now(),n=0;if(!S.log.includes(key(d)))d=plus(d,-1);while(
 
 /* ---------- Home ---------- */
 const clock=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
-const each=()=>Math.round(S.mins*60/ids().length);
+const wt=i=>X[i].wt||1,each=i=>Math.round(S.mins*60*wt(i)/ids().reduce((n,k)=>n+wt(k),0));
 function home(){const[n,m]=heading(),list=ids(),today=now().getDay(),mon=plus(now(),-((today+6)%7));
   $('rname').textContent=n;$('rmeta').textContent=`${m}. ${list.length} poses, ${S.mins} minutes.`+(S.plan&&list.length<size()?' Fewer poses, held longer, to fit what you want to avoid.':'');
   const miss=S.plan?S.plan.focus.filter(f=>!list.some(i=>works(i).includes(f))):[];if(miss.length)$('rmeta').textContent+=` Nothing for ${and(miss)} fits this day.`;
@@ -430,7 +471,7 @@ function home(){const[n,m]=heading(),list=ids(),today=now().getDay(),mon=plus(no
   const k=streak();$('streak').textContent=k?`${k} day${k>1?'s':''} in a row. ${S.log.length} session day${S.log.length>1?'s':''} in total.`:'Finish a session to start your streak.';
   const c=S.n[S.level];if(c)$('streak').textContent+=` ${c} at ${LV[S.level]} level.`+(c>=10&&S.level<4?` Feeling steady? Try ${LV[S.level+1]}.`:'');
   drop($('hero'));figure([...list].sort((a,b)=>lv(b)-lv(a)||(X[a].k==='Calm')-(X[b].k==='Calm'))[0],$('hero'));
-  drop($('list'));$('list').innerHTML=list.map((i,j)=>`<li><button data-j="${j}"><div class="th"></div><div><h3>${X[i].n}</h3><small>${X[i].k}${X[i].two?', both sides':''}${S.plan?works(i).filter(w=>S.plan.focus.includes(w)).map(w=>', '+w).join(''):''}</small></div><span>${clock(each())}</span></button></li>`).join('');
+  drop($('list'));$('list').innerHTML=list.map((i,j)=>`<li><button data-j="${j}"><div class="th"></div><div><h3>${X[i].n}</h3><small>${X[i].k}${X[i].two?', both sides':''}${S.plan?works(i).filter(w=>S.plan.focus.includes(w)).map(w=>', '+w).join(''):''}</small></div><span>${clock(each(i))}</span></button></li>`).join('');
   $('list').querySelectorAll('.th').forEach((b,j)=>figure(list[j],b))}
 function library(){const ks=['All',...new Set(Object.values(X).map(x=>x.k))],words=$('find').value.toLowerCase().split(/\s+/).filter(Boolean),L=$('flv').value,ids=Object.keys(X).filter(i=>(kind==='All'||X[i].k===kind)&&(L===''||lv(i)===+L)&&words.every(w=>(X[i].n+' '+T[i].split('|')[0]).toLowerCase().includes(w))).sort((a,b)=>lv(a)-lv(b));
   $('none').hidden=ids.length>0;
@@ -450,9 +491,9 @@ $('start').onclick=()=>open(ids(),0,true);
 
 /* ---------- Voice picker ---------- */
 const SAMPLE="Welcome. Breathe in, and sweep your arms up. Breathe out, and soften your shoulders.";
-function vform(){const v=[...(CT?Object.keys(CV).map(k=>({name:CV[k]+' (natural)',lang:'Claude',voiceURI:'claude:'+k})):[]),...voices()],now=v.find(x=>x.voiceURI===S.vname)||v[0],t=document.createDocumentFragment();
+function vform(){const v=[...(CT?Object.keys(CV).map(k=>({name:CV[k]+' (natural)',lang:'Claude',voiceURI:'claude:'+k})):[]),...voices()],now=saved(v)||v[0],t=document.createDocumentFragment();
   $('vspeed').innerHTML=[[.84,'Slow'],[.94,'Gentle'],[1,'Normal']].map(([k,n])=>`<button data-k="${k}" aria-pressed="${S.speed===k}">${n}</button>`).join('');
-  v.slice(0,14).forEach(x=>{const b=document.createElement('button'),n=document.createElement('span'),l=document.createElement('small');n.textContent=x.name.replace(/\s*\(.*?English.*?\)/,'');l.textContent=tag(x);b.append(n,l);b.setAttribute('aria-pressed',x===now);
+  v.slice(0,14).forEach(x=>{const b=document.createElement('button'),n=document.createElement('span'),l=document.createElement('small');n.textContent=vlabel(x);l.textContent=tag(x);b.append(n,l);b.setAttribute('aria-pressed',x===now);
     b.onclick=()=>{S.vname=x.voiceURI;S.voice=true;save();voiceUI();[...$('vlist').children].forEach(c=>c.setAttribute('aria-pressed',c===b));say(SAMPLE,false,true)};t.append(b)});
   if(!v.length)t.append('No voices are available in this browser. Try the app in Safari or Chrome.');$('vlist').replaceChildren(t)}
 $('vopen').onclick=()=>{vform();$('vox').showModal()};
@@ -463,7 +504,7 @@ on('vspeed','button',b=>{S.speed=+b.dataset.k;save();[...$('vspeed').children].f
    MediaPipe finds 33 body points in each video frame, on the device. judge() compares the
    direction of each limb with the target pose, so height and distance don't matter.
    CHECK: [how to stand, which step to hold]. Poses not listed are too folded up or upside down to read reliably. */
-const CHECK={seat:['front',0],bird:['side',1],dog:['side',1],flow:['side',0,'Plank'],cobra:['side',1],lunge:['side',1],chair:['side',1],war1:['side',1],war2:['front',1],tri:['front',1],tree:['front',1],war3:['side',1],dancer:['side',1],boat:['side',1],sit:['side',1],bridge:['side',1],side:['front',1],goddess:['front',1],knee:['side',1],pyramid:['side',1],high:['side',1],angle:['front',1],revwar:['front',1],half:['front',1],split:['side',1],low:['side',1,'Low plank'],fplank:['side',1],splank:['front',1],dog3:['side',1],dolphin:['side',1],updog:['side',1],locust:['side',1],camel:['side',1],gate:['front',1],hsplit:['side',1],splits:['side',1],sbend:['front',1],staff:['side',1],revtab:['side',1],legsup:['side',1]};
+const CHECK={seat:['front',0],bird:['side',1],dog:['side',1],flow:['side',0,'Plank'],cobra:['side',1],lunge:['side',1],chair:['side',1],war1:['side',1],war2:['front',1],tri:['front',1],tree:['front',1],war3:['side',1],dancer:['side',1],boat:['side',1],sit:['side',1],bridge:['side',1],fold:['side',1],plank:['side',1],lizard:['side',1],side:['front',1],goddess:['front',1],knee:['side',1],pyramid:['side',1],high:['side',1],angle:['front',1],revwar:['front',1],half:['front',1],split:['side',1],low:['side',1,'Low plank'],fplank:['side',1],splank:['front',1],dog3:['side',1],dolphin:['side',1],updog:['side',1],locust:['side',1],camel:['side',1],gate:['front',1],hsplit:['side',1],splits:['side',1],sbend:['front',1],staff:['side',1],revtab:['side',1],legsup:['side',1]};
 const MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14',MODEL='https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',LIVE='https://2hy5dvw9sc-pixel.github.io/daily-yoga/';
 const holdAt=id=>X[id].f.slice(0,CHECK[id][1]+1).reduce((n,k)=>n+k[1],0)-.01;
 const dir=(a,b)=>Math.atan2(b[1]-a[1],b[0]-a[0])/rad,gap=(a,b)=>{const d=Math.abs(a-b)%360;return d>180?360-d:d};
@@ -487,7 +528,17 @@ function judge(pts,id){const v=solve(id,holdAt(id)),avg=(a,b)=>[(a[0]+b[0])/2,(a
     else if(b&&Math.abs(b.bend)>20)tips.push(`${b.bend>0?'Straighten':'Bend'} your ${S2} ${q.k==='leg'?'knee':'elbow'}${b.bend>0?'':' more'}.`);
     else if(q.k==='arm')tips.push(Math.abs(q.up)<.15?`Turn your ${S2} arm to match the picture.`:`${q.up>0?'Raise':'Lower'} your ${S2} arm.`);
     else tips.push(`Move your ${S2} leg closer to the picture.`)}
-  return{score:best.score,tips}}
+  return{score:best.score,tips,good:praise(best.parts)}}
+/* Name only what the camera can actually see is close to the picture. */
+function praise(parts){const out=[],t=parts.find(q=>q.k==='torso');if(t.e<=15)out.push(gap(t.t,90)<15?'Your back is tall, with your shoulders over your hips.':'Your upper body is at just the right angle.');
+  for(const k of['leg','arm']){const ok=[0,1].filter(i=>{const l=parts.filter(q=>q.k===k&&q.side===i);return l.length===2&&l.every(q=>q.e<=17)});
+    const bent=i=>{const l=parts.filter(q=>q.k===k&&q.side===i);return gap(l[0].t,l[1].t)>40},N=i=>i?'right':'left';
+    if(ok.length===2)out.push(k==='leg'?'Both legs are right where they should be.':'Both arms are beautifully placed.');
+    else if(ok.length)out.push(k==='leg'?(bent(ok[0])?`Your ${N(ok[0])} knee has a lovely bend.`:`Your ${N(ok[0])} leg is long and well placed.`):`Your ${N(ok[0])} arm is in a great position.`)}
+  return out}
+/* How to make each change, and why it helps. */
+const HOW=[[/shoulders over/,'Imagine a string lifting the top of your head. It takes strain off your lower back.'],[/Lift your chest/,'Lead with your breastbone, not your chin, so your neck stays long.'],[/Lower your chest/,'Move from your hips and keep your back long. Soft knees make this easier.'],[/Straighten.*knee/,'Reach out through your heel and firm your thigh, without locking the joint.'],[/Bend.*knee/,'Point the knee the same way as your toes and go only as far as feels comfortable.'],[/Straighten.*elbow/,'Reach through your hand, keeping the elbow a touch soft.'],[/Bend.*elbow/,'Let your shoulder drop away from your ear as you do it.'],[/Raise.*arm/,'Lift from your shoulder blade and keep your shoulder away from your ear.'],[/Lower.*arm/,'Soften your shoulder and let the arm settle.'],[/picture/,'Look at the small picture, then adjust a little at a time.']];
+const how=t=>(HOW.find(h=>h[0].test(t))||['',''])[1];
 const C={on:false,run:0,face:'user',id:'tree',phase:'idle'};let LM=null;
 const cmsg=t=>$('cmsg').textContent=t,howto=()=>`${CHECK[C.id][0]==='front'?'Face the camera':'Stand or lie side-on to the camera'}. Prop your phone up low and step back until your whole body shows.`;
 function goal(){drop($('goal'));const o=figure(C.id,$('goal'));draw(o,holdAt(C.id));$('res').hidden=true;cmsg(howto())}
@@ -516,17 +567,22 @@ function watch(ms,run){if(run!==C.run||!C.on)return;requestAnimationFrame(t=>wat
     const j=lm?judge(lm.map(q=>[q.x*w,-q.y*h,q.visibility??1]),C.id):null;
     if(lm){x.lineWidth=w/90;x.lineCap='round';x.strokeStyle=!j?'#fff':j.score>=85?'#2fd0c4':j.score>=60?'#ffd9a0':'#ff7d50';for(const[a,b]of BONES)if(Math.min(lm[a].visibility??1,lm[b].visibility??1)>.5){x.beginPath();x.moveTo(lm[a].x*w,lm[a].y*h);x.lineTo(lm[b].x*w,lm[b].y*h);x.stroke()}}
     x.restore();C.j=j;if(j)C.show=C.show==null?j.score:C.show*.75+j.score*.25;$('live').hidden=!j;if(j)$('live').textContent=Math.round(C.show);
-    if(C.phase==='hold'&&j)C.got.push(j);if(C.phase==='hold')C.seen++}
+    if(C.phase==='hold'&&j)C.got.push(j);if(C.phase==='hold')C.seen++;
+    if(j&&C.phase!=='wait'&&$('res').hidden&&ms-(C.told||0)>1800){C.told=ms;cmsg(j.score>=88?'Lovely. Stay there and keep breathing.':j.tips[0]?(j.good[0]?'Good work. ':'')+j.tips[0]:'Nearly there. Keep breathing.')}}
   const left=(C.until-ms)/1000;
   if(C.phase==='wait'){$('count').textContent=Math.ceil(left);if(left<=3&&!C.said){C.said=true;say('Hold it there.')}if(left<=0){C.phase='hold';C.until=ms+5000;C.got=[];C.seen=0;cmsg('Hold still and keep breathing.');chime(660)}}
   else if(C.phase==='hold'){$('count').textContent='';if(left<=0)result()}}
 function result(){C.phase='idle';$('count').hidden=true;$('cgo').textContent='Try again';chime(396);
   if(C.got.length<5||C.got.length<C.seen*.4){cmsg("I couldn't see enough of you. Step back, add some light and make sure your head and feet are in the picture.");say("I couldn't see enough of you. Try stepping back a little.");return}
-  const n=C.got.map(q=>q.score).sort((a,b)=>a-b),score=n[n.length>>1],tally={};C.got.forEach(q=>q.tips.slice(0,3).forEach(t=>tally[t]=(tally[t]||0)+1));
-  const tips=Object.keys(tally).filter(t=>tally[t]>C.got.length*.4).sort((a,b)=>tally[b]-tally[a]).slice(0,2),word=score>=90?'Lovely shape.':score>=75?'Nearly there.':score>=50?'Good start.':'Take it slowly and try again.';
-  S.best=S.best||{};S.best[C.id]=Math.max(score,S.best[C.id]||0);save();
-  $('res').innerHTML=`<b>${score}</b><div><h3>out of 100. ${word}</h3><ul>${tips.map(t=>`<li>${t}</li>`).join('')}</ul></div>`;$('res').hidden=false;cmsg(`Your best for this pose is ${S.best[C.id]}.`);
-  say(`You scored ${score} out of 100. ${word} ${tips.join(' ')}`);$('res').scrollIntoView({block:'nearest'})}
+  const n=C.got.map(q=>q.score).sort((a,b)=>a-b),score=n[n.length>>1],often=(k,min)=>{const c={};C.got.forEach(q=>q[k].slice(0,3).forEach(t=>c[t]=(c[t]||0)+1));return Object.keys(c).filter(t=>c[t]>C.got.length*min).sort((a,b)=>c[b]-c[a])};
+  const good=often('good',.6).slice(0,3),tips=score>=95?[]:often('tips',.4).slice(0,2),was=(S.best||{})[C.id],word=score>=90?'Lovely shape.':score>=75?'You are nearly there.':score>=50?'A good start.':'Early days, and that is fine.';
+  if(!good.length)good.push('You got into the pose and stayed with it, which is where progress starts.');
+  const end=was===undefined?'That is your first score for this pose. Come back to it in a few days and see how it feels.':score>was?`That beats your best of ${was}. Your practice is paying off.`:score>=was-5?'Right around your best. That is steady, reliable work.':`Your best is ${was}. Bodies change from day to day, so be kind to yours.`;
+  S.best=S.best||{};S.best[C.id]=Math.max(score,was||0);save();
+  const li=(h,l)=>l.length?`<h3>${h}</h3><ul>${l.map(t=>`<li>${t}</li>`).join('')}</ul>`:'';
+  $('res').innerHTML=`<div class="sc"><b>${score}</b><h3>out of 100. ${word}</h3></div>${li("What you're doing well",good)}${li('To make it even better',tips.map(t=>`<strong>${t}</strong> ${how(t)}`))}<p>${tips.length?'Change one thing at a time, and ease off if anything hurts. ':'Nothing to fix here. Enjoy it. '}${end}</p>`;
+  $('res').hidden=false;cmsg('Here is how that went.');
+  say(`You scored ${score} out of 100. ${word} ${good.slice(0,2).join(' ')} ${tips[0]?'Next time, try this. '+tips[0]+' '+how(tips[0]):''} ${end}`);$('res').scrollIntoView({block:'start'})}
 $('chk').onclick=()=>camOpen(ids().filter(i=>CHECK[i]).sort((a,b)=>lv(b)-lv(a))[0]);
 $('pchk').onclick=()=>camOpen(G.ids[G.j]);
 $('cpose').onchange=e=>{C.id=e.target.value;C.show=null;C.phase='idle';$('count').hidden=true;if(C.on)$('cgo').textContent='Start 10-second timer';if(!window.claude)goal();else{const m=[...$('cmsg').childNodes];goal();$('cmsg').replaceChildren(...m)}};
@@ -562,9 +618,13 @@ if(SP&&SP.addEventListener)SP.addEventListener('voiceschanged',()=>{if($('vox').
 const BAD=/^(eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|albert|bad news|bahh|bells|boing|bubbles|cellos|fred|good news|jester|junior|kathy|organ|ralph|superstar|trinoids|whisper|wobble|zarvox)\b|espeak/i;
 const home2=/^en-/i.test(navigator.language)?navigator.language:'en-GB',tag=v=>v.lang.replace('_','-');
 const rank=v=>(/premium|natural|neural/i.test(v.name+v.voiceURI)?9:/enhanced|siri/i.test(v.name+v.voiceURI)?7:/google/i.test(v.name)?4:/compact/i.test(v.voiceURI)?-1:0)+(/serena|stephanie|kate|sonia|libby|martha|ava|zoe|allison|samantha|karen|moira|fiona|female/i.test(v.name)?2:0)+(tag(v)===home2?3:0);
+/* A phone can list one voice several times under different ids: keep the best of each name and accent. */
+const vlabel=v=>v.name.replace(/\s*\(.*?English.*?\)/,'').trim(),vkey=v=>(vlabel(v)+'|'+tag(v)).toLowerCase();
 function voices(){const seen=new Set(),en=(SP?SP.getVoices():[]).filter(v=>/^en/i.test(v.lang)),ok=en.filter(v=>!BAD.test(v.name));
-  return(ok.length?ok:en).filter(v=>!seen.has(v.voiceURI)&&seen.add(v.voiceURI)).sort((a,b)=>rank(b)-rank(a))}
-const voice=()=>{const v=voices();return v.find(x=>x.voiceURI===S.vname)||v[0]};
+  return(ok.length?ok:en).sort((a,b)=>rank(b)-rank(a)).filter(v=>!seen.has(vkey(v))&&seen.add(vkey(v)))}
+/* If the saved voice was a duplicate that is now hidden, use the copy that was kept. */
+const saved=v=>{const x=v.find(q=>q.voiceURI===S.vname);if(x)return x;const old=SP&&SP.getVoices().find(q=>q.voiceURI===S.vname);return old&&v.find(q=>q.lang!=='Claude'&&vkey(q)===vkey(old))};
+const voice=()=>{const v=voices();return saved(v)||v[0]};
 function quiet(){const was=talk;talk=null;if(CT&&was&&was.claude)try{CT.stop()}catch{}if(SP&&(SP.speaking||SP.pending))SP.cancel()}
 function say(text,hold,test){if(!(SP||CT)||!(S.voice||test))return;quiet();const cv=CT&&(S.vname.startsWith('claude:')?S.vname.slice(7):S.vname?'':'buttery');
   if(cv){const me=talk={claude:true,hold,began:true,born:performance.now(),end:performance.now()+text.split(' ').length*520/S.speed+5000},off=()=>{if(talk===me)talk=null};
@@ -581,13 +641,16 @@ const hello=()=>{const h=now().getHours();return h<12?'Good morning':h<18?'Good 
 function guide(x,c,w){const n=x.f.length,first=c===0;
   if(G.flip){if(c<n)say((first?'Now the other side. ':'')+w.step[2]+'.')}
   else if(c<n)say((first?(G.j===G.ids.length-1&&G.session?'Last one. ':'')+x.n+'. ':'')+w.step[2]+'. '+w.step[3]);
-  else if(c<2*n)say(w.step[2]+'.')}
+  else if(c<2*n)say(w.step[2]+'.');
+  else if(c===2*n)say(CHEER[(G.j+now().getDate())%CHEER.length])}
+/* Said once per pose. Without the camera the app can't see anyone, so these never claim to. */
+const CHEER=['Keep going, and let your shoulders soften.','A smaller version of this pose still counts.','If you are wobbling, that is your balance learning.','Notice one place you can relax a little more.','Check your jaw. Let it unclench.','Slow and steady is exactly right.','If it feels like too much, ease back a little. That is good practice.','Let each breath out be a little longer than the breath in.'];
 
 let G=null,ac=null,sound=false;
 function chime(f=528){if(!sound||!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.18,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+1.8);o.connect(g).connect(ac.destination);o.start();o.stop(t+1.9)}
-function open(ids,j,session){G={ids,j,session,sec:session?each():60,left:0,paused:false,done:false,start:j};
+function open(ids,j,session){G={ids,j,session,sec:60,left:0,paused:false,done:false,start:j};
   $('ctl').hidden=false;$('bar').innerHTML=ids.map(()=>'<div><b></b></div>').join('');$('play').showModal();load(j);if(session&&j===0)say(`${hello()}, and welcome. This is ${heading()[0]}: ${ids.length} poses over ${S.mins} minutes. Move gently, breathe slowly, and stop if anything hurts. Let's begin.`,true);$('pause').focus()}
-function load(j){quiet();G.j=j;G.left=G.sec;G.t=0;G.last='';G.flip=false;const x=X[G.ids[j]];drop($('scene'));G.fig=figure(G.ids[j],$('scene'));
+function load(j){quiet();G.j=j;G.sec=G.session?each(G.ids[j]):60*wt(G.ids[j]);G.left=G.sec;G.t=0;G.last='';G.flip=false;const x=X[G.ids[j]];drop($('scene'));G.fig=figure(G.ids[j],$('scene'));
   $('pname').textContent=x.n;$('pchk').hidden=!CHECK[G.ids[j]];$('prev').disabled=j===0;$('next').textContent=j===G.ids.length-1?'Finish':'Next';setPause(false);chime()}
 function setPause(v){G.paused=v;G.c=-1;if(v)quiet();$('pause').textContent=v?'Resume':'Pause'}
 function next(skipped){if(G.j<G.ids.length-1)return load(G.j+1);
@@ -606,12 +669,12 @@ $('snd').onclick=()=>{sound=!sound;try{ac=ac||new(window.AudioContext||window.we
 document.addEventListener('keydown',e=>{if(!G||G.done||$('cam').open)return;if(e.key==='ArrowRight')$('next').click();else if(e.key==='ArrowLeft')$('prev').click();else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$('pause').click()}});
 function tick(dt){if(G.paused||G.done)return;const x=X[G.ids[G.j]],hold=busy()&&talk.hold;
   if(!hold){G.t+=dt;G.left-=dt}if(G.left<=0)return next();
-  const flip=!!x.two&&G.left<G.sec/2;if(flip&&!G.flip){G.flip=true;G.t=0;G.c=-1;quiet();G.fig.g.setAttribute('transform','scale(-1 1)');chime(660)}
+  const flip=!!x.two&&G.left<G.sec/2;if(flip&&!G.flip){G.flip=true;G.t=0;G.c=-1;quiet();G.fig.g.setAttribute('transform',x.v==='top'?'translate(0 -128) scale(1 -1)':'scale(-1 1)');chime(660)}
   /* Wait for the voice to finish a step before the figure moves on to the next. */
   if(!hold){const T=x.f.reduce((n,k)=>n+k[1],0),c=Math.floor(G.t/T)*x.f.length+at(G.ids[G.j],G.t).i;
     if(c!==G.c){if(G.c>=0&&busy())G.t-=dt;else{G.c=c;guide(x,c,at(G.ids[G.j],G.t))}}}
   const w=draw(G.fig,G.t).w,put=(i,v)=>{if($(i).textContent!==v)$(i).textContent=v};
-  put('side',x.two?(G.flip?'Second side':'First side'):'');put('time',clock(Math.ceil(G.left)));put('breath',w.step[2]);put('cue',w.step[3]);
+  put('side',x.two?(G.flip?'Second side':'First side'):'');put('time',clock(Math.ceil(G.left)));put('breath',w.step[2]+(x.v?x.v==='top'?' (seen from above)':' (seen from the front)':''));put('cue',w.step[3]);
   if(!still.matches){const b=w.step[2]===I?w.q:1-w.q;$('scene').style.setProperty('--br',(.9+.14*b).toFixed(3))}
   [...$('bar').children].forEach((d,i)=>d.firstChild.style.width=(i<G.j?100:i>G.j?0:(1-G.left/G.sec)*100)+'%')}
 
@@ -619,7 +682,7 @@ let prev=0;function loop(ms){const dt=Math.min(.25,(ms-prev)/1000);prev=ms;
   if($('cam').open);else if(G)tick(dt);else for(const o of live)if(o.seen){o.t+=dt;draw(o,o.t)}
   requestAnimationFrame(loop)}
 $('np').textContent=Object.keys(X).length;home();library();requestAnimationFrame(loop);
-window.yoga={P,X,solve,figure,make,judge,CHECK,holdAt,R,S,M,FOCUS,AVOID,asks,works,lv}; /* handy in the console, and used by tools/check.py */
+window.yoga={noAdvice:()=>{const bad=new Set();for(const a in CHECK)for(const b in CHECK){const v=solve(b,holdAt(b)),q=Array.from({length:33},()=>[0,0,0]);[0,1].forEach(i=>{q[11+i]=[...v.sh,1];q[23+i]=[...v.z.p,1];q[13+i]=[...v.A[i][0],1];q[15+i]=[...v.A[i][1],1];q[25+i]=[...v.L[i][0],1];q[27+i]=[...v.L[i][1],1]});const j=judge(q,a);if(j)j.tips.forEach(t=>how(t)||bad.add(t))}return[...bad].join(' ')||'none'},P,X,solve,figure,make,judge,CHECK,holdAt,R,S,M,FOCUS,AVOID,asks,works,lv}; /* handy in the console, and used by tools/check.py */
 }
 </script>
 </body>

@@ -32,7 +32,7 @@ with sync_playwright() as p:
     pg.wait_for_selector("#live:not([hidden])"); pg.click("#cgo"); pg.wait_for_timeout(3000); pg.screenshot(path="/tmp/cam1.png")
     pg.wait_for_selector("#res:not([hidden])", timeout=20000); print("tree held as tree:", pg.inner_text("#res").replace("\n", " "))
     pg.evaluate("pretend('chair',1)"); pg.click("#cgo"); pg.wait_for_timeout(500)
-    pg.wait_for_selector("#res:not([hidden])", timeout=20000); print("chair held as tree:", pg.inner_text("#res").replace("\n", " ")); pg.wait_for_timeout(300); pg.screenshot(path="/tmp/cam2.png")
+    pg.wait_for_selector("#res:not([hidden])", timeout=20000); print("chair held as tree:", pg.inner_text("#res").replace("\n", " ")); pg.wait_for_timeout(300); pg.screenshot(path="/tmp/cam2.png"); print('advice missing for:', pg.evaluate("yoga.noAdvice()"))
     pg.evaluate("window.fake=null"); pg.click("#cgo"); pg.wait_for_timeout(16500); print("nobody there:", pg.inner_text("#cmsg"))
     track = pg.evaluate_handle("document.getElementById('cv').srcObject.getTracks()[0]")
     pg.click("#cflip"); pg.wait_for_timeout(800); print("after switching camera, old track:", track.evaluate("t=>t.readyState"))
