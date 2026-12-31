@@ -34,7 +34,7 @@ p{margin:0}button{font:600 16px Figtree,system-ui,sans-serif;color:inherit;backg
 .seg button{padding:0 14px;border-radius:11px}.seg [aria-pressed=true]{background:var(--sky)}
 #level{margin-top:18px;max-width:440px}#level button{flex:1 1 auto;padding:0 4px;font-size:clamp(13px,3.7vw,15px)}
 .warn{margin-top:12px;max-width:48ch;font-size:15px;background:var(--bg);padding:10px 14px;border-radius:14px}
-.pick .vo{background:var(--bg);padding:0 16px}
+.pick .vo,#vopen{background:var(--bg);padding:0 16px}
 .stage{align-self:end;max-width:520px;width:100%;margin-inline:auto}
 @media(min-width:760px){.hero .w{grid-template-columns:1fr 1.1fr;min-height:440px}.hero .txt{align-self:center;padding-bottom:40px}}
 </style>
@@ -44,7 +44,7 @@ p{margin:0}button{font:600 16px Figtree,system-ui,sans-serif;color:inherit;backg
 <h1 id="rname"></h1><p class="meta" id="rmeta"></p>
 <div class="seg" id="level" role="group" aria-label="Level"></div>
 <p class="warn" id="warn" hidden>Has backbends and upside-down poses. Learn these with a teacher first. Skip them if you're pregnant or have neck, eye, heart or blood pressure problems.</p>
-<div class="pick"><button class="go" id="start">Start</button><div class="seg" id="mins" role="group" aria-label="Session length"></div><button class="vo"></button></div>
+<div class="pick"><button class="go" id="start">Start</button><div class="seg" id="mins" role="group" aria-label="Session length"></div><button class="vo"></button><button id="vopen">Choose voice</button></div>
 </div><div class="stage" id="hero"></div></div>
 </header>
 
@@ -100,8 +100,10 @@ dialog .in{min-height:100%;max-width:640px;margin:auto;padding:14px max(4vw,16px
 </div></dialog>
 
 <style>
-#make{background:var(--tint)}#make h2{padding-top:4px}#make h3{margin-top:12px}#make .chips{margin:0}#make small{font:400 14px Figtree,sans-serif;color:var(--soft)}
+#make,#vox{background:var(--tint)}#make h2,#vox h2{padding-top:4px}#make h3,#vox h3{margin-top:12px}#make .chips,#vox .chips{margin:0}#make small{font:400 14px Figtree,sans-serif;color:var(--soft)}
 #make .foot{position:sticky;bottom:0;background:var(--tint);padding-block:12px;margin-top:auto}#make .foot button{width:100%}
+#vlist{display:grid;gap:8px}#vlist button{display:flex;justify-content:space-between;gap:12px;align-items:center;text-align:left;background:var(--bg);padding:8px 16px}#vlist [aria-pressed=true]{background:var(--act);color:var(--on)}#vlist small{color:inherit}
+#vox small{font-size:14px}
 </style>
 <dialog id="make" aria-labelledby="qh"><div class="in">
 <div class="top"><h2 id="qh">Build my plan</h2><button id="qno">Cancel</button></div>
@@ -111,6 +113,13 @@ dialog .in{min-height:100%;max-width:640px;margin:auto;padding:14px max(4vw,16px
 <h3>Level</h3><div class="chips" id="qlevel" role="group" aria-label="Plan level"></div>
 <h3>Time each day</h3><div class="chips" id="qmins" role="group" aria-label="Plan length"></div>
 <div class="foot"><button class="go" id="qgo">Make my 7-day plan</button></div>
+</div></dialog>
+<dialog id="vox" aria-labelledby="vh"><div class="in">
+<div class="top"><h2 id="vh">Choose a voice</h2><button id="vdone">Done</button></div>
+<p>Tap a voice to hear it. The most natural ones on this device come first.</p>
+<div class="chips" id="vspeed" role="group" aria-label="Speed"></div>
+<div id="vlist" role="group" aria-label="Voices"></div>
+<p><small>All sound robotic? On iPhone and iPad, websites can only use the voices that came with the device, not better ones you download. On Android, look for Text-to-speech in Settings, then reopen this page. You can also turn the voice off and follow the written cues.</small></p>
 </div></dialog>
 
 <script>
@@ -275,7 +284,7 @@ function draw(o,t){const v=solve(o.id,t),e=o.e,{z,sh,hd}=v;
 const drop=box=>box.querySelectorAll('svg').forEach(s=>{live.delete(s._o);seen.unobserve(s)});
 
 /* ---------- Saved state ---------- */
-let S={mins:10,level:0,voice:true,log:[],n:[0,0,0,0,0]};try{S={...S,...JSON.parse(localStorage.getItem('daily-yoga')||'{}')}}catch{}
+let S={mins:10,level:0,voice:true,vname:'',speed:.94,log:[],n:[0,0,0,0,0]};try{S={...S,...JSON.parse(localStorage.getItem('daily-yoga')||'{}')}}catch{}
 const save=()=>{try{localStorage.setItem('daily-yoga',JSON.stringify(S))}catch{}};
 const key=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
 const plus=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
@@ -311,6 +320,17 @@ on('list','button',b=>open(ids(),+b.dataset.j,true));
 on('grid','button',b=>open([b.dataset.i],0,false));
 $('start').onclick=()=>open(ids(),0,true);
 
+/* ---------- Voice picker ---------- */
+const SAMPLE="Welcome. Breathe in, and sweep your arms up. Breathe out, and soften your shoulders.";
+function vform(){const v=voices(),now=voice(),t=document.createDocumentFragment();
+  $('vspeed').innerHTML=[[.84,'Slow'],[.94,'Gentle'],[1,'Normal']].map(([k,n])=>`<button data-k="${k}" aria-pressed="${S.speed===k}">${n}</button>`).join('');
+  v.slice(0,14).forEach(x=>{const b=document.createElement('button'),n=document.createElement('span'),l=document.createElement('small');n.textContent=x.name.replace(/\s*\(.*?English.*?\)/,'');l.textContent=tag(x);b.append(n,l);b.setAttribute('aria-pressed',x===now);
+    b.onclick=()=>{S.vname=x.voiceURI;S.voice=true;save();voiceUI();[...$('vlist').children].forEach(c=>c.setAttribute('aria-pressed',c===b));say(SAMPLE,false,true)};t.append(b)});
+  if(!v.length)t.append('No voices are available in this browser. Try the app in Safari or Chrome.');$('vlist').replaceChildren(t)}
+$('vopen').onclick=()=>{vform();$('vox').showModal()};
+$('vdone').onclick=()=>$('vox').close();$('vox').addEventListener('close',quiet);
+on('vspeed','button',b=>{S.speed=+b.dataset.k;save();[...$('vspeed').children].forEach(c=>c.setAttribute('aria-pressed',c===b));say(SAMPLE,false,true)});
+
 /* ---------- Plan form ---------- */
 let Q;
 function form(){const row=(id,o,has)=>$(id).innerHTML=Object.entries(o).map(([k,v])=>`<button type="button" data-k="${k}" aria-pressed="${has(k)}">${Array.isArray(v)?v[0]:v}</button>`).join('');
@@ -328,11 +348,17 @@ $('std').onclick=()=>{S.plan=null;save();home();scrollTo(0,0)};
    Some browsers never report that speech started or ended, so each line also has a time limit. */
 const SP=window.speechSynthesis;let talk=null;
 if(SP)SP.getVoices();
-function voice(){const v=SP.getVoices().filter(x=>/^en/i.test(x.lang)),mine=v.filter(x=>x.lang.replace('_','-')===(/^en-/i.test(navigator.language)?navigator.language:'en-GB')),nice=/natural|premium|enhanced|serena|sonia|libby|martha|kate|samantha|female/i;
-  return mine.find(x=>nice.test(x.name))||mine[0]||v.find(x=>nice.test(x.name))||v[0]}
+if(SP&&SP.addEventListener)SP.addEventListener('voiceschanged',()=>{if($('vox').open)vform()});
+/* Rank voices: natural ones first, old synthesiser and joke voices left out. */
+const BAD=/^(eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|albert|bad news|bahh|bells|boing|bubbles|cellos|fred|good news|jester|junior|kathy|organ|ralph|superstar|trinoids|whisper|wobble|zarvox)\b|espeak/i;
+const home2=/^en-/i.test(navigator.language)?navigator.language:'en-GB',tag=v=>v.lang.replace('_','-');
+const rank=v=>(/premium|natural|neural/i.test(v.name+v.voiceURI)?9:/enhanced|siri/i.test(v.name+v.voiceURI)?7:/google/i.test(v.name)?4:/compact/i.test(v.voiceURI)?-1:0)+(/serena|stephanie|kate|sonia|libby|martha|ava|zoe|allison|samantha|karen|moira|fiona|female/i.test(v.name)?2:0)+(tag(v)===home2?3:0);
+function voices(){const seen=new Set(),en=(SP?SP.getVoices():[]).filter(v=>/^en/i.test(v.lang)),ok=en.filter(v=>!BAD.test(v.name));
+  return(ok.length?ok:en).filter(v=>!seen.has(v.voiceURI)&&seen.add(v.voiceURI)).sort((a,b)=>rank(b)-rank(a))}
+const voice=()=>{const v=voices();return v.find(x=>x.voiceURI===S.vname)||v[0]};
 function quiet(){talk=null;if(SP&&(SP.speaking||SP.pending))SP.cancel()}
-function say(text,hold){if(!S.voice||!SP)return;quiet();const u=new SpeechSynthesisUtterance(text),v=voice(),t=performance.now();if(v)u.voice=v;u.lang=v?v.lang:'en-GB';u.rate=.86;u.volume=.9;
-  talk={u,hold,born:t,end:t+text.split(' ').length*560+2500,began:false};u.onstart=()=>{if(talk&&talk.u===u)talk.began=true};u.onend=u.onerror=()=>{if(talk&&talk.u===u)talk=null};SP.speak(u)}
+function say(text,hold,test){if(!SP||!(S.voice||test))return;quiet();const u=new SpeechSynthesisUtterance(text),v=voice(),t=performance.now();if(v)u.voice=v;u.lang=v?v.lang:'en-GB';u.rate=S.speed;u.volume=.9;
+  talk={u,hold,born:t,end:t+text.split(' ').length*520/S.speed+2500,began:false};u.onstart=()=>{if(talk&&talk.u===u)talk.began=true};u.onend=u.onerror=()=>{if(talk&&talk.u===u)talk=null};SP.speak(u)}
 function busy(){if(!talk)return false;const t=performance.now();if(t>talk.end||(!talk.began&&t>talk.born+2500))talk=null;return!!talk}
 const voiceUI=()=>document.querySelectorAll('.vo').forEach(b=>{b.textContent=!SP?'No voice here':S.voice?'Voice on':'Voice off';b.disabled=!SP;b.setAttribute('aria-pressed',!!SP&&S.voice)});
 document.querySelectorAll('.vo').forEach(b=>b.onclick=()=>{S.voice=!S.voice;save();voiceUI();if(!S.voice)quiet();else if(G&&!G.done&&!G.paused)G.c=-1});
