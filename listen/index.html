@@ -17,11 +17,13 @@ header{position:relative;background:var(--sky);overflow:hidden}header svg{positi
 header .w{position:relative;padding-block:36px 120px}header p{margin-top:8px;max-width:34ch}
 form{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:20px}input,select{font:16px Figtree,sans-serif;min-height:48px;border:0;border-radius:14px;padding:0 14px;background:var(--bg);color:var(--ink);width:100%}
 section{padding-block:24px 8px}section h2+p{margin-top:8px}ul{list-style:none;margin:10px 0 0;padding:0}li{border-bottom:1px solid var(--line);padding:14px 0;display:grid;gap:8px}li>div{display:flex;flex-wrap:wrap;gap:8px}
-#books li{padding:0}#books button{width:100%;background:none;padding:14px 0;border-radius:0;justify-content:space-between;gap:14px;text-align:left}#books small{flex:none}
+li.pick{padding:0}.pick button{width:100%;background:none;padding:14px 0;border-radius:0;justify-content:space-between;gap:14px;text-align:left}.pick button>small{flex:none;font-weight:600}.pick span small{font-weight:400}
 footer{color:var(--soft);font-size:14px;padding-block:24px 48px}
+#top{padding-top:14px;display:flex;justify-content:space-between;gap:8px}#top select{width:auto;min-height:44px;background:var(--sky);font-weight:600}
 #text{padding-block:20px 250px}#text h1{margin-bottom:12px}#text h2{margin:28px 0 8px}#text p{margin-bottom:14px}#text span{cursor:pointer;border-radius:5px;scroll-margin:25vh}#text .now{background:var(--sky);box-shadow:0 0 0 3px var(--sky)}
 #bar{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding-block:10px max(12px,env(safe-area-inset-bottom))}#bar .w{display:grid;gap:8px}
 #bar input{padding:0;min-height:32px;accent-color:var(--sun);background:none}.row{display:grid;grid-template-columns:1fr 1.2fr 1fr 1.45fr;gap:8px}.row>*{min-height:52px;padding:0 8px}.row select{background:var(--sky);font-weight:600}
+#vpick{display:flex;gap:8px;margin-top:12px}#vpick [aria-pressed=true]{background:var(--act);color:var(--on)}#stat{font-size:14px}#stat:empty{display:none}
 .tm{display:flex;justify-content:space-between;font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}
 </style>
 </head>
@@ -31,63 +33,114 @@ footer{color:var(--soft);font-size:14px;padding-block:24px 48px}
 <div class="w"><h1>Listen to Wikipedia</h1><p>Any article, read by Heart.</p>
 <form id="f"><input id="q" type="search" placeholder="Name or Wikipedia link" aria-label="Find an article" required><button class="go">Find</button></form></div></header>
 <section class="w" id="found" hidden><h2>Articles found</h2><p id="msg" role="status"></p><ul id="hits"></ul></section>
-<section class="w"><h2>Ready to play</h2><p id="none"></p><ul id="books"></ul><p id="wait" role="status"></p></section>
-<footer class="w">Text from <a href="https://en.wikipedia.org">Wikipedia</a> and these recordings are shared under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Text is tidied for listening. The voice is AI-generated with Kokoro.</footer>
+<section class="w" id="shelf" hidden><h2>Continue listening</h2><ul id="books"></ul></section>
+<section class="w"><h2>Voice</h2><p id="vnote"></p><div id="vpick" role="group" aria-label="Voice"><button data-v="heart">Heart</button><button data-v="phone">Phone voice</button></div></section>
+<footer class="w">Text from <a href="https://en.wikipedia.org">Wikipedia</a> is shared, tidied for listening, under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Heart is an AI voice, Kokoro, that runs on your device.</footer>
 </main>
 <main id="read" hidden>
-<div class="w" style="padding-top:14px"><button id="back">All articles</button></div>
+<div class="w" id="top"><button id="back">All articles</button><select id="voice" aria-label="Voice"><option value="heart">Heart</option><option value="phone">Phone voice</option></select></div>
 <article class="w" id="text"></article>
-<div id="bar"><div class="w"><input type="range" id="seek" min="0" step="1" value="0" aria-label="Position"><div class="tm"><span id="t0"></span><span id="t1"></span></div>
-<div class="row"><button id="rw" aria-label="Back 15 seconds">−15 s</button><button class="go" id="pp">Play</button><button id="ff" aria-label="Forward 15 seconds">+15 s</button><select id="pace" aria-label="Pace"><option value="1">Gentle</option><option value="1.15">Normal</option><option value="1.35">Brisk</option></select></div></div></div>
+<div id="bar"><div class="w"><p id="stat" role="status"></p><input type="range" id="seek" min="0" step="1" value="0" aria-label="Position"><div class="tm"><span id="t0"></span><span id="t1"></span></div>
+<div class="row"><button id="rw">Back</button><button class="go" id="pp">Play</button><button id="ff">Next</button><select id="pace" aria-label="Pace"><option value="1">Gentle</option><option value="1.15">Normal</option><option value="1.35">Brisk</option></select></div></div></div>
 </main>
-<audio id="au" preload="metadata"></audio>
+<audio id="au"></audio>
 <script>
 {
-const REPO='2hy5dvw9sc-pixel/daily-yoga',API='https://en.wikipedia.org/w/api.php?format=json&formatversion=2&origin=*&action=query&',$=i=>document.getElementById(i),au=$('au');
+const API='https://en.wikipedia.org/w/api.php?format=json&formatversion=2&origin=*&action=query&',LIB='https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js',$=i=>document.getElementById(i),au=$('au'),SP=window.speechSynthesis;
 const el=(t,o={},...k)=>{const e=Object.assign(document.createElement(t),o);e.append(...k);return e};
-const clock=s=>{s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.floor(s/60)%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s%60).padStart(2,'0')};
-let S={at:{},pace:'1',want:[]},B=[],A=null,spans=[],cur=-1;try{S={...S,...JSON.parse(localStorage.getItem('listen')||'{}')}}catch{}
-const save=()=>{try{localStorage.setItem('listen',JSON.stringify(S))}catch{}};
+let S={pace:'1',voice:'heart',recent:[],busy:false},A=null,spans=[],cur=0,on=false,turn=0;try{S={...S,...JSON.parse(localStorage.getItem('listen2')||'{}')}}catch{}
+const save=()=>{try{localStorage.setItem('listen2',JSON.stringify(S))}catch{}};
+/* If Heart crashes the page, "busy" is still set when it reloads, so the phone voice takes over. */
+let fell=false;if(S.busy){S.busy=false;if(S.voice==='heart'&&SP){S.voice='phone';fell=true}save()}
+const busy=b=>{if(S.busy!==b){S.busy=b;save()}};addEventListener('pagehide',()=>busy(false));
+
+/* ---------- Article text, tidied for listening (same rules as tools/record_article.py) ---------- */
+const SKIP=new Set(['see also','references','notes','external links','further reading','bibliography','sources','citations','footnotes','explanatory notes','works cited','notes and references','gallery','general and cited references']);
+const ABBR=/(?:\b(?:Mr|Mrs|Ms|Dr|Prof|St|Sr|Jr|Gen|Col|Lt|Sgt|Capt|Rev|Hon|No|Vol|vs|cf|ca|c|approx|e\.g|i\.e|etc|Inc|Ltd|Co|Mt|Ft|fl|b|d|r)|\b[A-Z])\.$/;
+function tidy(s){for(let a;(a=s.indexOf('{\\displaystyle'))>=0;){let d=0,b=a;for(;b<s.length;b++){d+=(s[b]==='{')-(s[b]==='}');if(!d)break}s=s.slice(0,a)+' '+s.slice(b+1)}
+  return s.replace(/\[(?:\d+|[a-z]|note \d+|citation needed)\]/g,'').replace(/(?<![\w\/])\/[^\/\s][^\/]{0,40}[ˈˌəɪʊɛɔæɑʌːθðʃʒŋɒɜɡ][^\/]{0,40}\/|\[[^\]]*[ˈˌəɪʊɛɔɑːθðʃʒŋ][^\]]*\]/g,'')
+    .replace(/(?<=[\s(;])[^\s]*ə[^\s]*/g,m=>m.includes('-')?')'.repeat(m.split(')').length-1):m)
+    .replace(/\(\s*[;,:\s]+/g,'(').replace(/[;,:\s]+\)/g,')').replace(/\(\s*\)/g,'').replace(/\bc\.\s*(?=\d)/g,'circa ').replace(/\s+/g,' ').replace(/\s+([,.;:!?])/g,'$1').trim()}
+/* The voice has a length limit, so very long sentences are split at a comma or semicolon. */
+function short(s){const o=[];while(s.length>280){let c=Math.max(s.lastIndexOf('; ',260),s.lastIndexOf(', ',260));if(c<80)c=s.lastIndexOf(' ',260);if(c<1)c=260;o.push(s.slice(0,c+1).trim());s=s.slice(c+1).trim()}return s?[...o,s]:o}
+function sentences(t){const o=[];for(const b of t.split(/(?<=[.!?])(?=\s+["“'‘(]?[A-Z0-9])|(?<=[.!?]["”’)])(?=\s+[A-Z0-9])/)){if(o.length&&ABBR.test(o[o.length-1]))o[o.length-1]+=b;else o.push(b.trim())}return o.filter(s=>/[A-Za-z0-9]/.test(s)).flatMap(short)}
+function script(text){const o=[];let skip=0,held=[];for(const raw of text.split('\n')){const h=raw.match(/^(=+)\s*(.*?)\s*=+\s*$/);
+    if(h){const n=h[1].length;if(skip&&n>skip)continue;skip=SKIP.has(h[2].toLowerCase())?n:0;held=held.filter(x=>x[0]<n);if(!skip)held.push([n,tidy(h[2])]);continue}
+    const s=skip?[]:sentences(tidy(raw));if(s.length){held.forEach(x=>o.push(['h',x[1]]));held=[];s.forEach((x,i)=>o.push([i?'s':'p',x]))}}return o}
 
 /* ---------- Find ---------- */
-const ask=(t,intro)=>`https://github.com/${REPO}/issues/new?title=${encodeURIComponent(`Read aloud${intro?' (introduction)':''}: ${t}`)}&body=${encodeURIComponent('Press the button below to start the recording.')}`;
 $('f').onsubmit=async e=>{e.preventDefault();$('found').hidden=false;$('hits').replaceChildren();$('msg').textContent='Looking…';$('q').blur();
   const v=$('q').value.trim(),l=v.match(/^https?:\/\/(\w+)\.(?:m\.)?wikipedia\.org\/wiki\/([^?#]+)/);
   if(l&&l[1]!=='en'){$('msg').textContent='Heart reads English only. Use a link from en.wikipedia.org.';return}
   try{let t=v;if(l)try{t=decodeURIComponent(l[2]).replace(/_/g,' ')}catch{}
-    const r=await(await fetch(API+(l?'redirects=1&titles=':'generator=search&gsrlimit=6&gsrsearch=')+encodeURIComponent(t)+'&prop=description%7Cinfo%7Cpageprops&ppprop=disambiguation')).json();
-    const p=((r.query||{}).pages||[]).filter(x=>!x.missing&&!x.invalid&&!(x.pageprops&&'disambiguation'in x.pageprops)).sort((a,b)=>(a.index||0)-(b.index||0));
-    $('msg').textContent=p.length?'Recording opens GitHub, where you press Create. It takes a few minutes for an introduction, and can take an hour for a very long article.':'Nothing found. Try another name.';
-    $('hits').replaceChildren(...p.map(x=>{const have=B.find(b=>b.id===x.pageid),want=()=>{S.want=[...S.want.filter(w=>w.id!==x.pageid),{id:x.pageid,title:x.title,t:Date.now(),was:have?have.secs:0}];save();waiting()},a=(n,i,c)=>el('a',{className:'btn'+c,href:ask(x.title,i),target:'_blank',rel:'noopener',textContent:n,onclick:want});
-      const play=el('button',{className:'go',textContent:'Play',onclick:()=>open(x.pageid)});
-      return el('li',{},el('span',{},el('h3',{textContent:x.title}),el('small',{textContent:x.description||''})),el('div',{},...(have?[play,...(have.intro?[a('Record it all',false,'')]:[])]:[a('Record introduction',true,' go'),a('Record it all',false,'')])))}))
+    const q=await(await fetch(API+(l?'redirects=1&titles=':'generator=search&gsrlimit=6&gsrsearch=')+encodeURIComponent(t)+'&prop=description%7Cpageprops&ppprop=disambiguation')).json();
+    const p=((q.query||{}).pages||[]).filter(x=>!x.missing&&!x.invalid&&!(x.pageprops&&'disambiguation'in x.pageprops)).sort((a,b)=>(a.index||0)-(b.index||0));
+    $('msg').textContent=p.length?'Tap one to listen.':'Nothing found. Try another name.';$('hits').replaceChildren(...p.map(x=>row(x.pageid,x.title,x.description||'')))
   }catch{$('msg').textContent="Wikipedia didn't answer. Check your connection and try again."}};
+const row=(id,t,d)=>el('li',{className:'pick'},el('button',{onclick:()=>{unlock();open(id)}},el('span',{},el('h3',{textContent:t}),el('small',{textContent:d})),el('small',{textContent:'Listen'})));
+function home(){$('shelf').hidden=!S.recent.length;$('books').replaceChildren(...S.recent.map(x=>row(x.id,x.title,x.i?Math.round(100*x.i/x.n)+'% heard':'From the start')));
+  document.querySelectorAll('#vpick button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.voice));
+  $('vnote').textContent=fell?'Heart stopped the page last time, so the phone voice is on. You can try Heart again.':S.voice==='heart'?'Heart runs on your device. The first time, it downloads about 90 MB, so use Wi-Fi.':'Starts at once, with no download.'}
+$('vpick').onclick=e=>{const b=e.target.closest('button');if(b){S.voice=b.dataset.v;fell=false;save();home()}};
 
-/* ---------- Library ---------- */
-function waiting(){S.want=S.want.filter(w=>{const b=B.find(b=>b.id===w.id);return!(b&&b.secs!==w.was)&&Date.now()-w.t<864e5/4});save();$('wait').textContent=S.want.length?'Waiting for: '+S.want.map(w=>w.title).join(', ')+'. It appears here when it is ready.':''}
-async function load(){try{const r=await fetch('articles/index.json',{cache:'no-store'});if(!r.ok)throw 0;B=await r.json();$('none').textContent=B.length?'':'Nothing yet. Find an article above to record your first one.'}catch{if(!B.length)$('none').textContent="The list couldn't load. Check your connection."}
-  $('books').replaceChildren(...B.map(b=>{const at=S.at[b.id]||0;return el('li',{},el('button',{onclick:()=>open(b.id)},el('span',{},el('h3',{textContent:b.title}),el('small',{textContent:b.intro?'Introduction':'Full article'})),el('small',{textContent:at>5?clock(b.secs-at)+' left':clock(b.secs)})))}));waiting()}
-load();setInterval(()=>{if(S.want.length&&!document.hidden&&!$('home').hidden)load()},30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('home').hidden)load()});
+/* ---------- Heart: the Kokoro model in a background worker ---------- */
+let W=null,ready=false,making=-1,made=new Map(),rate=0,need=1;
+const WORK=`import{KokoroTTS}from'${LIB}';let m;
+const go=KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX',{dtype:'q8',device:'wasm',progress_callback:p=>{if(p.status==='progress'&&/onnx$/.test(p.file||''))postMessage({k:'load',a:p.loaded,b:p.total})}}).then(x=>{m=x;postMessage({k:'ready'})}).catch(e=>postMessage({k:'fail',e:String(e)}));
+onmessage=async({data:d})=>{await go;try{const t=performance.now(),r=await m.generate(d.text,{voice:'af_heart',speed:.88}),a=r.audio;postMessage({k:'made',i:d.i,id:d.id,a,sr:r.sampling_rate,ms:performance.now()-t},[a.buffer])}catch(e){postMessage({k:'bad',i:d.i,id:d.id})}}`;
+function boot(){if(W)return;busy(true);stat('Getting Heart ready…');const u=URL.createObjectURL(new Blob([WORK],{type:'text/javascript'}));W=new Worker(u,{type:'module'});W.onerror=fail;
+  W.onmessage=({data:d})=>{if(d.k==='load'){if(d.b)stat(`Getting Heart ready: ${Math.round(d.a/1e6)} of ${Math.round(d.b/1e6)} MB`)}else if(d.k==='ready'){ready=true;stat('Heart is preparing the first words…');fill()}else if(d.k==='fail')fail();
+    else{making=-1;if(A&&d.id===A.id){if(d.k==='made'){const secs=d.a.length/d.sr;rate=rate?rate*.7+.3*secs*1000/d.ms:secs*1000/d.ms;made.set(d.i,URL.createObjectURL(wav(d.a,d.sr,A.lines[d.i+1]?{h:1.2,p:.7,s:.3}[A.lines[d.i+1][0]]:.3)))}else made.set(d.i,'');pump()}fill()}}}
+function fail(){if(W)W.terminate();W=null;ready=false;making=-1;busy(false);if(S.voice!=='heart')return;if(SP){stat("Heart couldn't load, so the phone voice is reading.");S.voice='phone';$('voice').value='phone';if(on)start()}else{on=false;ui();stat("Heart couldn't load here. Check your connection and try again.")}}
+/* Trim the silence, match the yoga clips' loudness and add the pause before the next sentence. */
+function wav(a,sr,gap){let b=0,e=a.length-1;while(b<e&&Math.abs(a[b])<.01)b++;while(e>b&&Math.abs(a[e])<.01)e--;b=Math.max(0,b-1200);e=Math.min(a.length,e+3600);let q=0,n=0,m=0;for(let i=b;i<e;i++){const v=Math.abs(a[i]);if(v>.02){q+=v*v;n++}if(v>m)m=v}
+  const g=n?Math.min(.11/Math.sqrt(q/n),.95/m):1,len=e-b+Math.round(gap*sr),o=new DataView(new ArrayBuffer(44+len*2)),w=(p,s)=>[...s].forEach((c,i)=>o.setUint8(p+i,c.charCodeAt(0)));
+  w(0,'RIFF');o.setUint32(4,36+len*2,true);w(8,'WAVEfmt ');o.setUint32(16,16,true);o.setUint16(20,1,true);o.setUint16(22,1,true);o.setUint32(24,sr,true);o.setUint32(28,sr*2,true);o.setUint16(32,2,true);o.setUint16(34,16,true);w(36,'data');o.setUint32(40,len*2,true);
+  for(let i=b;i<e;i++)o.setInt16(44+(i-b)*2,a[i]*g*32767*Math.min(1,(i-b)/240,(e-i)/240),true);return new Blob([o],{type:'audio/wav'})}
+const AHEAD=12;
+function fill(){if(!A||!ready||making>=0||S.voice!=='heart')return;for(const[k,u]of made)if(k<cur-2||k>cur+AHEAD+2){if(u)URL.revokeObjectURL(u);made.delete(k)}
+  for(let i=cur;i<Math.min(A.lines.length,cur+AHEAD);i++)if(!made.has(i)){making=i;busy(true);const t=A.lines[i][1];W.postMessage({i,id:A.id,text:/[.!?]$/.test(t)?t:t+'.'});return}busy(false)}
+const drop=()=>{made.forEach(u=>u&&URL.revokeObjectURL(u));made.clear()};
 
 /* ---------- Player ---------- */
-async function open(id){let d;try{const r=await fetch(`articles/${id}.json`,{cache:'no-cache'});if(!r.ok)throw 0;d=await r.json()}catch{$('wait').textContent="That article couldn't load. Try again in a minute.";return}
-  A=d;spans=[];cur=-1;const box=document.createDocumentFragment();let p;
-  d.lines.forEach(([t,k,x],i)=>{const s=el('span',{textContent:x,onclick:()=>{au.currentTime=t+.01;au.play().catch(()=>{})}});spans.push(s);if(k==='h')box.append(el(i?'h2':'h1',{},s)),p=null;else{if(k==='p'||!p)box.append(p=el('p'));else p.append(' ');p.append(s)}});
-  box.append(el('p',{},el('small',{},'From ',el('a',{href:d.url,target:'_blank',rel:'noopener',textContent:'the Wikipedia article'}),' by its contributors, CC BY-SA 4.0.')));
-  $('text').replaceChildren(box);$('home').hidden=true;$('read').hidden=false;scrollTo(0,0);$('seek').max=d.secs;
-  const at=S.at[id]||0;au.src=`articles/${id}.mp3?v=${d.secs}`;au.defaultPlaybackRate=au.playbackRate=+S.pace;$('pace').value=S.pace;au.onloadedmetadata=()=>{if(at>5)au.currentTime=at;tick()};show(at);
-  if('mediaSession'in navigator&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:d.title,artist:'Wikipedia, read by Heart'})}
-function show(t){$('t0').textContent=clock(t);$('t1').textContent='-'+clock(A.secs-t);$('seek').value=t;let i=A.lines.length-1;while(i>0&&A.lines[i][0]>t)i--;
-  if(i!==cur){if(spans[cur])spans[cur].classList.remove('now');cur=i;spans[i].classList.add('now');if(!au.paused)spans[i].scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}}
-function tick(){if(!A)return;show(au.currentTime);S.at[A.id]=Math.floor(au.currentTime);save()}
-const jump=n=>{au.currentTime=Math.max(0,Math.min(A.secs-1,au.currentTime+n))};
-au.ontimeupdate=()=>{if(!au.paused||au.seeking)tick()};au.onseeked=tick;au.onplay=()=>$('pp').textContent='Pause';au.onpause=()=>$('pp').textContent='Play';
-au.onended=()=>{S.at[A.id]=0;save();$('pp').textContent='Play again'};au.onerror=()=>{if(A)$('pp').textContent='Try again'};
-$('pp').onclick=()=>{try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}if(au.error)au.load();au.paused?au.play().catch(()=>{}):au.pause()};
-$('rw').onclick=()=>jump(-15);$('ff').onclick=()=>jump(15);$('seek').oninput=e=>{au.currentTime=+e.target.value};
-$('pace').onchange=e=>{S.pace=e.target.value;au.defaultPlaybackRate=au.playbackRate=+S.pace;save()};
-$('back').onclick=()=>{au.pause();A=null;au.removeAttribute('src');au.load();$('read').hidden=true;$('home').hidden=false;load();scrollTo(0,0)};
-if('mediaSession'in navigator)for(const[k,f]of[['play',()=>au.play()],['pause',()=>au.pause()],['seekbackward',()=>jump(-15)],['seekforward',()=>jump(15)]])try{navigator.mediaSession.setActionHandler(k,f)}catch{}
+const stat=t=>$('stat').textContent=t;
+/* A silent clip inside the tap lets the phone play sound later, once Heart is ready. */
+let open1=false;function unlock(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}if(!open1){open1=true;au.src=URL.createObjectURL(wav(new Float32Array(2400),24000,0));au.play().catch(()=>{open1=false});if(SP&&S.voice==='phone')SP.speak(new SpeechSynthesisUtterance(' '))}}
+let lock=null;async function awake(b){try{if(b&&!lock&&navigator.wakeLock)lock=await navigator.wakeLock.request('screen');else if(!b&&lock){lock.release();lock=null}}catch{lock=null}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){lock=null;if(on)awake(true)}});
+async function open(id){const me=++turn;$('home').hidden=true;$('read').hidden=false;$('text').replaceChildren(el('p',{textContent:'Opening the article…'}));stat('');scrollTo(0,0);A=null;let p;
+  try{p=(await(await fetch(API+'prop=extracts%7Cinfo&inprop=url&explaintext=1&exsectionformat=wiki&pageids='+id)).json()).query.pages[0];if(!p.extract)throw 0}catch{if(me===turn)$('text').replaceChildren(el('p',{textContent:"The article couldn't load. Go back and try again."}));return}
+  if(me!==turn)return;drop();A={id,title:p.title,url:p.fullurl||'https://en.wikipedia.org/?curid='+id,lines:[['h',p.title],...script(p.extract)]};
+  const was=S.recent.find(x=>x.id===id);cur=was?Math.min(was.i,A.lines.length-1):0;need=1;spans=[];const box=document.createDocumentFragment();let q;
+  A.lines.forEach(([k,x],i)=>{const s=el('span',{textContent:x,onclick:()=>{unlock();go(i);if(!on)play()}});spans.push(s);if(k==='h'){box.append(el(i?'h2':'h1',{},s));q=null}else{if(k==='p'||!q)box.append(q=el('p'));else q.append(' ');q.append(s)}});
+  box.append(el('p',{},el('small',{},'From ',el('a',{href:A.url,target:'_blank',rel:'noopener',textContent:'the Wikipedia article'}),' by its contributors, CC BY-SA 4.0.')));
+  $('text').replaceChildren(box);$('seek').max=A.lines.length-1;$('pace').value=S.pace;$('voice').value=S.voice;stat('');
+  if('mediaSession'in navigator&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:A.title,artist:'Wikipedia'});mark();play()}
+function mark(){document.querySelectorAll('#text .now').forEach(e=>e.classList.remove('now'));spans[cur].classList.add('now');spans[cur].scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});$('seek').value=cur;$('t0').textContent=Math.round(100*cur/Math.max(1,A.lines.length-1))+'%';
+  const w=A.lines.slice(cur).reduce((n,l)=>n+l[1].length,0)/13/S.pace/60;$('t1').textContent='About '+(w<1?'1':Math.round(w))+' min left';
+  S.recent=[{id:A.id,title:A.title,i:cur,n:A.lines.length},...S.recent.filter(x=>x.id!==A.id)].slice(0,12);save()}
+const ui=()=>{$('pp').textContent=on?'Pause':'Play';awake(on)};
+let sounding=-1,uid=0;
+function hush(){sounding=-1;uid++;au.pause();if(SP)SP.cancel()}
+function play(){if(!A)return;on=true;ui();if(S.voice==='heart'&&sounding===cur&&au.src){au.play().catch(stuck);return}start()}
+function start(){hush();if(S.voice==='phone')speak();else{boot();fill();pump()}}
+function stuck(){on=false;sounding=-1;ui();stat('Ready. Press Play.')}
+function pump(){if(!on||!A||S.voice!=='heart'||sounding===cur)return;let n=0;while(made.has(cur+n))n++;
+  if(n<need&&cur+n<A.lines.length){if(ready)stat(need>1?`Heart is catching up: ${n} of ${need} sentences ready`:'Heart is preparing the next words…');return}
+  need=1;stat(rate&&rate<1?'Heart is slower than real time on this device, so there will be pauses.':'');const u=made.get(cur);if(!u){next();return}sounding=cur;au.src=u;au.defaultPlaybackRate=au.playbackRate=+S.pace;au.play().catch(e=>{if(e.name!=='AbortError')stuck()})}
+au.onended=()=>{if(sounding===cur&&A)next()};
+function next(){if(cur>=A.lines.length-1){hush();on=false;ui();cur=0;mark();stat('That is the end of the article.');return}cur++;sounding=-1;mark();if(S.voice==='phone')speak();else{if(!made.has(cur))need=4;fill();pump()}}
+function speak(){if(!SP||!on)return;const me=++uid,u=new SpeechSynthesisUtterance(A.lines[cur][1]),v=SP.getVoices().filter(v=>/^en/i.test(v.lang)),hit=v.find(x=>/premium|enhanced|natural|siri/i.test(x.name+x.voiceURI))||v.find(x=>x.default)||v[0];if(hit)u.voice=hit;u.lang=hit?hit.lang:'en-GB';u.rate=.94*S.pace;
+  u.onend=()=>{if(me===uid&&on)next()};u.onerror=e=>{if(me===uid&&on){on=false;ui();stat('The phone voice stopped. Press Play to carry on.')}};SP.speak(u)}
+function go(i){cur=Math.max(0,Math.min(A.lines.length-1,i));need=1;hush();mark();if(on)start();else fill()}
+$('pp').onclick=()=>{unlock();if(!A)return;if(on){on=false;ui();if(S.voice==='phone')hush();else au.pause()}else play()};
+$('rw').onclick=()=>A&&go(cur-1);$('ff').onclick=()=>A&&go(cur+1);$('seek').onchange=e=>A&&go(+e.target.value);
+$('pace').onchange=e=>{S.pace=e.target.value;save();au.defaultPlaybackRate=au.playbackRate=+S.pace;if(A){mark();if(on&&S.voice==='phone')start()}};
+$('voice').onchange=e=>{S.voice=e.target.value;fell=false;save();unlock();if(S.voice==='phone')busy(false);if(A){hush();stat('');if(on)start()}};
+$('back').onclick=()=>{turn++;hush();on=false;ui();A=null;drop();busy(false);stat('');$('read').hidden=true;$('home').hidden=false;home();scrollTo(0,0)};
+if('mediaSession'in navigator)for(const[k,f]of[['play',play],['pause',()=>{if(on)$('pp').click()}],['previoustrack',()=>A&&go(cur-1)],['nexttrack',()=>A&&go(cur+1)]])try{navigator.mediaSession.setActionHandler(k,f)}catch{}
+home();
+window.listen={script};
 }
 </script>
 </body>
