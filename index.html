@@ -34,7 +34,7 @@ p{margin:0}button{font:600 16px Figtree,system-ui,sans-serif;color:inherit;backg
 .seg button{padding:0 14px;border-radius:11px}.seg [aria-pressed=true]{background:var(--sky)}
 #level{margin-top:18px;max-width:440px}#level button{flex:1 1 auto;padding:0 4px;font-size:clamp(13px,3.7vw,15px)}
 .warn{margin-top:12px;max-width:48ch;font-size:15px;background:var(--bg);padding:10px 14px;border-radius:14px}
-.pick .vo,#vopen{background:var(--bg);padding:0 16px}
+.pick .vo,.pick .mu,#vopen{background:var(--bg);padding:0 16px}
 .stage{align-self:end;max-width:520px;width:100%;margin-inline:auto}
 @media(min-width:760px){.hero .w{grid-template-columns:1fr 1.1fr;min-height:440px}.hero .txt{align-self:center;padding-bottom:40px}}
 </style>
@@ -44,7 +44,7 @@ p{margin:0}button{font:600 16px Figtree,system-ui,sans-serif;color:inherit;backg
 <h1 id="rname"></h1><p class="meta" id="rmeta"></p>
 <div class="seg" id="level" role="group" aria-label="Level"></div>
 <p class="warn" id="warn" hidden>Has backbends and upside-down poses. Learn these with a teacher first. Skip them if you're pregnant or have neck, eye, heart or blood pressure problems.</p>
-<div class="pick"><button class="go" id="start">Start</button><div class="seg" id="mins" role="group" aria-label="Session length"></div><button class="vo"></button><button id="vopen">Choose voice</button></div>
+<div class="pick"><button class="go" id="start">Start</button><div class="seg" id="mins" role="group" aria-label="Session length"></div><button class="vo"></button><button class="mu"></button><button id="vopen">Sound settings</button></div>
 </div><div class="stage" id="hero"></div></div>
 </header>
 
@@ -76,7 +76,7 @@ ol .th{background:var(--tint);border-radius:12px;padding:4px}ol small{font-size:
 </style>
 <section class="lib"><div class="w sec"><h2>All <span id="np"></span> poses, moving</h2><p>Tap a pose to practise it on its own.</p>
 <div class="find"><input id="find" type="search" placeholder="Try hips or lunge" aria-label="Search poses"><select id="flv" aria-label="Level"></select></div><div class="chips" id="chips" role="group" aria-label="Filter poses"></div><div class="grid" id="grid"></div><p id="none" hidden>No poses match. Try another word or level.</p></div></section>
-<p class="w note">Move within a comfortable range and stop if anything hurts. If you're pregnant, injured or managing a health condition, check with a professional first. Your streak, plan and scores are saved only in this browser. The voice comes from your own device, so it sounds different on each one.</p>
+<p class="w note">Move within a comfortable range and stop if anything hurts. If you're pregnant, injured or managing a health condition, check with a professional first. Your streak, plan and scores are saved only in this browser. The natural voices are AI-generated.</p>
 </main>
 
 <style>
@@ -94,7 +94,7 @@ dialog .in{min-height:100%;max-width:640px;margin:auto;padding:14px max(4vw,16px
 [hidden]{display:none!important}
 </style>
 <dialog id="play" aria-labelledby="pname"><div class="in">
-<div class="top"><button id="close">Close</button><span id="side"></span><span><button class="vo"></button><button id="snd" aria-pressed="false">Chime off</button></span></div>
+<div class="top"><button id="close">Close</button><span id="side"></span><span><button class="vo"></button><button class="mu"></button></span></div>
 <div class="bar" id="bar"></div>
 <div class="scene" id="scene"></div>
 <div class="now"><div><h2 id="pname"></h2><p id="breath"></p></div><div class="time" id="time"></div></div>
@@ -119,11 +119,13 @@ dialog .in{min-height:100%;max-width:640px;margin:auto;padding:14px max(4vw,16px
 <div class="foot"><button class="go" id="qgo">Make my 7-day plan</button></div>
 </div></dialog>
 <dialog id="vox" aria-labelledby="vh"><div class="in">
-<div class="top"><h2 id="vh">Choose a voice</h2><button id="vdone">Done</button></div>
-<p>Tap a voice to hear it. The most natural ones on this device come first.</p>
-<div class="chips" id="vspeed" role="group" aria-label="Speed"></div>
+<div class="top"><h2 id="vh">Voice and music</h2><button id="vdone">Done</button></div>
+<h3>Music</h3><div class="chips" id="mstyle" role="group" aria-label="Music"></div>
+<div class="chips" id="mvol" role="group" aria-label="Music volume"></div>
+<h3>Voice</h3><p>Tap a voice to hear it.</p>
 <div id="vlist" role="group" aria-label="Voices"></div>
-<p><small>All sound robotic? On iPhone and iPad, websites can only use the voices that came with the device, not better ones you download. On Android, look for Text-to-speech in Settings, then reopen this page. You can also turn the voice off and follow the written cues.</small></p>
+<h3>Pace</h3><div class="chips" id="vspeed" role="group" aria-label="Pace"></div>
+<p><small>Voices marked natural are recordings made with an AI voice, so they sound the same on every phone. The others belong to your device, and on iPhone those sound robotic.</small></p>
 </div></dialog>
 <style>
 #cam{background:var(--tint)}#cam h2{padding-top:4px}
@@ -450,7 +452,9 @@ function draw(o,t){const v=solve(o.id,t),e=o.e,{z,sh,hd}=v;
 const drop=box=>box.querySelectorAll('svg').forEach(s=>{live.delete(s._o);seen.unobserve(s)});
 
 /* ---------- Saved state ---------- */
-let S={mins:10,level:0,voice:true,vname:'',speed:.94,log:[],n:[0,0,0,0,0]};try{S={...S,...JSON.parse(localStorage.getItem('daily-yoga')||'{}')}}catch{}
+let S={mins:10,level:0,voice:true,vname:'',speed:.94,mon:true,music:'pads',mvol:.5,log:[],n:[0,0,0,0,0]};try{S={...S,...JSON.parse(localStorage.getItem('daily-yoga')||'{}')}}catch{}
+/* Natural voices arrived in version 2: start everyone on them once. */
+if(S.vv!==2){S.vname='';S.vv=2}
 const save=()=>{try{localStorage.setItem('daily-yoga',JSON.stringify(S))}catch{}};
 const key=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
 const plus=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
@@ -491,14 +495,18 @@ $('start').onclick=()=>open(ids(),0,true);
 
 /* ---------- Voice picker ---------- */
 const SAMPLE="Welcome. Breathe in, and sweep your arms up. Breathe out, and soften your shoulders.";
-function vform(){const v=[...(CT?Object.keys(CV).map(k=>({name:CV[k]+' (natural)',lang:'Claude',voiceURI:'claude:'+k})):[]),...voices()],now=saved(v)||v[0],t=document.createDocumentFragment();
-  $('vspeed').innerHTML=[[.84,'Slow'],[.94,'Gentle'],[1,'Normal']].map(([k,n])=>`<button data-k="${k}" aria-pressed="${S.speed===k}">${n}</button>`).join('');
-  v.slice(0,14).forEach(x=>{const b=document.createElement('button'),n=document.createElement('span'),l=document.createElement('small');n.textContent=vlabel(x);l.textContent=tag(x);b.append(n,l);b.setAttribute('aria-pressed',x===now);
-    b.onclick=()=>{S.vname=x.voiceURI;S.voice=true;save();voiceUI();[...$('vlist').children].forEach(c=>c.setAttribute('aria-pressed',c===b));say(SAMPLE,false,true)};t.append(b)});
+const chips=(id,o,now)=>$(id).innerHTML=o.map(([k,n])=>`<button data-k="${k}" aria-pressed="${k===now}">${n}</button>`).join('');
+function mform(){chips('mstyle',[['off','Off'],...Object.entries(STYLES)],S.mon?S.music:'off');chips('mvol',[[.25,'Quiet'],[.5,'Medium'],[.9,'Louder']],S.mvol);$('mvol').hidden=!S.mon}
+function vform(){const nat=(k,n,l)=>({name:n+' (natural)',lang:l,voiceURI:k}),v=[...(CT?Object.keys(CV).map(k=>nat('claude:'+k,CV[k],'Claude')):[]),...Object.keys(NV).filter(k=>have[k]).map(k=>nat('clip:'+k,NV[k][0],'Natural '+NV[k][1])),...voices()],now=saved(v)||v[0],t=document.createDocumentFragment();
+  chips('vspeed',[[.84,'Slow'],[.94,'Gentle'],[1,'Normal']],S.speed);
+  v.slice(0,14).forEach(x=>{const b=document.createElement('button'),n=document.createElement('span'),l=document.createElement('small');n.textContent=x.lang==='Claude'||x.voiceURI.startsWith('clip:')?x.name:vlabel(x);l.textContent=x.voiceURI.startsWith('clip:')?x.lang.slice(8):x.lang==='Claude'?'Claude':tag(x);b.append(n,l);b.setAttribute('aria-pressed',x===now);
+    b.onclick=()=>{audio();S.vname=x.voiceURI;S.voice=true;save();voiceUI();[...$('vlist').children].forEach(c=>c.setAttribute('aria-pressed',c===b));say(SAMPLE,false,true)};t.append(b)});
   if(!v.length)t.append('No voices are available in this browser. Try the app in Safari or Chrome.');$('vlist').replaceChildren(t)}
-$('vopen').onclick=()=>{vform();$('vox').showModal()};
-$('vdone').onclick=()=>$('vox').close();$('vox').addEventListener('close',quiet);
-on('vspeed','button',b=>{S.speed=+b.dataset.k;save();[...$('vspeed').children].forEach(c=>c.setAttribute('aria-pressed',c===b));say(SAMPLE,false,true)});
+$('vopen').onclick=()=>{audio();mform();vform();$('vox').showModal()};
+$('vdone').onclick=()=>$('vox').close();$('vox').addEventListener('close',()=>{quiet();stopMusic()});
+on('mstyle','button',b=>{const k=b.dataset.k;S.mon=k!=='off';if(S.mon)S.music=k;save();musicUI();mform();stopMusic();if(S.mon){playMusic();chime()}$('mstyle').querySelector(`[data-k="${k}"]`).focus()});
+on('mvol','button',b=>{S.mvol=+b.dataset.k;save();mform();if(MU){MU.g.gain.cancelScheduledValues(ac.currentTime);MU.g.gain.setTargetAtTime(S.mvol,ac.currentTime,.3)}else playMusic();$('mvol').querySelector(`[data-k="${b.dataset.k}"]`).focus()});
+on('vspeed','button',b=>{audio();S.speed=+b.dataset.k;save();vform();say(SAMPLE,false,true)});
 
 /* ---------- Pose checker ----------
    MediaPipe finds 33 body points in each video frame, on the device. judge() compares the
@@ -543,7 +551,7 @@ const C={on:false,run:0,face:'user',id:'tree',phase:'idle'};let LM=null;
 const cmsg=t=>$('cmsg').textContent=t,howto=()=>`${CHECK[C.id][0]==='front'?'Face the camera':'Stand or lie side-on to the camera'}. Prop your phone up low and step back until your whole body shows.`;
 function goal(){drop($('goal'));const o=figure(C.id,$('goal'));draw(o,holdAt(C.id));$('res').hidden=true;cmsg(howto())}
 function camOff(){C.run++;C.on=false;C.phase='idle';if(C.stream)C.stream.getTracks().forEach(t=>t.stop());C.stream=null;$('cv').srcObject=null;$('cc').hidden=$('live').hidden=$('count').hidden=$('cflip').hidden=true;$('view').classList.add('off');$('cgo').textContent='Turn camera on';$('cgo').disabled=false}
-function camOpen(id){if(G&&!G.done)setPause(true);quiet();C.id=CHECK[id]?id:'tree';
+function camOpen(id){audio();if(G&&!G.done)setPause(true);quiet();C.id=CHECK[id]?id:'tree';
   $('cpose').innerHTML=Object.keys(X).filter(i=>CHECK[i]).sort((a,b)=>lv(a)-lv(b)).map(i=>`<option value="${i}">${CHECK[i][2]||X[i].n}${S.best&&S.best[i]?` (best ${S.best[i]})`:''}</option>`).join('');$('cpose').value=C.id;
   goal();$('cam').showModal();$('cam').scrollTop=0;
   if(window.claude){$('cgo').hidden=true;$('cmsg').replaceChildren("The camera can't run inside Claude. Open the app at its own address: ",Object.assign(document.createElement('a'),{href:LIVE,textContent:LIVE.slice(8),target:'_blank',rel:'noopener'}))}}
@@ -575,14 +583,15 @@ function watch(ms,run){if(run!==C.run||!C.on)return;requestAnimationFrame(t=>wat
 function result(){C.phase='idle';$('count').hidden=true;$('cgo').textContent='Try again';chime(396);
   if(C.got.length<5||C.got.length<C.seen*.4){cmsg("I couldn't see enough of you. Step back, add some light and make sure your head and feet are in the picture.");say("I couldn't see enough of you. Try stepping back a little.");return}
   const n=C.got.map(q=>q.score).sort((a,b)=>a-b),score=n[n.length>>1],often=(k,min)=>{const c={};C.got.forEach(q=>q[k].slice(0,3).forEach(t=>c[t]=(c[t]||0)+1));return Object.keys(c).filter(t=>c[t]>C.got.length*min).sort((a,b)=>c[b]-c[a])};
-  const good=often('good',.6).slice(0,3),tips=score>=95?[]:often('tips',.4).slice(0,2),was=(S.best||{})[C.id],word=score>=90?'Lovely shape.':score>=75?'You are nearly there.':score>=50?'A good start.':'Early days, and that is fine.';
-  if(!good.length)good.push('You got into the pose and stayed with it, which is where progress starts.');
+  const good=often('good',.6).slice(0,3),tips=score>=95?[]:often('tips',.4).slice(0,2),was=(S.best||{})[C.id],word=WORDS[score>=90?0:score>=75?1:score>=50?2:3];
+  if(!good.length)good.push(STAYED[0]);
   const end=was===undefined?'That is your first score for this pose. Come back to it in a few days and see how it feels.':score>was?`That beats your best of ${was}. Your practice is paying off.`:score>=was-5?'Right around your best. That is steady, reliable work.':`Your best is ${was}. Bodies change from day to day, so be kind to yours.`;
+  const spoken=BACK[was===undefined?0:score>was?1:score>=was-5?2:3];
   S.best=S.best||{};S.best[C.id]=Math.max(score,was||0);save();
   const li=(h,l)=>l.length?`<h3>${h}</h3><ul>${l.map(t=>`<li>${t}</li>`).join('')}</ul>`:'';
   $('res').innerHTML=`<div class="sc"><b>${score}</b><h3>out of 100. ${word}</h3></div>${li("What you're doing well",good)}${li('To make it even better',tips.map(t=>`<strong>${t}</strong> ${how(t)}`))}<p>${tips.length?'Change one thing at a time, and ease off if anything hurts. ':'Nothing to fix here. Enjoy it. '}${end}</p>`;
   $('res').hidden=false;cmsg('Here is how that went.');
-  say(`You scored ${score} out of 100. ${word} ${good.slice(0,2).join(' ')} ${tips[0]?'Next time, try this. '+tips[0]+' '+how(tips[0]):''} ${end}`);$('res').scrollIntoView({block:'start'})}
+  say(`You scored ${score} out of 100. ${word} ${good.slice(0,2).join(' ')} ${tips[0]?'Next time, try this. '+tips[0]+' '+how(tips[0]):''} ${spoken}`);$('res').scrollIntoView({block:'start'})}
 $('chk').onclick=()=>camOpen(ids().filter(i=>CHECK[i]).sort((a,b)=>lv(b)-lv(a))[0]);
 $('pchk').onclick=()=>camOpen(G.ids[G.j]);
 $('cpose').onchange=e=>{C.id=e.target.value;C.show=null;C.phase='idle';$('count').hidden=true;if(C.on)$('cgo').textContent='Start 10-second timer';if(!window.claude)goal();else{const m=[...$('cmsg').childNodes];goal();$('cmsg').replaceChildren(...m)}};
@@ -623,18 +632,38 @@ const vlabel=v=>v.name.replace(/\s*\(.*?English.*?\)/,'').trim(),vkey=v=>(vlabel
 function voices(){const seen=new Set(),en=(SP?SP.getVoices():[]).filter(v=>/^en/i.test(v.lang)),ok=en.filter(v=>!BAD.test(v.name));
   return(ok.length?ok:en).sort((a,b)=>rank(b)-rank(a)).filter(v=>!seen.has(vkey(v))&&seen.add(vkey(v)))}
 /* If the saved voice was a duplicate that is now hidden, use the copy that was kept. */
-const saved=v=>{const x=v.find(q=>q.voiceURI===S.vname);if(x)return x;const old=SP&&SP.getVoices().find(q=>q.voiceURI===S.vname);return old&&v.find(q=>q.lang!=='Claude'&&vkey(q)===vkey(old))};
+const saved=v=>{const x=v.find(q=>q.voiceURI===S.vname);if(x)return x;const old=SP&&SP.getVoices().find(q=>q.voiceURI===S.vname);return old&&v.find(q=>!/^(Claude|Natural)/.test(q.lang)&&vkey(q)===vkey(old))};
 const voice=()=>{const v=voices();return saved(v)||v[0]};
-function quiet(){const was=talk;talk=null;if(CT&&was&&was.claude)try{CT.stop()}catch{}if(SP&&(SP.speaking||SP.pending))SP.cancel()}
-function say(text,hold,test){if(!(SP||CT)||!(S.voice||test))return;quiet();const cv=CT&&(S.vname.startsWith('claude:')?S.vname.slice(7):S.vname?'':'buttery');
+
+/* ---------- Sound ---------- */
+let ac=null,bus=null;
+/* Must first run inside a tap. 'playback' lets an iPhone play it with the silent switch on. */
+function audio(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
+  try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();bus=ac.createGain();bus.connect(ac.destination)}if(ac.state!=='running')ac.resume()}catch{ac=null}return ac}
+document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume()});
+
+/* Recorded voices: one short clip per sentence in voice/<name>/, made by .github/workflows/voice.yml. */
+const NV={emma:['Emma','British'],heart:['Heart','American']},have={},clips=new Map();
+const parts=t=>(t.match(/[^.!?]+[.!?]+/g)||[t]).map(x=>x.trim()),cid=t=>{let h=5381;for(const c of t.toLowerCase())h=(h*33+c.charCodeAt(0))%4294967296;return h.toString(36)};
+if(!window.claude)for(const k in NV)fetch(`voice/${k}/index.json`).then(x=>x.ok?x.json():[]).then(l=>{if(l.length){have[k]=new Set(l);voiceUI();if($('vox').open)vform()}}).catch(()=>{});
+function clip(k,id){const u=`voice/${k}/${id}.mp3`;if(!clips.has(u))clips.set(u,fetch(u).then(x=>{if(!x.ok)throw 0;return x.arrayBuffer()}).then(b=>new Promise((y,n)=>ac.decodeAudioData(b,y,n))).catch(e=>{clips.delete(u);throw e}));return clips.get(u)}
+const clipVoice=()=>{const k=S.vname.startsWith('clip:')?S.vname.slice(5):S.vname?'':['emma','heart'].find(k=>have[k]);return k&&have[k]?k:''};
+function preload(text){const k=clipVoice();if(k&&ac&&S.voice)parts(text).forEach(t=>have[k].has(cid(t))&&clip(k,cid(t)).catch(()=>{}))}
+async function playClips(k,text,me){try{const all=await Promise.all(parts(text).map(t=>clip(k,cid(t))));if(talk!==me)return;
+    const gap=S.speed<.9?.75:S.speed<1?.45:.22;let t=ac.currentTime+.05;me.src=all.map(b=>{const n=ac.createBufferSource();n.buffer=b;n.connect(bus);n.start(t);t+=b.duration+gap;return n});
+    me.end=performance.now()+(t-gap-ac.currentTime)*1000+150}catch{if(talk===me){talk=null;if(SP)speak(text,me.hold)}}}
+const canTalk=()=>!!(SP||CT||Object.keys(have).length);
+function quiet(){const was=talk;talk=null;if(was&&was.src)was.src.forEach(n=>{try{n.stop()}catch{}});if(CT&&was&&was.claude)try{CT.stop()}catch{}if(SP&&(SP.speaking||SP.pending))SP.cancel()}
+function say(text,hold,test){if(!canTalk()||!(S.voice||test))return;quiet();const cv=CT&&(S.vname.startsWith('claude:')?S.vname.slice(7):S.vname?'':'buttery');
   if(cv){const me=talk={claude:true,hold,began:true,born:performance.now(),end:performance.now()+text.split(' ').length*520/S.speed+5000},off=()=>{if(talk===me)talk=null};
     CT.speak(text,{voice:cv,rate:S.speed,language:'en'}).then(off).catch(e=>{if(talk!==me)return;off();if(e&&e.code==='not_granted')CT=null;if(SP&&e&&(e.code==='rate_limited'||e.code==='not_granted'))speak(text,hold)});return}
+  const k=clipVoice();if(k&&ac&&parts(text).every(t=>have[k].has(cid(t)))){const me=talk={hold,began:true,born:performance.now(),end:performance.now()+12000};playClips(k,text,me);return}
   if(SP)speak(text,hold)}
 function speak(text,hold){const u=new SpeechSynthesisUtterance(text),v=voice(),t=performance.now();if(v)u.voice=v;u.lang=v?v.lang:'en-GB';u.rate=S.speed;u.volume=.9;
   talk={u,hold,born:t,end:t+text.split(' ').length*520/S.speed+2500,began:false};u.onstart=()=>{if(talk&&talk.u===u)talk.began=true};u.onend=u.onerror=()=>{if(talk&&talk.u===u)talk=null};SP.speak(u)}
 function busy(){if(!talk)return false;const t=performance.now();if(t>talk.end||(!talk.began&&t>talk.born+2500))talk=null;return!!talk}
-const voiceUI=()=>document.querySelectorAll('.vo').forEach(b=>{b.textContent=!(SP||CT)?'No voice here':S.voice?'Voice on':'Voice off';b.disabled=!(SP||CT);b.setAttribute('aria-pressed',!!(SP||CT)&&S.voice)});
-document.querySelectorAll('.vo').forEach(b=>b.onclick=()=>{S.voice=!S.voice;save();voiceUI();if(!S.voice)quiet();else if(G&&!G.done&&!G.paused)G.c=-1});
+const voiceUI=()=>document.querySelectorAll('.vo').forEach(b=>{const c=canTalk();b.textContent=!c?'No voice here':S.voice?'Voice on':'Voice off';b.disabled=!c;b.setAttribute('aria-pressed',c&&S.voice)});
+document.querySelectorAll('.vo').forEach(b=>b.onclick=()=>{audio();S.voice=!S.voice;save();voiceUI();if(!S.voice)quiet();else if(G&&!G.done&&!G.paused)G.c=-1});
 voiceUI();
 const hello=()=>{const h=now().getHours();return h<12?'Good morning':h<18?'Good afternoon':'Good evening'};
 /* On the first time through a pose, explain each step. On the second, just guide the breath. Then leave quiet. */
@@ -646,26 +675,66 @@ function guide(x,c,w){const n=x.f.length,first=c===0;
 /* Said once per pose. Without the camera the app can't see anyone, so these never claim to. */
 const CHEER=['Keep going, and let your shoulders soften.','A smaller version of this pose still counts.','If you are wobbling, that is your balance learning.','Notice one place you can relax a little more.','Check your jaw. Let it unclench.','Slow and steady is exactly right.','If it feels like too much, ease back a little. That is good practice.','Let each breath out be a little longer than the breath in.'];
 
-let G=null,ac=null,sound=false;
-function chime(f=528){if(!sound||!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.18,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+1.8);o.connect(g).connect(ac.destination);o.start();o.stop(t+1.9)}
-function open(ids,j,session){G={ids,j,session,sec:60,left:0,paused:false,done:false,start:j};
-  $('ctl').hidden=false;$('bar').innerHTML=ids.map(()=>'<div><b></b></div>').join('');$('play').showModal();load(j);if(session&&j===0)say(`${hello()}, and welcome. This is ${heading()[0]}: ${ids.length} poses over ${S.mins} minutes. Move gently, breathe slowly, and stop if anything hurts. Let's begin.`,true);$('pause').focus()}
+/* Every sentence the app can say, so the recordings can be made to match. */
+function allLines(){const L=new Set(),add=t=>parts(t).forEach(q=>L.add(q)),sides=['left','right'];
+  ['morning','afternoon','evening'].forEach(t=>add(`Good ${t}, and welcome.`));[...R.map(d=>d[0]),...Object.values(M).map(m=>m[1]),'Made for you'].forEach(n=>add(`This is ${n}.`));
+  for(let n=3;n<=12;n++)for(const m of[5,10,15,20])add(`${n} poses over ${m} minutes.`);add(BEGIN);add(SAMPLE);
+  for(const i in X){add(X[i].n+'.');X[i].f.forEach(f=>{add(f[2]+'.');add(f[3])})}add('Now the other side. Last one.');CHEER.forEach(add);ENDS.forEach(add);
+  for(const i in CHECK)add(`Get into ${CHECK[i][2]||X[i].n}.`);add("Face the camera. Turn side-on. I'll check in ten seconds. Hold it there. I couldn't see enough of you. Try stepping back a little. Next time, try this.");
+  for(let n=0;n<=100;n++)add(`You scored ${n} out of 100.`);WORDS.forEach(add);STAYED.forEach(add);BACK.forEach(add);HOW.forEach(h=>h[1]&&add(h[1]));
+  ['Your back is tall, with your shoulders over your hips.','Your upper body is at just the right angle.','Both legs are right where they should be.','Both arms are beautifully placed.','Bring your shoulders over your hips.','Lift your chest a little higher.','Lower your chest a little more.'].forEach(add);
+  for(const q of sides)[`Your ${q} knee has a lovely bend.`,`Your ${q} leg is long and well placed.`,`Your ${q} arm is in a great position.`,`Straighten your ${q} knee.`,`Straighten your ${q} elbow.`,`Bend your ${q} knee more.`,`Bend your ${q} elbow more.`,`Turn your ${q} arm to match the picture.`,`Raise your ${q} arm.`,`Lower your ${q} arm.`,`Move your ${q} leg closer to the picture.`].forEach(add);
+  return[...L].map(t=>({id:cid(t),text:t}))}
+const BEGIN="Move gently, breathe slowly, and stop if anything hurts. Let's begin.",ENDS=['Well done. Your session is complete. Take a slow breath before you get up, and enjoy the rest of your day.','That is the end of the session. Take a slow breath before you get up.'];
+const WORDS=['Lovely shape.','You are nearly there.','A good start.','Early days, and that is fine.'],STAYED=['You got into the pose and stayed with it, which is where progress starts.'];
+const BACK=['That is your first score for this pose. Come back to it in a few days and see how it feels.','That beats your best so far. Your practice is paying off.','Right around your best. That is steady, reliable work.','Your best is still a little higher. Bodies change from day to day, so be kind to yours.'];
+
+/* ---------- Music ----------
+   Made live in the browser, so there are no files or licences. compose() only schedules notes,
+   which also lets tools/check_sound.py render it to a file. */
+const STYLES={pads:'Gentle pads',keys:'Soft keys',ocean:'Ocean waves'},hz=n=>440*2**((n-69)/12);
+const CHORDS=[[38,57,62,66,69],[35,54,62,66,69],[43,55,59,62,66],[40,55,59,64,69]],BELLS=[74,76,78,81,83,86];
+function room(c){const n=c.sampleRate*4,b=c.createBuffer(2,n,c.sampleRate);for(let k=0;k<2;k++){const d=b.getChannelData(k);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)**3}const v=c.createConvolver();v.buffer=b;return v}
+function tone(c,out,f,t,len,vol,rise,type='sine'){const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+rise);if(rise>1){g.gain.setValueAtTime(vol,Math.max(t+rise,t+len-rise*1.3));g.gain.linearRampToValueAtTime(0,t+len)}else g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g).connect(out);o.start(t);o.stop(t+len+.05)}
+const bell=(c,out,f,t,vol)=>[[1,1,5],[2.01,.35,3.2],[2.76,.16,2],[5.4,.05,1]].forEach(([m,v,l])=>tone(c,out,f*m,t,l,vol*v,.008));
+function compose(c,dest,style){const mix=c.createGain(),wet=c.createGain(),rev=room(c),soft=c.createBiquadFilter();soft.type='lowpass';soft.frequency.value=850;soft.Q.value=.3;
+  wet.gain.value=.55;mix.connect(dest);mix.connect(rev).connect(wet).connect(dest);soft.connect(mix);
+  const t0=c.currentTime+.1,LEN=13,level={pads:1,keys:.55,ocean:.45}[style];let ch=0,nk=t0+2,nb=t0+9,noise=null;
+  if(style==='ocean'){const n=c.sampleRate*6,b=c.createBuffer(2,n,c.sampleRate);for(let k=0;k<2;k++){const d=b.getChannelData(k);let y=0;for(let i=0;i<n;i++){y=(y+.02*(Math.random()*2-1))/1.02;d[i]=y*3.2}const x=c.sampleRate/2;for(let i=0;i<x;i++)d[i]=d[i]*(i/x)+d[n-x+i]*(1-i/x)}
+    noise=c.createBufferSource();noise.buffer=b;noise.loop=true;noise.loopEnd=5.5;const lp=c.createBiquadFilter(),g=c.createGain(),l=c.createOscillator(),lg=c.createGain();lp.type='lowpass';lp.frequency.value=900;g.gain.value=.3;l.frequency.value=.09;lg.gain.value=.2;l.connect(lg).connect(g.gain);noise.connect(lp).connect(g).connect(dest);noise.start(t0);l.start(t0);noise.l=l}
+  return{fill(until){for(let t;(t=t0+ch*(LEN-4))<until;ch++)CHORDS[ch%4].forEach((n,i)=>{const v=(i?.045:.07)*level;tone(c,soft,hz(n)*1.0015,t+i*.35,LEN,v,4,'triangle');tone(c,soft,hz(n)*.9985,t+i*.35,LEN,v,4.5)});
+      if(style==='keys')for(;nk<until;nk+=1.4+Math.random()*2.4){const k=CHORDS[Math.max(0,Math.floor((nk-t0)/(LEN-4)))%4],f=hz(k[1+Math.floor(Math.random()*4)]+12);tone(c,mix,f,nk,3.6,.07,.02);tone(c,mix,f*2,nk,1.8,.014,.01)}
+      for(;nb<until;nb+=17+Math.random()*15)bell(c,mix,hz(BELLS[Math.floor(Math.random()*BELLS.length)]),nb,.05)},
+    end(){if(noise){noise.stop();noise.l.stop()}mix.disconnect();rev.disconnect();wet.disconnect()}}}
+let MU=null;
+function playMusic(){if(!S.mon||MU||!audio())return;const g=ac.createGain(),duck=ac.createGain();g.gain.value=0;g.connect(duck).connect(ac.destination);const m=compose(ac,g,S.music);m.fill(ac.currentTime+4);
+  g.gain.linearRampToValueAtTime(S.mvol,ac.currentTime+3);MU={m,g,id:setInterval(()=>{m.fill(ac.currentTime+4);duck.gain.setTargetAtTime(busy()?.4:1,ac.currentTime,.5)},400)}}
+function stopMusic(){if(!MU)return;const{m,g,id}=MU;MU=null;clearInterval(id);const t=ac.currentTime;g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(0,t,.4);setTimeout(()=>{m.end();g.disconnect()},2500)}
+const musicUI=()=>document.querySelectorAll('.mu').forEach(b=>{b.textContent=S.mon?'Music on':'Music off';b.setAttribute('aria-pressed',S.mon)});
+document.querySelectorAll('.mu').forEach(b=>b.onclick=()=>{audio();S.mon=!S.mon;save();musicUI();if(!S.mon)stopMusic();else if(G&&!G.paused||G&&G.done)playMusic()});
+musicUI();
+/* A soft bell between poses, part of the music. */
+let hall=null;
+function chime(f=528){if(!S.mon||!ac)return;if(!hall){hall=ac.createGain();const v=room(ac),w=ac.createGain();w.gain.value=.5;hall.connect(ac.destination);hall.connect(v).connect(w).connect(ac.destination)}bell(ac,hall,f,ac.currentTime+.02,.09*(.5+S.mvol))}
+
+let G=null;
+function open(ids,j,session){audio();G={ids,j,session,sec:60,left:0,paused:false,done:false,start:j};
+  $('ctl').hidden=false;$('bar').innerHTML=ids.map(()=>'<div><b></b></div>').join('');$('play').showModal();load(j);if(session&&j===0)say(`${hello()}, and welcome. This is ${heading()[0]}. ${ids.length} poses over ${S.mins} minutes. ${BEGIN}`,true);$('pause').focus()}
 function load(j){quiet();G.j=j;G.sec=G.session?each(G.ids[j]):60*wt(G.ids[j]);G.left=G.sec;G.t=0;G.last='';G.flip=false;const x=X[G.ids[j]];drop($('scene'));G.fig=figure(G.ids[j],$('scene'));
-  $('pname').textContent=x.n;$('pchk').hidden=!CHECK[G.ids[j]];$('prev').disabled=j===0;$('next').textContent=j===G.ids.length-1?'Finish':'Next';setPause(false);chime()}
-function setPause(v){G.paused=v;G.c=-1;if(v)quiet();$('pause').textContent=v?'Resume':'Pause'}
+  $('pname').textContent=x.n;$('pchk').hidden=!CHECK[G.ids[j]];$('prev').disabled=j===0;$('next').textContent=j===G.ids.length-1?'Finish':'Next';setPause(false);chime();[j,j+1].forEach(k=>{const y=X[G.ids[k]];if(y)preload(y.n+'. '+y.f.map(f=>f[2]+'. '+f[3]).join(' ')+(y.two?' Now the other side.':''))})}
+function setPause(v){G.paused=v;G.c=-1;if(v){quiet();stopMusic()}else playMusic();$('pause').textContent=v?'Resume':'Pause'}
 function next(skipped){if(G.j<G.ids.length-1)return load(G.j+1);
   if(!G.session)return $('play').close();
   G.done=true;G.paused=true;quiet();$('bar').querySelectorAll('b').forEach(b=>b.style.width='100%');
   const full=G.start===0&&!G.skip;if(full){S.n[S.level]++;if(!S.log.includes(key(now())))S.log.push(key(now()));save()}
   $('pname').textContent=full?'Session complete':'All done';$('breath').textContent='';$('side').textContent='';$('time').textContent='';
   $('cue').textContent=full?`That's ${streak()} day${streak()>1?'s':''} in a row. Take a slow breath before you get up.`:'You skipped some poses, so this one is not added to your streak.';
-  $('ctl').hidden=$('pchk').hidden=true;chime(396);say(full?'Well done. Your session is complete. Take a slow breath before you get up, and enjoy the rest of your day.':'That is the end of the session. Take a slow breath before you get up.');home();$('close').focus()}
+  $('ctl').hidden=$('pchk').hidden=true;chime(396);say(ENDS[full?0:1]);home();$('close').focus()}
 $('next').onclick=()=>{G.skip=true;next()};
 $('prev').onclick=()=>load(Math.max(0,G.j-1));
 $('pause').onclick=()=>setPause(!G.paused);
 $('close').onclick=()=>$('play').close();
-$('play').addEventListener('close',()=>{quiet();drop($('scene'));$('scene').replaceChildren();G=null});
-$('snd').onclick=()=>{sound=!sound;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{sound=false}$('snd').textContent=sound?'Chime on':'Chime off';$('snd').setAttribute('aria-pressed',sound);chime()};
+$('play').addEventListener('close',()=>{quiet();stopMusic();drop($('scene'));$('scene').replaceChildren();G=null});
 document.addEventListener('keydown',e=>{if(!G||G.done||$('cam').open)return;if(e.key==='ArrowRight')$('next').click();else if(e.key==='ArrowLeft')$('prev').click();else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$('pause').click()}});
 function tick(dt){if(G.paused||G.done)return;const x=X[G.ids[G.j]],hold=busy()&&talk.hold;
   if(!hold){G.t+=dt;G.left-=dt}if(G.left<=0)return next();
@@ -682,7 +751,7 @@ let prev=0;function loop(ms){const dt=Math.min(.25,(ms-prev)/1000);prev=ms;
   if($('cam').open);else if(G)tick(dt);else for(const o of live)if(o.seen){o.t+=dt;draw(o,o.t)}
   requestAnimationFrame(loop)}
 $('np').textContent=Object.keys(X).length;home();library();requestAnimationFrame(loop);
-window.yoga={noAdvice:()=>{const bad=new Set();for(const a in CHECK)for(const b in CHECK){const v=solve(b,holdAt(b)),q=Array.from({length:33},()=>[0,0,0]);[0,1].forEach(i=>{q[11+i]=[...v.sh,1];q[23+i]=[...v.z.p,1];q[13+i]=[...v.A[i][0],1];q[15+i]=[...v.A[i][1],1];q[25+i]=[...v.L[i][0],1];q[27+i]=[...v.L[i][1],1]});const j=judge(q,a);if(j)j.tips.forEach(t=>how(t)||bad.add(t))}return[...bad].join(' ')||'none'},P,X,solve,figure,make,judge,CHECK,holdAt,R,S,M,FOCUS,AVOID,asks,works,lv}; /* handy in the console, and used by tools/check.py */
+window.yoga={allLines,compose,parts,cid,have,STYLES,noAdvice:()=>{const bad=new Set();for(const a in CHECK)for(const b in CHECK){const v=solve(b,holdAt(b)),q=Array.from({length:33},()=>[0,0,0]);[0,1].forEach(i=>{q[11+i]=[...v.sh,1];q[23+i]=[...v.z.p,1];q[13+i]=[...v.A[i][0],1];q[15+i]=[...v.A[i][1],1];q[25+i]=[...v.L[i][0],1];q[27+i]=[...v.L[i][1],1]});const j=judge(q,a);if(j)j.tips.forEach(t=>how(t)||bad.add(t))}return[...bad].join(' ')||'none'},P,X,solve,figure,make,judge,CHECK,holdAt,R,S,M,FOCUS,AVOID,asks,works,lv}; /* handy in the console, and used by tools/check.py */
 }
 </script>
 </body>

@@ -11,9 +11,10 @@ A yoga app with a different guided routine for each day of the week and an anima
 - **Plan builder**: say how you feel, what to work on and what to avoid, and get your own seven-day plan
 - **79 animated poses** in a library you can search by name or area, and filter by level and type
 - **Guided sessions** of 5, 10, 15 or 20 minutes, with a countdown, breathing cues and automatic side switching
-- **Voice guide** that welcomes you, explains each pose and then guides your breath, using your device's own voices, with a picker to choose one by ear
+- **Natural voice guide**: Emma (British) or Heart (American)
 - **Pose check**: turn on the front or back camera, hold a pose and get a score out of 100, with what you're doing well, what to adjust and why. Covers 43 poses. Video is processed on the device and never saved or sent
-- **Optional chime** between poses, and a daily streak saved in your browser
+- **Gentle music** with an occasional chime: pads, soft keys or ocean waves, made live in the browser
+- A daily streak saved in your browser
 - Light and dark themes, and reduced-motion support
 
 ## Run it
@@ -34,6 +35,10 @@ Everything is in `index.html`:
 - `CHECK` lists the poses the camera can score, and `judge` does the scoring.
 
 `python3 tools/check.py` checks that hands, feet and joints land where each pose needs them, runs through a session, and redraws the pictures in `docs/`. It needs Playwright and Pillow.
+
+## Voice recordings
+
+The clips in `voice/` are AI-generated with [Kokoro](https://github.com/hexgrad/kokoro) (Apache 2.0), one per sentence. After changing any wording, run `python3 tools/voice_lines.py` and push: a GitHub Action records the new sentences and commits them. Until then, a changed line is read by the device's own voice.
 
 ## Safety
 
