@@ -15,7 +15,7 @@ with sync_playwright() as p:
     for _ in range(40): g.evaluate("yoga.medTick(1)"); g.wait_for_timeout(30)
     g.screenshot(path="/tmp/m1.png"); g.click("#zpause"); t = g.inner_text("#ztime"); g.wait_for_timeout(400); print("pause holds:", t == g.inner_text("#ztime")); g.click("#zclose")
     g.click("#mbtn"); g.click("#zlist [data-k=sleep]"); g.click("#zgo"); g.wait_for_timeout(600); g.screenshot(path="/tmp/m2.png"); g.click("#zclose")
-    g.click("#mbtn"); g.click("#zlist [data-k=breath]"); g.click("#zgo")
+    g.click("#mbtn"); g.click("#zlist [data-k=breath]"); g.click("#zgo"); g.click("#med .vo")  # voice off: recordings cannot keep up with a fast clock
     for _ in range(400):
         g.evaluate("yoga.medTick(1)")
         if g.evaluate("yoga.sit().done"): break
