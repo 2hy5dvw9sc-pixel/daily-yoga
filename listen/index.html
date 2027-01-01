@@ -23,7 +23,7 @@ footer{color:var(--soft);font-size:14px;padding-block:24px 48px}
 #text{padding-block:20px 250px}#text h1{margin-bottom:12px}#text h2{margin:28px 0 8px}#text p{margin-bottom:14px}#text span{cursor:pointer;border-radius:5px;scroll-margin:25vh}#text .now{background:var(--sky);box-shadow:0 0 0 3px var(--sky)}
 #bar{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding-block:10px max(12px,env(safe-area-inset-bottom))}#bar .w{display:grid;gap:8px}
 #bar input{padding:0;min-height:32px;accent-color:var(--sun);background:none}.row{display:grid;grid-template-columns:1fr 1.2fr 1fr 1.45fr;gap:8px}.row>*{min-height:52px;padding:0 8px}.row select{background:var(--sky);font-weight:600}
-#vpick{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}#vpick [aria-pressed=true]{background:var(--act);color:var(--on)}#stat{font-size:14px}#hold{display:flex;justify-content:space-between;align-items:center;gap:12px}#now{flex:none}
+#vnote{margin-top:24px}#stat{font-size:14px}#hold{display:flex;justify-content:space-between;align-items:center;gap:12px}#now{flex:none}
 .tm{display:flex;justify-content:space-between;font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}
 </style>
 </head>
@@ -34,11 +34,11 @@ footer{color:var(--soft);font-size:14px;padding-block:24px 48px}
 <form id="f"><input id="q" type="search" placeholder="Name or Wikipedia link" aria-label="Find an article" required><button class="go">Find</button></form></div></header>
 <section class="w" id="found" hidden><h2>Articles found</h2><p id="msg" role="status"></p><ul id="hits"></ul></section>
 <section class="w" id="shelf" hidden><h2>Continue listening</h2><ul id="books"></ul></section>
-<section class="w"><h2>Voice</h2><p id="vnote"></p><div id="vpick" role="group" aria-label="Voice"><button data-v="fast" hidden>Fast Heart</button><button data-v="heart">Heart</button><button data-v="phone">Phone voice</button></div></section>
-<footer class="w">Text from <a href="https://en.wikipedia.org">Wikipedia</a> is shared, tidied for listening, under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Heart is an AI voice, Kokoro, that runs on your device. Fast Heart runs it with Google's MediaPipe.</footer>
+<p class="w" id="vnote"></p>
+<footer class="w">Text from <a href="https://en.wikipedia.org">Wikipedia</a> is shared, tidied for listening, under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Heart is an AI voice, Kokoro, that runs on your device. It uses Google's MediaPipe.</footer>
 </main>
 <main id="read" hidden>
-<div class="w" id="top"><button id="back">All articles</button><select id="voice" aria-label="Voice"><option value="fast" hidden disabled>Fast Heart</option><option value="heart">Heart</option><option value="phone">Phone voice</option></select></div>
+<div class="w" id="top"><button id="back">All articles</button></div>
 <article class="w" id="text"></article>
 <div id="bar"><div class="w"><div id="hold"><p id="stat" role="status"></p><button id="now" hidden>Start now</button></div><input type="range" id="seek" min="0" step="1" value="0" aria-label="Position"><div class="tm"><span id="t0"></span><span id="t1"></span></div>
 <div class="row"><button id="rw">Back</button><button class="go" id="pp">Play</button><button id="ff">Next</button><select id="pace" aria-label="Pace"><option value="1">Gentle</option><option value="1.15">Normal</option><option value="1.35">Brisk</option></select></div></div></div>
@@ -46,22 +46,14 @@ footer{color:var(--soft);font-size:14px;padding-block:24px 48px}
 <audio id="au"></audio>
 <script>
 {
-const API='https://en.wikipedia.org/w/api.php?format=json&formatversion=2&origin=*&action=query&',LIB='https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js',$=i=>document.getElementById(i),au=$('au'),SP=window.speechSynthesis,
-  MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-audio@1.4.0',FAST='https://huggingface.co/litert-community/Kokoro-82M/resolve/main/kokoro_int8_gpu_fp16.litertlm';
+const API='https://en.wikipedia.org/w/api.php?format=json&formatversion=2&origin=*&action=query&',$=i=>document.getElementById(i),au=$('au'),MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-audio@1.4.0',FAST='https://huggingface.co/litert-community/Kokoro-82M/resolve/main/kokoro_int8_gpu_fp16.litertlm';
 const el=(t,o={},...k)=>{const e=Object.assign(document.createElement(t),o);e.append(...k);return e};
-let S={pace:'1',voice:'heart',recent:[],busy:false,gpu:false,gpuBad:false},A=null,spans=[],cur=0,on=false,turn=0;try{S={...S,...JSON.parse(localStorage.getItem('listen2')||'{}')}}catch{}
+let S={pace:'1',recent:[],have:false},A=null,spans=[],cur=0,on=false,turn=0;try{S={...S,...JSON.parse(localStorage.getItem('listen2')||'{}')}}catch{}
 const save=()=>{try{localStorage.setItem('listen2',JSON.stringify(S))}catch{}};
-/* If Heart crashes the page, "busy" is still set when it reloads, so the phone voice takes over. */
-let fell=false;const SW=navigator.serviceWorker,fast=!!self.crossOriginIsolated;
-async function solo(){S.solo=true;S.busy=false;save();try{for(const g of await SW.getRegistrations())if(g.scope.includes('/listen/'))await g.unregister()}catch{}location.reload()}
-if(S.busy){S.busy=false;if(S.gpu){S.gpu=false;S.gpuBad=true}else if(fast)solo();else if(S.voice==='heart'&&SP){S.voice='phone';fell=true}save()}
-/* Several cores need headers that sw.js adds, which takes one quick reload on the first visit. If that ever crashes, solo() goes back to one core. */
-else if(SW&&!fast&&!S.solo)SW.register('sw.js').then(()=>SW.ready).then(()=>{let t=0;try{t=+sessionStorage.getItem('sw')||0;sessionStorage.setItem('sw',t+1)}catch{t=9}if(t<2&&!A&&!$('q').value&&$('found').hidden)location.reload()}).catch(()=>{});
-/* S.voice is heart or phone. S.gpu says which engine makes Heart: the graphics chip (fast) or the processor. */
-const pick=()=>S.voice==='phone'?'phone':S.gpu?'fast':'heart',choose=v=>{const g=v==='fast';if(v!=='phone'&&g!==S.gpu)stopEngine();S.voice=v==='phone'?v:'heart';if(v!=='phone')S.gpu=g;if(g)S.gpuBad=false;fell=false;save()};
-let chip=false;const TRY=location.hash==='#try-fast';(async()=>{try{const a=TRY||navigator.gpu&&await navigator.gpu.requestAdapter({powerPreference:'high-performance'});chip=!!a&&!(a.isFallbackAdapter||a.info&&a.info.isFallbackAdapter)}catch{}
-  if(!chip&&S.gpu){S.gpu=false;save()}for(const e of document.querySelectorAll('#vpick [data-v=fast],#voice [value=fast]')){e.hidden=!chip;e.disabled=!chip}if(!A)home();else $('voice').value=pick()})();
-const busy=b=>{b=b&&!document.hidden;if(S.busy!==b){S.busy=b;save()}};addEventListener('pagehide',()=>busy(false));document.addEventListener('visibilitychange',()=>{if(document.hidden)busy(false)});
+let chip=null;const TRY=location.hash==='#try-fast';(async()=>{try{const a=TRY||navigator.gpu&&await navigator.gpu.requestAdapter({powerPreference:'high-performance'});chip=!!a}catch{chip=false}if(!A)home()})();
+if(!S.have&&self.caches)caches.match(FAST).then(x=>{if(x){S.have=true;save();if(!A)home()}}).catch(()=>{});
+const SW=navigator.serviceWorker,fast=!!self.crossOriginIsolated;
+if(SW&&!fast)SW.register('sw.js').catch(()=>{});
 
 /* ---------- Article text, tidied for listening (same rules as tools/record_article.py) ---------- */
 const SKIP=new Set(['see also','references','notes','external links','further reading','bibliography','sources','citations','footnotes','explanatory notes','works cited','notes and references','gallery','general and cited references']);
@@ -88,19 +80,14 @@ $('f').onsubmit=async e=>{e.preventDefault();$('found').hidden=false;$('hits').r
   }catch{$('msg').textContent="Wikipedia didn't answer. Check your connection and try again."}};
 const row=(id,t,d)=>el('li',{className:'pick'},el('button',{onclick:()=>{unlock();open(id)}},el('span',{},el('h3',{textContent:t}),el('small',{textContent:d})),el('small',{textContent:'Listen'})));
 function home(){$('shelf').hidden=!S.recent.length;$('books').replaceChildren(...S.recent.map(x=>row(x.id,x.title,x.i?Math.round(100*x.i/x.n)+'% heard':'From the start')));
-  document.querySelectorAll('#vpick button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===pick()));
-  $('vnote').textContent=S.gpuBad?'Fast Heart stopped on this device, so ordinary Heart is on. You can try it again.':S.gpu&&S.voice==='heart'?'Fast Heart uses your graphics chip. It downloads about 300 MB once, so use Wi-Fi.':S.solo&&S.voice==='heart'?'Heart is in its lighter mode, because the faster one stopped on this device. Tap your article to carry on.':fell?'Heart stopped the page last time, so the phone voice is on. You can try Heart again.':S.voice==='heart'?(chip?'If Heart keeps pausing, try Fast Heart. It uses your graphics chip and a one-time 300 MB download.':'Heart runs on your device. The first time, it downloads about 90 MB, so use Wi-Fi.'):'Starts at once, with no download.'}
-$('vpick').onclick=e=>{const b=e.target.closest('button');if(b){choose(b.dataset.v);home()}};
+  $('vnote').textContent=chip===false?"This browser can't use the graphics chip, which Heart needs. On an iPhone, update to iOS 26 or later.":S.have?'':'The first time, Heart downloads about 300 MB, so use Wi-Fi.'}
 
-/* ---------- Heart: the Kokoro model in a background worker ---------- */
+/* ---------- Heart: the Kokoro model on the graphics chip, in a background worker ---------- */
 let W=null,ready=false,making=-1,made=new Map(),spent=0,got=0,wait=true,dog=0;const rate=()=>got>5?got*1000/spent:0;
 /* A stuck start counts as a failure: no news for 90 seconds before Heart is ready. */
 const watch=()=>{clearTimeout(dog);if(!ready)dog=setTimeout(fail,90000)};
-const WORK=`import{KokoroTTS}from'${LIB}';let m;
-const go=KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX',{dtype:'q8',device:'wasm',progress_callback:p=>{if(p.status==='progress'&&/onnx$/.test(p.file||''))postMessage({k:'load',a:p.loaded,b:p.total})}}).then(x=>{m=x;postMessage({k:'ready'})}).catch(e=>postMessage({k:'fail',e:String(e)}));
-onmessage=async({data:d})=>{await go;try{const t=performance.now(),r=await m.generate(d.text,{voice:'af_heart',speed:.88}),a=r.audio;postMessage({k:'made',i:d.i,id:d.id,a,sr:r.sampling_rate,ms:performance.now()-t},[a.buffer])}catch(e){postMessage({k:'bad',i:d.i,id:d.id})}}`;
-/* Fast Heart: Google's MediaPipe build of the same model and voice. The file is streamed to the browser's storage first, then read from there. */
-const WORKG=`const U='${FAST}',say=(a,b)=>postMessage({k:'load',a,b});
+/* Google's MediaPipe build of the same model and voice. The file is streamed to the browser's storage first, then read from there. */
+const WORK=`const U='${FAST}',say=(a,b)=>postMessage({k:'load',a,b});
 async function file(){let c;try{c=await caches.open('heart-fast');const h=await c.match(U);if(h)return new Uint8Array(await h.arrayBuffer())}catch{}
   const r=await fetch(U);if(!r.ok)throw Error('download '+r.status);const all=+r.headers.get('content-length')||295e6;let n=0,t=0;
   const b=r.body.pipeThrough(new TransformStream({transform(x,o){n+=x.length;if(n-t>2e6){t=n;say(n,all)}o.enqueue(x)}})),q=new Response(b);
@@ -110,12 +97,11 @@ let m;const go=(async()=>{if(!${TRY}){const a=navigator.gpu&&await navigator.gpu
   const{FilesetResolver:F,TextToSpeech:T}=await import('${MP}/audio_bundle.mjs'),w=await F.forAudioTasks('${MP}/wasm',true);let f=await file();postMessage({k:'warm'});
   m=await T.createFromOptions(w,{baseOptions:{modelAssetBuffer:f,delegate:'GPU'},defaultVoiceId:'af_heart',speakingRate:.88});f=null;postMessage({k:'ready'})})();go.catch(e=>postMessage({k:'fail',e:String(e)}));
 onmessage=async({data:d})=>{try{await go}catch{return}try{const t=performance.now(),r=await m.synthesize(d.text),a=new Float32Array(r.samples);let bad=!a.length;for(let i=0;i<a.length;i+=99)if(!(Math.abs(a[i])<9)){bad=true;break}if(bad)throw Error('no sound');postMessage({k:'made',i:d.i,id:d.id,a,sr:r.sampleRateHz,ms:performance.now()-t},[a.buffer])}catch(e){postMessage({k:'fail',e:String(e)})}}`;
-function stopEngine(){clearTimeout(dog);if(W)W.terminate();W=null;ready=false;making=-1;spent=got=0;busy(false)}
-function boot(){if(W)return;busy(true);stat('Getting Heart ready…');const u=URL.createObjectURL(new Blob([S.gpu?WORKG:WORK],{type:'text/javascript'}));W=new Worker(u,{type:'module'});W.onerror=fail;watch();
-  W.onmessage=({data:d})=>{watch();if(d.k==='warm')stat('Setting up the graphics chip…');else if(d.k==='load'){if(d.b)stat(`Getting Heart ready: ${Math.round(d.a/1e6)} of ${Math.round(d.b/1e6)} MB`)}else if(d.k==='ready'){ready=true;clearTimeout(dog);stat('Heart is preparing the first words…');fill()}else if(d.k==='fail')fail(d.e);
+function stopEngine(){clearTimeout(dog);if(W)W.terminate();W=null;ready=false;making=-1;spent=got=0}
+function boot(){if(W)return;stat('Getting Heart ready…');const u=URL.createObjectURL(new Blob([WORK],{type:'text/javascript'}));W=new Worker(u,{type:'module'});W.onerror=fail;watch();
+  W.onmessage=({data:d})=>{watch();if(d.k==='warm')stat('Setting up the graphics chip…');else if(d.k==='load'){if(d.b)stat(`Getting Heart ready: ${Math.round(d.a/1e6)} of ${Math.round(d.b/1e6)} MB`)}else if(d.k==='ready'){ready=true;S.have=true;save();clearTimeout(dog);stat('Heart is preparing the first words…');fill()}else if(d.k==='fail')fail(d.e);
     else{making=-1;clearTimeout(dog);if(A&&d.id===A.id){if(d.k==='made'){const secs=d.a.length/d.sr;got=got*.85+secs;spent=spent*.85+d.ms;made.set(d.i,{secs,u:URL.createObjectURL(wav(d.a,d.sr,A.lines[d.i+1]?{h:1.2,p:.7,s:.3}[A.lines[d.i+1][0]]:.3))})}else made.set(d.i,{secs:0,u:''});pump()}fill()}}}
-function fail(why){if(typeof why==='string')console.warn('Heart:',why);if(S.gpu){stopEngine();S.gpu=false;S.gpuBad=true;save();if(S.voice!=='heart')return;$('voice').value='heart';if(A){hush();if(on)start();else boot()}stat('Fast Heart didn\'t work here, so ordinary Heart is taking over…');return}
-  clearTimeout(dog);if(W)W.terminate();if(fast&&S.voice==='heart'){stat('Trying Heart another way…');solo();return}W=null;ready=false;making=-1;busy(false);if(S.voice!=='heart')return;if(SP){stat("Heart couldn't load, so the phone voice is reading.");S.voice='phone';$('voice').value='phone';if(on)start()}else{on=false;ui();stat("Heart couldn't load here. Check your connection and try again.")}}
+function fail(why){if(typeof why==='string')console.warn('Heart:',why);stopEngine();if(!A)return;on=false;hush();ui();stat(chip===false?"Heart needs a browser that can use the graphics chip.":'Heart stopped. Press Play to try again.')}
 /* Trim the silence, match the yoga clips' loudness and add the pause before the next sentence. */
 function wav(a,sr,gap){let b=0,e=a.length-1;while(b<e&&Math.abs(a[b])<.01)b++;while(e>b&&Math.abs(a[e])<.01)e--;b=Math.max(0,b-1200);e=Math.min(a.length,e+3600);let q=0,n=0,m=0;for(let i=b;i<e;i++){const v=Math.abs(a[i]);if(v>.02){q+=v*v;n++}if(v>m)m=v}
   const g=n?Math.min(.11/Math.sqrt(q/n),.95/m):1,len=e-b+Math.round(gap*sr),o=new DataView(new ArrayBuffer(44+len*2)),w=(p,s)=>[...s].forEach((c,i)=>o.setUint8(p+i,c.charCodeAt(0)));
@@ -123,14 +109,14 @@ function wav(a,sr,gap){let b=0,e=a.length-1;while(b<e&&Math.abs(a[b])<.01)b++;wh
   for(let i=b;i<e;i++)o.setInt16(44+(i-b)*2,a[i]*g*32767*Math.min(1,(i-b)/240,(e-i)/240),true);return new Blob([o],{type:'audio/wav'})}
 /* Up to five minutes of speech is prepared ahead, and goes on being prepared while paused. */
 const AHEAD=300,LEAD=60;
-function fill(){if(!A||!ready||making>=0||S.voice!=='heart')return;for(const[k,m]of made)if(k<cur-2||k>cur+150){if(m.u)URL.revokeObjectURL(m.u);made.delete(k)}
-  for(let i=cur,t=0;i<A.lines.length&&t<AHEAD;i++)if(made.has(i))t+=made.get(i).secs;else{making=i;if(S.gpu){clearTimeout(dog);dog=setTimeout(fail,90000)}busy(true);const t=A.lines[i][1];W.postMessage({i,id:A.id,text:/[.!?]$/.test(t)?t:t+'.'});return}busy(false)}
+function fill(){if(!A||!ready||making>=0)return;for(const[k,m]of made)if(k<cur-2||k>cur+150){if(m.u)URL.revokeObjectURL(m.u);made.delete(k)}
+  for(let i=cur,t=0;i<A.lines.length&&t<AHEAD;i++)if(made.has(i))t+=made.get(i).secs;else{making=i;clearTimeout(dog);dog=setTimeout(fail,90000);const t=A.lines[i][1];W.postMessage({i,id:A.id,text:/[.!?]$/.test(t)?t:t+'.'});return}}
 const drop=()=>{made.forEach(m=>m.u&&URL.revokeObjectURL(m.u));made.clear()};
 
 /* ---------- Player ---------- */
 const stat=t=>$('stat').textContent=t;
 /* A silent clip inside the tap lets the phone play sound later, once Heart is ready. */
-let open1=false;function unlock(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}if(!open1){open1=true;au.src=URL.createObjectURL(wav(new Float32Array(2400),24000,0));au.play().catch(()=>{open1=false});if(SP&&S.voice==='phone')SP.speak(new SpeechSynthesisUtterance(' '))}}
+let open1=false;function unlock(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}if(!open1){open1=true;au.src=URL.createObjectURL(wav(new Float32Array(2400),24000,0));au.play().catch(()=>{open1=false});}}
 let lock=null;async function awake(b){try{if(b&&!lock&&navigator.wakeLock)lock=await navigator.wakeLock.request('screen');else if(!b&&lock){lock.release();lock=null}}catch{lock=null}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){lock=null;if(on)awake(true)}});
 async function open(id){const me=++turn;$('home').hidden=true;$('read').hidden=false;$('text').replaceChildren(el('p',{textContent:'Opening the article…'}));stat('');scrollTo(0,0);A=null;let p;
@@ -139,18 +125,18 @@ async function open(id){const me=++turn;$('home').hidden=true;$('read').hidden=f
   const was=S.recent.find(x=>x.id===id);cur=was?Math.min(was.i,A.lines.length-1):0;wait=true;spans=[];const box=document.createDocumentFragment();let q;
   A.lines.forEach(([k,x],i)=>{const s=el('span',{textContent:x,onclick:()=>{unlock();go(i);if(!on)play()}});spans.push(s);if(k==='h'){box.append(el(i?'h2':'h1',{},s));q=null}else{if(k==='p'||!q)box.append(q=el('p'));else q.append(' ');q.append(s)}});
   box.append(el('p',{},el('small',{},'From ',el('a',{href:A.url,target:'_blank',rel:'noopener',textContent:'the Wikipedia article'}),' by its contributors, CC BY-SA 4.0.')));
-  $('text').replaceChildren(box);$('seek').max=A.lines.length-1;$('pace').value=S.pace;$('voice').value=pick();stat('');
+  $('text').replaceChildren(box);$('seek').max=A.lines.length-1;$('pace').value=S.pace;stat('');
   if('mediaSession'in navigator&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:A.title,artist:'Wikipedia'});mark();play()}
 function mark(){document.querySelectorAll('#text .now').forEach(e=>e.classList.remove('now'));spans[cur].classList.add('now');spans[cur].scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});$('seek').value=cur;$('t0').textContent=Math.round(100*cur/Math.max(1,A.lines.length-1))+'%';
   const w=A.lines.slice(cur).reduce((n,l)=>n+l[1].length,0)/13/S.pace/60;$('t1').textContent='About '+(w<1?'1':Math.round(w))+' min left';
   S.recent=[{id:A.id,title:A.title,i:cur,n:A.lines.length},...S.recent.filter(x=>x.id!==A.id)].slice(0,12);save()}
 const ui=()=>{$('pp').textContent=on?'Pause':'Play';awake(on)};
-let sounding=-1,uid=0;
-function hush(){$('now').hidden=true;sounding=-1;uid++;au.pause();if(SP)SP.cancel()}
-function play(){if(!A)return;on=true;ui();if(S.voice==='heart'&&sounding===cur&&au.src){au.play().catch(stuck);return}start()}
-function start(){hush();if(S.voice==='phone')speak();else{boot();fill();pump()}}
+let sounding=-1;
+function hush(){$('now').hidden=true;sounding=-1;au.pause()}
+function play(){if(!A)return;on=true;ui();if(sounding===cur&&au.src){au.play().catch(stuck);return}start()}
+function start(){hush();boot();fill();pump()}
 function stuck(){on=false;sounding=-1;ui();stat('Ready. Press Play.')}
-function pump(){if(!on||!A||S.voice!=='heart'||sounding===cur){$('now').hidden=true;return}
+function pump(){if(!on||!A||sounding===cur){$('now').hidden=true;return}
   let n=cur,have=0;while(made.has(n))have+=made.get(n++).secs;const done=n>=A.lines.length,v=rate(),p=+S.pace;
   /* The head start covers the rest of the article where it can, up to a minute of speech. */
   if(wait&&!done){const left=A.lines.slice(n).reduce((t,l)=>t+l[1].length,0)/13,goal=v?Math.min(LEAD,Math.max(0,(have+left)*(1-v/p*.9))):LEAD;
@@ -159,18 +145,15 @@ function pump(){if(!on||!A||S.voice!=='heart'||sounding===cur){$('now').hidden=t
   wait=false;stat('');const u=made.get(cur).u;if(!u){next();return}sounding=cur;au.src=u;au.defaultPlaybackRate=au.playbackRate=p;au.play().catch(e=>{if(e.name!=='AbortError')stuck()})}
 $('now').onclick=()=>{unlock();wait=false;pump()};
 au.onended=()=>{if(sounding===cur&&A)next()};
-function next(){if(cur>=A.lines.length-1){hush();on=false;ui();cur=0;mark();stat('That is the end of the article.');return}cur++;sounding=-1;mark();if(S.voice==='phone')speak();else{if(!made.has(cur))wait=true;fill();pump()}}
-function speak(){if(!SP||!on)return;const me=++uid,u=new SpeechSynthesisUtterance(A.lines[cur][1]),v=SP.getVoices().filter(v=>/^en/i.test(v.lang)),hit=v.find(x=>/premium|enhanced|natural|siri/i.test(x.name+x.voiceURI))||v.find(x=>x.default)||v[0];if(hit)u.voice=hit;u.lang=hit?hit.lang:'en-GB';u.rate=.94*S.pace;
-  u.onend=()=>{if(me===uid&&on)next()};u.onerror=e=>{if(me===uid&&on){on=false;ui();stat('The phone voice stopped. Press Play to carry on.')}};SP.speak(u)}
+function next(){if(cur>=A.lines.length-1){hush();on=false;ui();cur=0;mark();stat('That is the end of the article.');return}cur++;sounding=-1;mark();if(!made.has(cur))wait=true;fill();pump()}
 function go(i){cur=Math.max(0,Math.min(A.lines.length-1,i));wait=true;hush();mark();if(on)start();else fill()}
-$('pp').onclick=()=>{unlock();if(!A)return;if(on){on=false;ui();if(S.voice==='phone')hush();else au.pause()}else play()};
+$('pp').onclick=()=>{unlock();if(!A)return;if(on){on=false;ui();au.pause()}else play()};
 $('rw').onclick=()=>A&&go(cur-1);$('ff').onclick=()=>A&&go(cur+1);$('seek').onchange=e=>A&&go(+e.target.value);
-$('pace').onchange=e=>{S.pace=e.target.value;save();au.defaultPlaybackRate=au.playbackRate=+S.pace;if(A){mark();if(on&&S.voice==='phone')start()}};
-$('voice').onchange=e=>{choose(e.target.value);unlock();if(S.voice==='phone')busy(false);if(A){hush();stat('');if(on)start()}};
-$('back').onclick=()=>{turn++;hush();on=false;ui();A=null;drop();busy(false);stat('');$('read').hidden=true;$('home').hidden=false;home();scrollTo(0,0)};
+$('pace').onchange=e=>{S.pace=e.target.value;save();au.defaultPlaybackRate=au.playbackRate=+S.pace;if(A)mark()};
+$('back').onclick=()=>{turn++;hush();on=false;ui();A=null;drop();stat('');$('read').hidden=true;$('home').hidden=false;home();scrollTo(0,0)};
 if('mediaSession'in navigator)for(const[k,f]of[['play',play],['pause',()=>{if(on)$('pp').click()}],['previoustrack',()=>A&&go(cur-1)],['nexttrack',()=>A&&go(cur+1)]])try{navigator.mediaSession.setActionHandler(k,f)}catch{}
 home();
-window.listen={script,rate,fast};
+window.listen={script,rate};
 }
 </script>
 </body>
