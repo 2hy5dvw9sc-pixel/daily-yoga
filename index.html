@@ -90,6 +90,7 @@ dialog .in{min-height:100%;max-width:640px;margin:auto;padding:14px max(4vw,16px
 .cue{min-height:3em;font-size:18px}.now{display:flex;justify-content:space-between;align-items:end;gap:12px}
 .time{font:700 44px/1 Gabarito,sans-serif;font-variant-numeric:tabular-nums}
 .ctl{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:10px}.ctl button{background:var(--bg);min-height:56px}.ctl .go{background:var(--act);padding:0}
+.vol{display:grid;grid-template-columns:auto minmax(0,1fr) 3em;gap:12px;align-items:center;min-height:44px;font-size:15px}.vol input{width:100%;height:44px;margin:0;accent-color:var(--act)}.vol output{text-align:right;font-variant-numeric:tabular-nums}
 #pchk{align-self:start;padding:0;text-decoration:underline;text-underline-offset:4px}
 [hidden]{display:none!important}
 </style>
@@ -101,6 +102,7 @@ dialog .in{min-height:100%;max-width:640px;margin:auto;padding:14px max(4vw,16px
 <p class="cue" id="cue"></p>
 <button id="pchk">Check my pose with the camera</button>
 <div class="ctl" id="ctl"><button id="prev">Back</button><button class="go" id="pause">Pause</button><button id="next">Next</button></div>
+<label class="vol" id="pvolw"><span>Music volume</span><input type="range" id="pvol" min="0" max="100" step="1"><output id="pvolo"></output></label>
 </div></dialog>
 
 <style>
@@ -122,7 +124,7 @@ dialog .in{min-height:100%;max-width:640px;margin:auto;padding:14px max(4vw,16px
 <div class="top"><h2 id="vh">Voice and music</h2><button id="vdone">Done</button></div>
 <h3>Music</h3><div class="chips" id="mstyle" role="group" aria-label="Music"></div>
 <p id="mnote"><small>Mix it up changes the style as you move through your session.</small></p>
-<div class="chips" id="mvol" role="group" aria-label="Music volume"></div>
+<label class="vol" id="mvolw"><span>Music volume</span><input type="range" id="mvol" min="0" max="100" step="1"><output id="mvolo"></output></label>
 <h3>Voice</h3><p>Tap a voice to hear it.</p>
 <div id="vlist" role="group" aria-label="Voices"></div>
 <h3>Pace</h3><div class="chips" id="vspeed" role="group" aria-label="Pace"></div>
@@ -453,9 +455,10 @@ function draw(o,t){const v=solve(o.id,t),e=o.e,{z,sh,hd}=v;
 const drop=box=>box.querySelectorAll('svg').forEach(s=>{live.delete(s._o);seen.unobserve(s)});
 
 /* ---------- Saved state ---------- */
-let S={mins:10,level:0,voice:true,vname:'',speed:.94,mon:true,music:'mix',mvol:.5,log:[],n:[0,0,0,0,0]};try{S={...S,...JSON.parse(localStorage.getItem('daily-yoga')||'{}')}}catch{}
+let S={mins:10,level:0,voice:true,vname:'',speed:.94,mon:true,music:'mix',vol:63,log:[],n:[0,0,0,0,0]};try{S={...S,...JSON.parse(localStorage.getItem('daily-yoga')||'{}')}}catch{}
 /* Natural voices arrived in version 2: start everyone on them once. */
 if(S.vv!==2){S.vname='';S.vv=2}
+if(S.mvol){S.vol=Math.round(100*S.mvol**(2/3));delete S.mvol}
 if(S.mm!==2){S.music='mix';S.mm=2}
 const save=()=>{try{localStorage.setItem('daily-yoga',JSON.stringify(S))}catch{}};
 const key=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
@@ -498,7 +501,7 @@ $('start').onclick=()=>open(ids(),0,true);
 /* ---------- Voice picker ---------- */
 const SAMPLE="Welcome. Breathe in, and sweep your arms up. Breathe out, and soften your shoulders.";
 const chips=(id,o,now)=>$(id).innerHTML=o.map(([k,n])=>`<button data-k="${k}" aria-pressed="${k===now}">${n}</button>`).join('');
-function mform(){chips('mstyle',[['off','Off'],['mix','Mix it up'],...Object.entries(STYLES)],S.mon?S.music:'off');chips('mvol',[[.25,'Quiet'],[.5,'Medium'],[.9,'Louder']],S.mvol);$('mvol').hidden=!S.mon;$('mnote').hidden=!S.mon||S.music!=='mix'}
+function mform(){chips('mstyle',[['off','Off'],['mix','Mix it up'],...Object.entries(STYLES)],S.mon?S.music:'off');volUI();$('mnote').hidden=!S.mon||S.music!=='mix'}
 function vform(){const nat=(k,n,l)=>({name:n+' (natural)',lang:l,voiceURI:k}),v=[...(CT?Object.keys(CV).map(k=>nat('claude:'+k,CV[k],'Claude')):[]),...Object.keys(NV).filter(k=>have[k]).map(k=>nat('clip:'+k,NV[k][0],'Natural '+NV[k][1])),...voices()],now=saved(v)||v[0],t=document.createDocumentFragment();
   chips('vspeed',[[.84,'Slow'],[.94,'Gentle'],[1,'Normal']],S.speed);
   v.slice(0,14).forEach(x=>{const b=document.createElement('button'),n=document.createElement('span'),l=document.createElement('small');n.textContent=x.lang==='Claude'||x.voiceURI.startsWith('clip:')?x.name:vlabel(x);l.textContent=x.voiceURI.startsWith('clip:')?x.lang.slice(8):x.lang==='Claude'?'Claude':tag(x);b.append(n,l);b.setAttribute('aria-pressed',x===now);
@@ -507,7 +510,6 @@ function vform(){const nat=(k,n,l)=>({name:n+' (natural)',lang:l,voiceURI:k}),v=
 $('vopen').onclick=()=>{audio();mform();vform();$('vox').showModal()};
 $('vdone').onclick=()=>$('vox').close();$('vox').addEventListener('close',()=>{quiet();stopMusic()});
 on('mstyle','button',b=>{const k=b.dataset.k;S.mon=k!=='off';if(S.mon)S.music=k;save();musicUI();mform();stopMusic();if(S.mon){playMusic();chime()}$('mstyle').querySelector(`[data-k="${k}"]`).focus()});
-on('mvol','button',b=>{S.mvol=+b.dataset.k;save();mform();if(MU){MU.g.gain.cancelScheduledValues(ac.currentTime);MU.g.gain.setTargetAtTime(S.mvol,ac.currentTime,.3)}else playMusic();$('mvol').querySelector(`[data-k="${b.dataset.k}"]`).focus()});
 on('vspeed','button',b=>{audio();S.speed=+b.dataset.k;save();vform();say(SAMPLE,false,true)});
 
 /* ---------- Pose checker ----------
@@ -742,14 +744,18 @@ let queue=[],lastStyle='';
 function nextStyle(){if(!queue.length){queue=Object.keys(STYLES).map(k=>[Math.random(),k]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);if(queue[0]===lastStyle)queue.push(queue.shift())}return lastStyle=queue.shift()}
 function changeMusic(){if(MU&&S.music==='mix'&&ac.currentTime-MU.since>55){stopMusic();playMusic()}}
 function playMusic(){if(!S.mon||MU||!audio())return;const g=ac.createGain(),duck=ac.createGain();g.gain.value=0;g.connect(duck).connect(ac.destination);const m=compose(ac,g,S.music==='mix'?nextStyle():S.music);m.fill(ac.currentTime+4);
-  g.gain.linearRampToValueAtTime(S.mvol,ac.currentTime+3);MU={m,g,since:ac.currentTime,id:setInterval(()=>{m.fill(ac.currentTime+4);duck.gain.setTargetAtTime(busy()?.4:1,ac.currentTime,.5)},400)}}
+  g.gain.linearRampToValueAtTime(loud(),ac.currentTime+3);MU={m,g,since:ac.currentTime,id:setInterval(()=>{m.fill(ac.currentTime+4);duck.gain.setTargetAtTime(busy()?.4:1,ac.currentTime,.5)},400)}}
 function stopMusic(){if(!MU)return;const{m,g,id}=MU;MU=null;clearInterval(id);const t=ac.currentTime;g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(0,t,.4);setTimeout(()=>{m.end();g.disconnect()},2500)}
-const musicUI=()=>document.querySelectorAll('.mu').forEach(b=>{b.textContent=S.mon?'Music on':'Music off';b.setAttribute('aria-pressed',S.mon)});
+/* Hearing isn't linear, so the slider is curved to feel even from end to end. */
+const loud=()=>(S.vol/100)**1.5;
+function volUI(){for(const i of['mvol','pvol']){$(i).value=S.vol;$(i+'o').textContent=S.vol+'%';$(i+'w').hidden=!S.mon}}
+for(const i of['mvol','pvol']){$(i).oninput=()=>{S.vol=+$(i).value;volUI();save();if(MU){const g=MU.g.gain,t=ac.currentTime;g.cancelScheduledValues(t);g.setTargetAtTime(loud(),t,.08)}else if(!G||!G.paused||G.done)playMusic()}}
+const musicUI=()=>document.querySelectorAll('.mu').forEach(b=>{b.textContent=S.mon?'Music on':'Music off';b.setAttribute('aria-pressed',S.mon)})||volUI();
 document.querySelectorAll('.mu').forEach(b=>b.onclick=()=>{audio();S.mon=!S.mon;save();musicUI();if(!S.mon)stopMusic();else if(G&&!G.paused||G&&G.done)playMusic()});
 musicUI();
 /* A soft bell between poses, part of the music. */
 let hall=null;
-function chime(f=528){if(!S.mon||!ac)return;if(!hall){hall=ac.createGain();const v=room(ac),w=ac.createGain();w.gain.value=.5;hall.connect(ac.destination);hall.connect(v).connect(w).connect(ac.destination)}bell(ac,hall,f,ac.currentTime+.02,.09*(.5+S.mvol))}
+function chime(f=528){if(!S.mon||!ac)return;if(!hall){hall=ac.createGain();const v=room(ac),w=ac.createGain();w.gain.value=.5;hall.connect(ac.destination);hall.connect(v).connect(w).connect(ac.destination)}bell(ac,hall,f,ac.currentTime+.02,.16*loud()+.0001)}
 
 let G=null;
 function open(ids,j,session){audio();G={ids,j,session,sec:60,left:0,paused:false,done:false,start:j};
@@ -769,7 +775,7 @@ $('prev').onclick=()=>load(Math.max(0,G.j-1));
 $('pause').onclick=()=>setPause(!G.paused);
 $('close').onclick=()=>$('play').close();
 $('play').addEventListener('close',()=>{quiet();stopMusic();drop($('scene'));$('scene').replaceChildren();G=null});
-document.addEventListener('keydown',e=>{if(!G||G.done||$('cam').open)return;if(e.key==='ArrowRight')$('next').click();else if(e.key==='ArrowLeft')$('prev').click();else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$('pause').click()}});
+document.addEventListener('keydown',e=>{if(!G||G.done||$('cam').open||e.target.type==='range')return;if(e.key==='ArrowRight')$('next').click();else if(e.key==='ArrowLeft')$('prev').click();else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$('pause').click()}});
 function tick(dt){if(G.paused||G.done)return;const x=X[G.ids[G.j]],hold=busy()&&talk.hold;
   if(!hold){G.t+=dt;G.left-=dt}if(G.left<=0)return next();
   const flip=!!x.two&&G.left<G.sec/2;if(flip&&!G.flip){G.flip=true;G.t=0;G.c=-1;quiet();G.fig.g.setAttribute('transform',x.v==='top'?'translate(0 -128) scale(1 -1)':'scale(-1 1)');chime(660)}
@@ -785,7 +791,7 @@ let prev=0;function loop(ms){const dt=Math.min(.25,(ms-prev)/1000);prev=ms;
   if($('cam').open);else if(G)tick(dt);else for(const o of live)if(o.seen){o.t+=dt;draw(o,o.t)}
   requestAnimationFrame(loop)}
 $('np').textContent=Object.keys(X).length;home();library();requestAnimationFrame(loop);
-window.yoga={playing:()=>MU?lastStyle:'',allLines,compose,parts,cid,have,STYLES,noAdvice:()=>{const bad=new Set();for(const a in CHECK)for(const b in CHECK){const v=solve(b,holdAt(b)),q=Array.from({length:33},()=>[0,0,0]);[0,1].forEach(i=>{q[11+i]=[...v.sh,1];q[23+i]=[...v.z.p,1];q[13+i]=[...v.A[i][0],1];q[15+i]=[...v.A[i][1],1];q[25+i]=[...v.L[i][0],1];q[27+i]=[...v.L[i][1],1]});const j=judge(q,a);if(j)j.tips.forEach(t=>how(t)||bad.add(t))}return[...bad].join(' ')||'none'},P,X,solve,figure,make,judge,CHECK,holdAt,R,S,M,FOCUS,AVOID,asks,works,lv}; /* handy in the console, and used by tools/check.py */
+window.yoga={gain:()=>MU&&MU.g.gain.value,playing:()=>MU?lastStyle:'',allLines,compose,parts,cid,have,STYLES,noAdvice:()=>{const bad=new Set();for(const a in CHECK)for(const b in CHECK){const v=solve(b,holdAt(b)),q=Array.from({length:33},()=>[0,0,0]);[0,1].forEach(i=>{q[11+i]=[...v.sh,1];q[23+i]=[...v.z.p,1];q[13+i]=[...v.A[i][0],1];q[15+i]=[...v.A[i][1],1];q[25+i]=[...v.L[i][0],1];q[27+i]=[...v.L[i][1],1]});const j=judge(q,a);if(j)j.tips.forEach(t=>how(t)||bad.add(t))}return[...bad].join(' ')||'none'},P,X,solve,figure,make,judge,CHECK,holdAt,R,S,M,FOCUS,AVOID,asks,works,lv}; /* handy in the console, and used by tools/check.py */
 }
 </script>
 </body>
