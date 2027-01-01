@@ -1,0 +1,30 @@
+name: Record voice clips
+# Turns tools/voice-lines.json into audio files in voice/, and commits them.
+on:
+  push:
+    branches: [main]
+    paths: [tools/voice-lines.json, tools/make_voice.py]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: voice
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng ffmpeg
+      - run: pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -q "kokoro==0.9.4" soundfile pip
+      - run: python tools/make_voice.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add voice
+          git diff --cached --quiet || git commit -m "Record voice clips"
+          git pull --rebase origin main
+          git push
