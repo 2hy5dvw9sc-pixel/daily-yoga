@@ -23,7 +23,7 @@ footer{color:var(--soft);font-size:14px;padding-block:24px 48px}
 #text{padding-block:20px 250px}#text h1{margin-bottom:12px}#text h2{margin:28px 0 8px}#text p{margin-bottom:14px}#text span{cursor:pointer;border-radius:5px;scroll-margin:25vh}#text .now{background:var(--sky);box-shadow:0 0 0 3px var(--sky)}
 #bar{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding-block:10px max(12px,env(safe-area-inset-bottom))}#bar .w{display:grid;gap:8px}
 #bar input{padding:0;min-height:32px;accent-color:var(--sun);background:none}.row{display:grid;grid-template-columns:1fr 1.2fr 1fr 1.45fr;gap:8px}.row>*{min-height:52px;padding:0 8px}.row select{background:var(--sky);font-weight:600}
-#vnote{margin-top:24px}#stat{font-size:14px}#hold{display:flex;justify-content:space-between;align-items:center;gap:12px}#now{flex:none}
+#note{margin-top:20px;padding:14px 16px;border-radius:14px;background:var(--sky);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}#note p{flex:1 1 220px}#note button{background:var(--act);color:var(--on)}#stat{font-size:14px}#hold{display:flex;justify-content:space-between;align-items:center;gap:12px}#now{flex:none}
 .tm{display:flex;justify-content:space-between;font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}
 </style>
 </head>
@@ -32,9 +32,9 @@ footer{color:var(--soft);font-size:14px;padding-block:24px 48px}
 <header><svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="610" cy="330" r="95" fill="var(--sun)"/><path d="M0 410C140 350 250 380 390 395S640 340 800 385V500H0Z" fill="var(--far)"/><path d="M0 455C180 415 330 465 480 448S700 420 800 440V500H0Z" fill="var(--near)"/></svg>
 <div class="w"><h1>Listen to Wikipedia</h1><p>Any article, read by Heart.</p>
 <form id="f"><input id="q" type="search" placeholder="Name or Wikipedia link" aria-label="Find an article" required><button class="go">Find</button></form></div></header>
+<div class="w"><div id="note" role="status" hidden><p id="vnote"></p><button id="copy" hidden>Copy link</button></div></div>
 <section class="w" id="found" hidden><h2>Articles found</h2><p id="msg" role="status"></p><ul id="hits"></ul></section>
 <section class="w" id="shelf" hidden><div id="sh"><h2>Continue listening</h2><button id="wipe">Remove all</button></div><ul id="books"></ul><p id="gone" role="status" hidden><span></span><button id="undo">Undo</button></p></section>
-<p class="w" id="vnote"></p>
 <footer class="w">Text from <a href="https://en.wikipedia.org">Wikipedia</a> is shared, tidied for listening, under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Heart is an AI voice, Kokoro, that runs on your device. It uses Google's MediaPipe.</footer>
 </main>
 <main id="read" hidden>
@@ -52,10 +52,14 @@ let S={pace:'1.15',recent:[],have:false},A=null,spans=[],cur=0,on=false,turn=0;t
 /* Normal became the default pace: move everyone to it once, then keep what they choose. */
 if(S.pv!==2){S.pace='1.15';S.pv=2}
 const save=()=>{try{localStorage.setItem('listen2',JSON.stringify(S))}catch{}};
-let chip=null,was=null;const TRY=location.hash==='#try-fast';(async()=>{try{const a=TRY||navigator.gpu&&await navigator.gpu.requestAdapter({powerPreference:'high-performance'});chip=!!a}catch{chip=false}if(!A)home()})();
+let chip=null,was=null;const TRY=location.hash==='#try-fast';(async()=>{await null;try{const a=TRY||navigator.gpu&&await navigator.gpu.requestAdapter({powerPreference:'high-performance'});chip=!!a}catch{chip=false}if(!A)home()})();
 if(!S.have&&self.caches)caches.match(FAST).then(x=>{if(x){S.have=true;save();if(!A)home()}}).catch(()=>{});
 const SW=navigator.serviceWorker,fast=!!self.crossOriginIsolated;
-if(SW&&!fast)SW.register('sw.js').catch(()=>{});
+/* sw.js sets up the page the way Heart was tested. It takes one quick reload on the first visit, before anything has been typed or opened. */
+if(SW&&!fast)SW.register('sw.js').then(()=>SW.ready).then(()=>{let t=0;try{t=+sessionStorage.getItem('sw')||0;sessionStorage.setItem('sw',t+1)}catch{t=9}if(t<1&&!A&&!$('q').value&&$('found').hidden)location.reload()}).catch(()=>{});
+/* Browsers built into other apps often block the graphics chip or large downloads. */
+const UA=navigator.userAgent,inApp=/FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Line\/|Snapchat|TikTok|musical_ly|Bytedance|Twitter|LinkedInApp|Pinterest|; wv\)/i.test(UA)||/iPhone|iPad|iPod/.test(UA)&&/AppleWebKit/.test(UA)&&!/Safari\//.test(UA)&&!navigator.standalone,apple=/iPhone|iPad|iPod/.test(UA);
+let room=true;if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{room=!(e.quota-e.usage<35e7);if(!A)home()}).catch(()=>{});
 
 /* ---------- Article text, tidied for listening (same rules as tools/record_article.py) ---------- */
 const SKIP=new Set(['see also','references','notes','external links','further reading','bibliography','sources','citations','footnotes','explanatory notes','works cited','notes and references','gallery','general and cited references']);
@@ -87,28 +91,31 @@ $('wipe').onclick=()=>remove([],'All articles removed.');$('undo').onclick=()=>{
 function home(){$('shelf').hidden=!S.recent.length;$('wipe').hidden=S.recent.length<2;
   $('books').replaceChildren(...S.recent.map(x=>{const li=row(x.id,x.title,x.i?Math.round(100*x.i/x.n)+'% heard':'From the start');li.append(el('button',{className:'del',textContent:'Remove',ariaLabel:'Remove '+x.title,onclick:()=>remove(S.recent.filter(y=>y.id!==x.id),x.title+' removed.')}));return li}));
   if(was)$('shelf').hidden=false;$('gone').hidden=!was;
-  $('vnote').textContent=chip===false?"This browser can't use the graphics chip, which Heart needs. On an iPhone, update to iOS 26 or later.":S.have?'':'The first time, Heart downloads about 300 MB, so use Wi-Fi.'}
+  const real=apple?'Safari':'Chrome',t=inApp&&(chip===false||!S.have)?`You opened this inside another app, where Heart may not play. Copy the link and open it in ${real}.`:chip===false?"Heart can't play in this browser, because it can't use the graphics chip. "+(apple?'Update to iOS 26 or later, then open this page in Safari.':'Try the latest version of Chrome, or a newer phone.'):S.have?'':room?'The first time, Heart downloads about 300 MB. Use Wi-Fi and keep this page open until it starts.':"This browser is short of space or in private mode, so Heart's 300 MB download can't be saved. It may be needed every time.";
+  $('vnote').textContent=t;$('note').hidden=!t;$('copy').hidden=!inApp}
+$('copy').onclick=async()=>{const u=location.href.split('#')[0];try{await navigator.clipboard.writeText(u);$('copy').textContent='Copied'}catch{$('vnote').textContent='Copy this address: '+u}};
 
 /* ---------- Heart: the Kokoro model on the graphics chip, in a background worker ---------- */
 let W=null,ready=false,making=-1,made=new Map(),spent=0,got=0,wait=true,dog=0;const rate=()=>got>5?got*1000/spent:0;
-/* A stuck start counts as a failure: no news for 90 seconds before Heart is ready. */
-const watch=()=>{clearTimeout(dog);if(!ready)dog=setTimeout(fail,90000)};
+/* A stuck start counts as a failure: no news for three minutes before Heart is ready. */
+const watch=()=>{clearTimeout(dog);if(!ready)dog=setTimeout(fail,180000)};
 /* Google's MediaPipe build of the same model and voice. The file is streamed to the browser's storage first, then read from there. */
 const WORK=`const U='${FAST}',say=(a,b)=>postMessage({k:'load',a,b});
 async function file(){let c;try{c=await caches.open('heart-fast');const h=await c.match(U);if(h)return new Uint8Array(await h.arrayBuffer())}catch{}
-  const r=await fetch(U);if(!r.ok)throw Error('download '+r.status);const all=+r.headers.get('content-length')||295e6;let n=0,t=0;
-  const b=r.body.pipeThrough(new TransformStream({transform(x,o){n+=x.length;if(n-t>2e6){t=n;say(n,all)}o.enqueue(x)}})),q=new Response(b);
-  if(c)try{await c.put(U,q);return new Uint8Array(await(await c.match(U)).arrayBuffer())}catch{await c.delete(U).catch(()=>{});return new Uint8Array(await(await fetch(U)).arrayBuffer())}
-  return new Uint8Array(await q.arrayBuffer())}
+  const get=async()=>{const r=await fetch(U);if(!r.ok)throw Error('download '+r.status);const all=+r.headers.get('content-length')||295e6;let n=0,t=0;say(0,all);
+    return{all,body:r.body.pipeThrough(new TransformStream({transform(x,o){n+=x.length;if(n-t>1e6){t=n;say(n,all)}o.enqueue(x)}}))}};
+  if(c&&ROOM)try{await c.put(U,new Response((await get()).body));return new Uint8Array(await(await c.match(U)).arrayBuffer())}catch(e){await c.delete(U).catch(()=>{});if(e instanceof TypeError)throw e}
+  /* Nowhere to save it: keep it in memory for this visit, still showing progress. */
+  const{all,body}=await get(),q=body.getReader();let f=new Uint8Array(all),n=0;for(;;){const{done,value:v}=await q.read();if(done)break;if(n+v.length>f.length){const g=new Uint8Array(n+v.length+1e7);g.set(f);f=g}f.set(v,n);n+=v.length}return f.subarray(0,n)}
 let m;const go=(async()=>{if(!${TRY}){const a=navigator.gpu&&await navigator.gpu.requestAdapter();if(!a)throw Error('no graphics chip')}
   const{FilesetResolver:F,TextToSpeech:T}=await import('${MP}/audio_bundle.mjs'),w=await F.forAudioTasks('${MP}/wasm',true);let f=await file();postMessage({k:'warm'});
   m=await T.createFromOptions(w,{baseOptions:{modelAssetBuffer:f,delegate:'GPU'},defaultVoiceId:'af_heart',speakingRate:.88});f=null;postMessage({k:'ready'})})();go.catch(e=>postMessage({k:'fail',e:String(e)}));
 onmessage=async({data:d})=>{try{await go}catch{return}try{const t=performance.now(),r=await m.synthesize(d.text),a=new Float32Array(r.samples);let bad=!a.length;for(let i=0;i<a.length;i+=99)if(!(Math.abs(a[i])<9)){bad=true;break}if(bad)throw Error('no sound');postMessage({k:'made',i:d.i,id:d.id,a,sr:r.sampleRateHz,ms:performance.now()-t},[a.buffer])}catch(e){postMessage({k:'fail',e:String(e)})}}`;
 function stopEngine(){clearTimeout(dog);if(W)W.terminate();W=null;ready=false;making=-1;spent=got=0}
-function boot(){if(W)return;stat('Getting Heart ready…');const u=URL.createObjectURL(new Blob([WORK],{type:'text/javascript'}));W=new Worker(u,{type:'module'});W.onerror=fail;watch();
-  W.onmessage=({data:d})=>{watch();if(d.k==='warm')stat('Setting up the graphics chip…');else if(d.k==='load'){if(d.b)stat(`Getting Heart ready: ${Math.round(d.a/1e6)} of ${Math.round(d.b/1e6)} MB`)}else if(d.k==='ready'){ready=true;S.have=true;save();clearTimeout(dog);stat('Heart is preparing the first words…');fill()}else if(d.k==='fail')fail(d.e);
+function boot(){if(W)return;if(chip===false){fail('no graphics chip');return}stat('Getting Heart ready…');const u=URL.createObjectURL(new Blob(['const ROOM='+room+';',WORK],{type:'text/javascript'}));W=new Worker(u,{type:'module'});W.onerror=fail;watch();
+  W.onmessage=({data:d})=>{watch();if(d.k==='warm')stat('Setting up the graphics chip…');else if(d.k==='load'){if(d.b)stat(`Downloading Heart: ${Math.round(d.a/1e6)} of ${Math.round(d.b/1e6)} MB. Keep this page open.`)}else if(d.k==='ready'){ready=true;S.have=true;save();clearTimeout(dog);stat('Heart is preparing the first words…');fill()}else if(d.k==='fail')fail(d.e);
     else{making=-1;clearTimeout(dog);if(A&&d.id===A.id){if(d.k==='made'){const secs=d.a.length/d.sr;got=got*.85+secs;spent=spent*.85+d.ms;made.set(d.i,{secs,u:URL.createObjectURL(wav(d.a,d.sr,A.lines[d.i+1]?{h:1.2,p:.7,s:.3}[A.lines[d.i+1][0]]:.3))})}else made.set(d.i,{secs:0,u:''});pump()}fill()}}}
-function fail(why){if(typeof why==='string')console.warn('Heart:',why);stopEngine();if(!A)return;on=false;hush();ui();stat(chip===false?"Heart needs a browser that can use the graphics chip.":'Heart stopped. Press Play to try again.')}
+function fail(why){if(typeof why==='string')console.warn('Heart:',why);stopEngine();if(!A)return;on=false;hush();ui();stat(chip===false?"Heart can't play in this browser. "+(apple?'It needs Safari on iOS 26 or later.':'Try the latest version of Chrome.'):/download|fetch|load/i.test(why||'')?'The download was interrupted. Check your connection, then press Play to try again.':'Heart stopped. Press Play to try again.')}
 /* Trim the silence, match the yoga clips' loudness and add the pause before the next sentence. */
 function wav(a,sr,gap){let b=0,e=a.length-1;while(b<e&&Math.abs(a[b])<.01)b++;while(e>b&&Math.abs(a[e])<.01)e--;b=Math.max(0,b-1200);e=Math.min(a.length,e+3600);let q=0,n=0,m=0;for(let i=b;i<e;i++){const v=Math.abs(a[i]);if(v>.02){q+=v*v;n++}if(v>m)m=v}
   const g=n?Math.min(.11/Math.sqrt(q/n),.95/m):1,len=e-b+Math.round(gap*sr),o=new DataView(new ArrayBuffer(44+len*2)),w=(p,s)=>[...s].forEach((c,i)=>o.setUint8(p+i,c.charCodeAt(0)));
@@ -117,7 +124,7 @@ function wav(a,sr,gap){let b=0,e=a.length-1;while(b<e&&Math.abs(a[b])<.01)b++;wh
 /* Up to five minutes of speech is prepared ahead, and goes on being prepared while paused. */
 const AHEAD=300,LEAD=60;
 function fill(){if(!A||!ready||making>=0)return;for(const[k,m]of made)if(k<cur-2||k>cur+150){if(m.u)URL.revokeObjectURL(m.u);made.delete(k)}
-  for(let i=cur,t=0;i<A.lines.length&&t<AHEAD;i++)if(made.has(i))t+=made.get(i).secs;else{making=i;clearTimeout(dog);dog=setTimeout(fail,90000);const t=A.lines[i][1];W.postMessage({i,id:A.id,text:/[.!?]$/.test(t)?t:t+'.'});return}}
+  for(let i=cur,t=0;i<A.lines.length&&t<AHEAD;i++)if(made.has(i))t+=made.get(i).secs;else{making=i;clearTimeout(dog);dog=setTimeout(fail,180000);const t=A.lines[i][1];W.postMessage({i,id:A.id,text:/[.!?]$/.test(t)?t:t+'.'});return}}
 const drop=()=>{made.forEach(m=>m.u&&URL.revokeObjectURL(m.u));made.clear()};
 
 /* ---------- Player ---------- */
@@ -141,7 +148,7 @@ const ui=()=>{$('pp').textContent=on?'Pause':'Play';awake(on)};
 let sounding=-1;
 function hush(){$('now').hidden=true;sounding=-1;au.pause()}
 function play(){if(!A)return;on=true;ui();if(sounding===cur&&au.src){au.play().catch(stuck);return}start()}
-function start(){hush();boot();fill();pump()}
+function start(){hush();boot();if(!on)return;fill();pump()}
 function stuck(){on=false;sounding=-1;ui();stat('Ready. Press Play.')}
 function pump(){if(!on||!A||sounding===cur){$('now').hidden=true;return}
   let n=cur,have=0;while(made.has(n))have+=made.get(n++).secs;const done=n>=A.lines.length,v=rate(),p=+S.pace;
