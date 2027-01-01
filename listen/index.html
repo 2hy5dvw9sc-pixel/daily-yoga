@@ -48,7 +48,9 @@ footer{color:var(--soft);font-size:14px;padding-block:24px 48px}
 {
 const API='https://en.wikipedia.org/w/api.php?format=json&formatversion=2&origin=*&action=query&',$=i=>document.getElementById(i),au=$('au'),MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-audio@1.4.0',FAST='https://huggingface.co/litert-community/Kokoro-82M/resolve/main/kokoro_int8_gpu_fp16.litertlm';
 const el=(t,o={},...k)=>{const e=Object.assign(document.createElement(t),o);e.append(...k);return e};
-let S={pace:'1',recent:[],have:false},A=null,spans=[],cur=0,on=false,turn=0;try{S={...S,...JSON.parse(localStorage.getItem('listen2')||'{}')}}catch{}
+let S={pace:'1.15',recent:[],have:false},A=null,spans=[],cur=0,on=false,turn=0;try{S={...S,...JSON.parse(localStorage.getItem('listen2')||'{}')}}catch{}
+/* Normal became the default pace: move everyone to it once, then keep what they choose. */
+if(S.pv!==2){S.pace='1.15';S.pv=2}
 const save=()=>{try{localStorage.setItem('listen2',JSON.stringify(S))}catch{}};
 let chip=null;const TRY=location.hash==='#try-fast';(async()=>{try{const a=TRY||navigator.gpu&&await navigator.gpu.requestAdapter({powerPreference:'high-performance'});chip=!!a}catch{chip=false}if(!A)home()})();
 if(!S.have&&self.caches)caches.match(FAST).then(x=>{if(x){S.have=true;save();if(!A)home()}}).catch(()=>{});
