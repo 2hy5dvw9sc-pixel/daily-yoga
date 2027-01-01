@@ -643,11 +643,11 @@ function audio(){try{if(navigator.audioSession)navigator.audioSession.type='play
 document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume()});
 
 /* Recorded voices: one short clip per sentence in voice/<name>/, made by .github/workflows/voice.yml. */
-const NV={emma:['Emma','British'],heart:['Heart','American']},have={},clips=new Map();
+const NV={heart:['Heart','American'],emma:['Emma','British']},have={},clips=new Map();
 const parts=t=>(t.match(/[^.!?]+[.!?]+/g)||[t]).map(x=>x.trim()),cid=t=>{let h=5381;for(const c of t.toLowerCase())h=(h*33+c.charCodeAt(0))%4294967296;return h.toString(36)};
 if(!window.claude)for(const k in NV)fetch(`voice/${k}/index.json`).then(x=>x.ok?x.json():[]).then(l=>{if(l.length){have[k]=new Set(l);voiceUI();if($('vox').open)vform()}}).catch(()=>{});
 function clip(k,id){const u=`voice/${k}/${id}.mp3`;if(!clips.has(u))clips.set(u,fetch(u).then(x=>{if(!x.ok)throw 0;return x.arrayBuffer()}).then(b=>new Promise((y,n)=>ac.decodeAudioData(b,y,n))).catch(e=>{clips.delete(u);throw e}));return clips.get(u)}
-const clipVoice=()=>{const k=S.vname.startsWith('clip:')?S.vname.slice(5):S.vname?'':['emma','heart'].find(k=>have[k]);return k&&have[k]?k:''};
+const clipVoice=()=>{const k=S.vname.startsWith('clip:')?S.vname.slice(5):S.vname?'':Object.keys(NV).find(k=>have[k]);return k&&have[k]?k:''};
 function preload(text){const k=clipVoice();if(k&&ac&&S.voice)parts(text).forEach(t=>have[k].has(cid(t))&&clip(k,cid(t)).catch(()=>{}))}
 async function playClips(k,text,me){try{const all=await Promise.all(parts(text).map(t=>clip(k,cid(t))));if(talk!==me)return;
     const gap=S.speed<.9?.75:S.speed<1?.45:.22;let t=ac.currentTime+.05;me.src=all.map(b=>{const n=ac.createBufferSource();n.buffer=b;n.connect(bus);n.start(t);t+=b.duration+gap;return n});

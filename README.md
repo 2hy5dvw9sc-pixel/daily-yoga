@@ -11,7 +11,7 @@ A yoga app with a different guided routine for each day of the week and an anima
 - **Plan builder**: say how you feel, what to work on and what to avoid, and get your own seven-day plan
 - **79 animated poses** in a library you can search by name or area, and filter by level and type
 - **Guided sessions** of 5, 10, 15 or 20 minutes, with a countdown, breathing cues and automatic side switching
-- **Natural voice guide**: Emma (British) or Heart (American)
+- **Natural voice guide**: Heart (American, the default) or Emma (British)
 - **Pose check**: turn on the front or back camera, hold a pose and get a score out of 100, with what you're doing well, what to adjust and why. Covers 43 poses. Video is processed on the device and never saved or sent
 - **Gentle music** with an occasional chime: pads, soft keys or ocean waves, made live in the browser
 - A daily streak saved in your browser
