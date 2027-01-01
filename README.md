@@ -13,7 +13,7 @@ A yoga app with a different guided routine for each day of the week and an anima
 - **Guided sessions** of 5, 10, 15 or 20 minutes, with a countdown, breathing cues and automatic side switching
 - **Natural voice guide**: Heart (American, the default) or Emma (British)
 - **Pose check**: turn on the front or back camera, hold a pose and get a score out of 100, with what you're doing well, what to adjust and why. Covers 43 poses. Video is processed on the device and never saved or sent
-- **Gentle music** with an occasional chime: pads, soft keys or ocean waves, made live in the browser
+- **Gentle music** with an occasional chime: warm pads, slow piano, harp, bamboo flute, singing bowls, ocean waves, rain and birds, or a mix that changes through the session. All made live in the browser
 - A daily streak saved in your browser
 - Light and dark themes, and reduced-motion support
 
