@@ -1,4 +1,4 @@
-"""Records every sentence with Kokoro, a free AI voice model (Apache 2.0). Run by GitHub Actions."""
+"""Records every sentence with Kokoro, a free AI voice model (Apache 2.0). Run by GitHub Actions (.github/workflows/voice.yml)."""
 import json, pathlib, subprocess, sys
 import numpy as np, soundfile as sf
 from kokoro import KPipeline
