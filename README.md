@@ -13,6 +13,7 @@ A yoga app with a different guided routine for each day of the week and an anima
 - **Guided sessions** of 5, 10, 15 or 20 minutes, with a countdown, breathing cues and automatic side switching
 - **Natural voice guide**: Heart (American, the default) or Emma (British)
 - **Pose check**: turn on the front or back camera, hold a pose and get a score out of 100, with what you're doing well, what to adjust and why. Covers 43 poses. Video is processed on the device and never saved or sent
+- **Six guided meditations** of 3 to 20 minutes: simple breathing, calming breath, body scan, kindness, gratitude and sleep
 - **Gentle music** with an occasional chime: warm pads, slow piano, harp, bamboo flute, singing bowls, ocean waves, rain and birds, or a mix that changes through the session. The volume slider remembers your setting. All made live in the browser
 - A daily streak saved in your browser
 - Light and dark themes, and reduced-motion support
@@ -32,6 +33,7 @@ Everything is in `index.html`:
 - `R` holds the routines, Sunday first, with one list per level.
 - `NEEDS` sets the level where each harder pose first appears.
 - `T` tags what each pose works on and asks of the body, and `M` holds the moods. The plan builder uses both.
+- `MED` holds the meditation scripts, and `plan` spaces them over the time chosen.
 - `CHECK` lists the poses the camera can score, and `judge` does the scoring.
 
 `python3 tools/check.py` checks that hands, feet and joints land where each pose needs them, runs through a session, and redraws the pictures in `docs/`. It needs Playwright and Pillow.

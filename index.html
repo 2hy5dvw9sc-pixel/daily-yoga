@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Daily yoga</title>
-<meta name="claude:search" content="A yoga app with five levels from novice to guru, a different routine for each day of the week and an animated figure showing every pose. Check a pose with the camera for a score out of 100. Build a 7-day plan from your mood, focus areas and movements to avoid. Pick 5 to 20 minutes, follow a guided timer with a spoken voice guide and breathing cues, search a library of more than 60 poses and keep a practice streak. Flat dawn colours with a sun and hills. Also: yoga timer, stretching routine, workout player.">
+<meta name="claude:search" content="A yoga app with five levels from novice to guru, a different routine for each day of the week and an animated figure showing every pose. Check a pose with the camera for a score out of 100. Six guided meditations with a breathing circle. Build a 7-day plan from your mood, focus areas and movements to avoid. Pick 5 to 20 minutes, follow a guided timer with a spoken voice guide and breathing cues, search a library of more than 60 poses and keep a practice streak. Flat dawn colours with a sun and hills. Also: yoga timer, stretching routine, workout player.">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Gabarito:wght@600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#1c1433);--ink:light-dark(#2b1a4a,#f6ecf4);--soft:light-dark(#655a7a,#bfb2cf);--sky:light-dark(#ffc9b0,#33205a);--sun:light-dark(#ff7d50,#ff9a70);--far:light-dark(#f2a08c,#4a2c70);--near:light-dark(#d9727a,#5f3578);--line:light-dark(#eadfe6,#3b2d58);--act:light-dark(#2b1a4a,#ffc9b0);--on:light-dark(#fff,#2b1a4a);--mat:#12908a;--tint:light-dark(#fff0e9,#291d47);
@@ -54,7 +54,7 @@ p{margin:0}button{font:600 16px Figtree,system-ui,sans-serif;color:inherit;backg
 .week i{width:14px;height:14px;border-radius:50%;border:2px solid var(--soft)}
 .week .done i{background:var(--mat);border-color:var(--mat)}.week [aria-pressed=true]{background:var(--tint)}
 .streak{color:var(--soft);padding-bottom:8px}
-.own{display:flex;flex-wrap:wrap;gap:8px;padding-block:8px}.own .go{font-size:16px;background:var(--mat);color:#fff}.own #std{padding:0 14px}.own #chk{padding:0 22px;background:var(--act);color:var(--on)}
+.own{display:flex;flex-wrap:wrap;gap:8px;padding-block:8px}.own .go{font-size:16px;background:var(--mat);color:#fff}.own #std{padding:0 14px}.own #chk,.own #mbtn{padding:0 22px;background:var(--act);color:var(--on)}
 .sec{padding-block:28px}
 ol{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:0 32px}
 ol button{display:grid;grid-template-columns:92px 1fr auto;gap:14px;align-items:center;width:100%;text-align:left;padding:8px 0;border-radius:0;border-bottom:1px solid var(--line);font-weight:400}
@@ -62,7 +62,7 @@ ol .th{background:var(--tint);border-radius:12px;padding:4px}ol small{font-size:
 @media(min-width:760px){ol{grid-template-columns:1fr 1fr}}
 </style>
 <main>
-<div class="w"><div class="week" id="week" role="group" aria-label="Choose a day"></div><p class="streak" id="streak"></p><div class="own"><button id="build" class="go"></button><button id="chk">Check my pose</button><button id="std" hidden>Back to the standard week</button></div></div>
+<div class="w"><div class="week" id="week" role="group" aria-label="Choose a day"></div><p class="streak" id="streak"></p><div class="own"><button id="build" class="go"></button><button id="mbtn">Meditate</button><button id="chk">Check my pose</button><button id="std" hidden>Back to the standard week</button></div></div>
 <section class="w sec"><h2>In this session</h2><ol id="list"></ol></section>
 
 <style>
@@ -102,13 +102,14 @@ dialog .in{min-height:100%;max-width:640px;margin:auto;padding:14px max(4vw,16px
 <p class="cue" id="cue"></p>
 <button id="pchk">Check my pose with the camera</button>
 <div class="ctl" id="ctl"><button id="prev">Back</button><button class="go" id="pause">Pause</button><button id="next">Next</button></div>
+<button class="go" id="pmed" hidden>Finish with a 3-minute meditation</button>
 <label class="vol" id="pvolw"><span>Music volume</span><input type="range" id="pvol" min="0" max="100" step="1"><output id="pvolo"></output></label>
 </div></dialog>
 
 <style>
-#make,#vox{background:var(--tint)}#make h2,#vox h2{padding-top:4px}#make h3,#vox h3{margin-top:12px}#make .chips,#vox .chips{margin:0}#make small{font:400 14px Figtree,sans-serif;color:var(--soft)}
+#make,#vox,#med{background:var(--tint)}#make h2,#vox h2,#med h2{padding-top:4px}#make h3,#vox h3,#med h3{margin-top:12px}#make .chips,#vox .chips,#med .chips{margin:0}#make small{font:400 14px Figtree,sans-serif;color:var(--soft)}
 #make .foot{position:sticky;bottom:0;background:var(--tint);padding-block:12px;margin-top:auto}#make .foot button{width:100%}
-#vlist{display:grid;gap:8px}#vlist button{display:flex;justify-content:space-between;gap:12px;align-items:center;text-align:left;background:var(--bg);padding:8px 16px}#vlist [aria-pressed=true]{background:var(--act);color:var(--on)}#vlist small{color:inherit}
+#vlist,#zlist{display:grid;gap:8px}#zlist button{display:grid;text-align:left;background:var(--bg);padding:10px 16px;min-height:60px}#zlist small{font-weight:400}#zlist [aria-pressed=true]{background:var(--act);color:var(--on)}#vlist button{display:flex;justify-content:space-between;gap:12px;align-items:center;text-align:left;background:var(--bg);padding:8px 16px}#vlist [aria-pressed=true]{background:var(--act);color:var(--on)}#vlist small{color:inherit}
 #vox small{font-size:14px}
 </style>
 <dialog id="make" aria-labelledby="qh"><div class="in">
@@ -129,6 +130,23 @@ dialog .in{min-height:100%;max-width:640px;margin:auto;padding:14px max(4vw,16px
 <div id="vlist" role="group" aria-label="Voices"></div>
 <h3>Pace</h3><div class="chips" id="vspeed" role="group" aria-label="Pace"></div>
 <p><small>Voices marked natural are recordings made with an AI voice, so they sound the same on every phone. The others belong to your device, and on iPhone those sound robotic.</small></p>
+</div></dialog>
+<style>
+#zpick h3{margin-bottom:8px}.night .vol input{accent-color:#b9a6e6}#med.on{background:var(--sky)}#med.night{background:#1c1433;color:#d9cfe6}
+.orb{flex:1;min-height:260px;display:grid;place-items:center;position:relative}.orb i{position:absolute;width:min(74vw,340px);aspect-ratio:1;border-radius:50%;background:var(--sun);opacity:.9}.night .orb i{background:#4a2c70}
+.orb div{position:relative;width:min(80%,330px)}#zword{font:700 30px/1.1 Gabarito,sans-serif;text-align:center;min-height:1.1em}#zline{text-align:center;min-height:4.5em;font-size:18px;text-wrap:balance}#ztime{text-align:center;font:600 18px Figtree,sans-serif;font-variant-numeric:tabular-nums}
+.night button{background:#3b2d58!important;color:#f6ecf4!important}
+</style>
+<dialog id="med" aria-labelledby="zh"><div class="in">
+<div class="top"><h2 id="zh">Meditate</h2><button id="zclose">Close</button></div>
+<div id="zpick"><p>Sit or lie somewhere comfortable. A voice guides you, with quiet spaces in between.</p>
+<h3>Choose one</h3><div id="zlist" role="group" aria-label="Meditation"></div>
+<h3>How long?</h3><div class="chips" id="zmins" role="group" aria-label="Meditation length"></div>
+<p style="margin:14px 0"><small>You can open your eyes or stop at any time. If sitting quietly feels upsetting, that happens to some people, and it's fine to leave it for another day.</small></p>
+<button class="go" id="zgo" style="width:100%">Begin</button></div>
+<div id="zrun" hidden style="flex:1;display:flex;flex-direction:column;gap:12px"><div class="orb"><i id="zorb"></i><div id="zfig"></div></div><div id="zword"></div><p id="zline" aria-live="off"></p><div id="ztime"></div>
+<div class="row" id="zctl" style="display:flex;gap:10px"><button class="go" id="zpause" style="flex:1">Pause</button><button class="vo"></button><button class="mu"></button></div>
+<label class="vol" id="zvolw"><span>Music volume</span><input type="range" id="zvol" min="0" max="100" step="1"><output id="zvolo"></output></label></div>
 </div></dialog>
 <style>
 #cam{background:var(--tint)}#cam h2{padding-top:4px}
@@ -393,7 +411,7 @@ const R=[
  'catcow puppy needle sphinx bridge ltwist rest','catcow bird needle locust child bridge four ltwist rest','catcow bird needle updog camel child cow ltwist rest','catcow bird dog locust bow child plow fish hug rest','catcow bird flow locust bow wheel child plow fish rest']],
 ['Find your balance','Steady feet, quiet mind',[
  'mount side toes bird gate child rest','mount toes knee tree war2 pyramid child rest','salute tree eagle war3 tri half child rest','salute tree eagle half dancer split crow child rest','salute eagle war3 half dancer split crow head child rest']],
-['Core Friday','A strong middle, then a good stretch',[
+['Inner strength','A strong middle, then a good stretch',[
  'catcow bird bug bridge staff hug rest','catcow bird plank fplank bug revtab hknee rest','bird fplank kplank splank boat revplank sit rest','flow low kplank splank boat crow bow twist rest','flow low kplank splank crow boat fstand child sit rest']],
 ['Saturday flow','A bit of everything, one breath at a time',[
  'seat fold lunge hsplit hknee bfly legsup rest','sun war2 revwar angle wfold garland hknee rest','sun war2 half eagle lizard cow four rest','sun war2 half dancer lizard dolphin wheel shoulder fish rest','salute flow low updog dancer hand fstand king shoulder rest']]
@@ -455,7 +473,7 @@ function draw(o,t){const v=solve(o.id,t),e=o.e,{z,sh,hd}=v;
 const drop=box=>box.querySelectorAll('svg').forEach(s=>{live.delete(s._o);seen.unobserve(s)});
 
 /* ---------- Saved state ---------- */
-let S={mins:10,level:0,voice:true,vname:'',speed:.94,mon:true,music:'mix',vol:63,log:[],n:[0,0,0,0,0]};try{S={...S,...JSON.parse(localStorage.getItem('daily-yoga')||'{}')}}catch{}
+let S={mins:10,level:0,voice:true,vname:'',speed:.94,mon:true,music:'mix',vol:63,med:'breath',zm:5,log:[],n:[0,0,0,0,0]};try{S={...S,...JSON.parse(localStorage.getItem('daily-yoga')||'{}')}}catch{}
 /* Natural voices arrived in version 2: start everyone on them once. */
 if(S.vv!==2){S.vname='';S.vv=2}
 if(S.mvol){S.vol=Math.round(100*S.mvol**(2/3));delete S.mvol}
@@ -679,11 +697,54 @@ function guide(x,c,w){const n=x.f.length,first=c===0;
 /* Said once per pose. Without the camera the app can't see anyone, so these never claim to. */
 const CHEER=['Keep going, and let your shoulders soften.','A smaller version of this pose still counts.','If you are wobbling, that is your balance learning.','Notice one place you can relax a little more.','Check your jaw. Let it unclench.','Slow and steady is exactly right.','If it feels like too much, ease back a little. That is good practice.','Let each breath out be a little longer than the breath in.'];
 
+/* ---------- Meditation ----------
+   open: spoken at the start · mid: spread evenly through the time · end: the last words.
+   Long sits get a few extra gentle reminders, so the gaps never feel abandoned. */
+const SETTLE='Find a comfortable position, sitting or lying down. Close your eyes, or rest your gaze on one spot.';
+const MED={
+breath:{n:'Simple breathing',d:'Follow your breath and let thoughts pass. A good place to start.',open:[SETTLE,'Let your shoulders drop. There is nothing you need to do right now.'],mid:['Notice your breath, without changing it.','Feel the air moving in through your nose, and out again.','Find the place where you feel your breath most clearly. Rest your attention there.','Notice the small pause at the end of each breath out.','Thoughts will come. Let them pass like clouds, and return to your breath.','Just this breath. Then the next one.','Let each breath be as long, or as short, as it wants to be.'],end:['Begin to notice the sounds around you.','Wiggle your fingers and toes. When you are ready, open your eyes.']},
+calm:{n:'Calming breath',d:'Breathe in for four, out for six. Helps when you feel tense.',paced:1,open:[SETTLE,'We will breathe in for four, and out for six. If that feels too long, go at your own pace.'],mid:['Keep following this slow, even rhythm.','Let the breath out be soft, like a quiet sigh.','Let your belly rise as you breathe in, and fall as you breathe out.','With each breath out, let go of a little more tension.','Relax your hands. Relax your forehead.'],end:['Let your breathing go back to normal.','Notice how you feel now. When you are ready, open your eyes.']},
+scan:{n:'Body scan',d:'Move your attention slowly from head to toe, softening as you go.',lie:1,open:[SETTLE,'We will travel slowly through your body. There is nothing to fix. Just notice.'],mid:['Bring your attention to the top of your head, and your forehead. Let them soften.','Notice your eyes, your cheeks and your jaw. Let your teeth part a little.','Move down to your neck and shoulders. Let them be heavy.','Feel your arms, all the way to your fingertips.','Notice your chest, rising and falling.','Let your belly be soft.','Feel your back, and everything that is holding you up.','Bring your attention to your hips. Let them settle.','Notice your legs. Your thighs, your knees and your calves.','Feel your feet, and each of your toes.','Now feel your whole body at once, breathing.'],end:['Gently bring some movement back into your hands and feet.','Take your time. When you are ready, open your eyes.']},
+kind:{n:'Kindness',d:'Send warm wishes to yourself and to other people.',open:[SETTLE,'We will offer some kind wishes, first to yourself, and then to others.'],mid:['Picture yourself as you are today. Silently say, may I be safe.','May I be well.','May I be kind to myself.','Now bring to mind someone who is easy to love. Wish them the same. May you be safe.','May you be well. May you be at ease.','Think of someone you see often, but hardly know. Wish them well too.','Let that kindness spread outwards, to everyone near you, and far away.','Come back to yourself. Let some of that kindness land here.'],end:['Notice how your heart feels, whatever is there.','Take that kindness into your day. When you are ready, open your eyes.']},
+thanks:{n:'Gratitude',d:'Look back on the small good things, and let them sink in.',open:[SETTLE,'We will spend a little time with the good things, large or small.'],mid:['Think of one small thing that went well lately. It can be very ordinary.','Remember it in detail. Where were you? What could you see and hear?','Notice how it feels in your body to remember it.','Bring to mind someone who has helped you. Silently thank them.','Think of something your body lets you do each day.','Think of one thing about today that you would like to keep.','If nothing comes to mind, that is fine. Just rest here with your breath.'],end:['Choose one of those good things to take with you.','When you are ready, open your eyes.']},
+sleep:{n:'Drift off to sleep',d:'For bedtime. The screen goes dark and it ends quietly.',lie:1,night:1,open:['Lie down and get comfortable. Let the bed take your weight.','There is nothing left to do today. You can let it go.'],mid:['Let your breath slow down, all by itself.','Let your face go soft. Your forehead, your eyes, your jaw.','Let your arms grow heavy.','Let your legs grow heavy, and sink down.','Each breath out takes you a little deeper.','If thoughts come, let them drift by. You can think about them tomorrow.','You are warm. You are resting.','There is no need to listen any more. Just rest.'],end:[]}};
+const AGAIN=['If your mind has wandered, that is normal. Gently come back.','You are doing well. Stay with it.','Soften your shoulders once more.','There is nowhere else to be.'],MEND='Your meditation is complete. Well done.';
+const SAYS=t=>parts(t).length*.7+t.split(' ').length*.42;
+function plan(k,T){const m=MED[k],out=[];let t=4;for(const q of[m.n+'.',...m.open]){out.push({at:t,text:q});t+=SAYS(q)+2.5}
+  const start=t,last=T-(m.end.reduce((n,q)=>n+SAYS(q)+3,0)||15)-4;if(m.paced){for(let i=0;i<5;i++){out.push({at:start+i*10,text:'Breathe in.',b:1});out.push({at:start+i*10+4,text:'Breathe out.',b:1})}t=start+54}
+  const room=last-t,max=Math.max(1,Math.floor(room/13)),mid=m.mid.length<=max?m.mid:Array.from({length:max},(_,i)=>m.mid[Math.round(i*(m.mid.length-1)/Math.max(1,max-1))]),gap=room/mid.length;let a=0;
+  mid.forEach((q,i)=>{out.push({at:t+i*gap,text:q});if(gap>70&&!m.night)out.push({at:t+(i+.55)*gap,text:AGAIN[a++%AGAIN.length]})});
+  t=last;for(const q of m.end){out.push({at:t,text:q});t+=SAYS(q)+3}return{lines:out,start}}
+let Z=null,awake=null;
+/* Stop the screen locking mid-session, which would also stop the sound. */
+async function stayAwake(on){try{if(on&&!awake&&navigator.wakeLock){awake=await navigator.wakeLock.request('screen');awake.addEventListener('release',()=>awake=null)}else if(!on&&awake){const w=awake;awake=null;await w.release()}}catch{awake=null}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(G&&!G.done||Z&&!Z.done))stayAwake(true)});
+function zform(){$('zlist').innerHTML=Object.entries(MED).map(([k,m])=>`<button data-k="${k}" aria-pressed="${k===S.med}"><span>${m.n}</span><small>${m.d}</small></button>`).join('');chips('zmins',[3,5,10,15,20].map(v=>[v,v+' min']),S.zm)}
+function medOpen(){audio();zform();$('zpick').hidden=false;$('zrun').hidden=true;$('zh').textContent='Meditate';$('zclose').textContent='Close';$('med').className='';if(!$('med').open)$('med').showModal();$('med').scrollTop=0}
+function medStart(k,min){audio();const m=MED[k],T=min*60,q=plan(k,T);Z={k,m,T,t:0,i:0,paused:false,done:false,...q};$('zpick').hidden=true;$('zrun').hidden=false;$('zctl').hidden=false;$('zh').textContent=m.n;$('zclose').textContent='End';$('med').className='on'+(m.night?' night':'');$('zword').textContent='';$('zline').textContent=m.lie?'Get comfortable. You can lie down for this one.':'Get comfortable.';
+  drop($('zfig'));const id=m.lie?'rest':'seat',o=figure(id,$('zfig'));draw(o,X[id].f.reduce((n,f)=>n+f[1],0)-.01);live.delete(o);if(!$('med').open)$('med').showModal();$('med').scrollTop=0;preload(q.lines.slice(0,5).map(l=>l.text).join(' '));zpause(false);chime(396);stayAwake(true);$('zpause').focus()}
+function zpause(v){Z.paused=v;$('zpause').textContent=v?'Resume':'Pause';if(v){quiet();stopMusic()}else playMusic()}
+function medTick(dt){if(Z.paused||Z.done)return;Z.t+=dt;const{t,T,m,lines,start}=Z,l=lines[Z.i];
+  if(l&&t>=l.at&&!busy()){Z.i++;if(!(l.b&&t>l.at+1.5)){if(!l.b)$('zline').textContent=l.text;say(l.text)}const nx=lines[Z.i];if(nx)preload(nx.text)}
+  const c=((t-start)%10+10)%10,inn=c<4,u=inn?c/4:1-(c-4)/6,e=(1-Math.cos(Math.PI*u))/2;if(!still.matches)$('zorb').style.transform=`scale(${(.74+.26*e).toFixed(3)})`;
+  const w=m.paced&&t>=start&&t<T-20?(inn?'Breathe in':'Breathe out'):'';if($('zword').textContent!==w)$('zword').textContent=w;
+  const left=clock(Math.max(0,Math.ceil(T-t)))+' left';if($('ztime').textContent!==left)$('ztime').textContent=left;
+  if(t>=T&&!busy())medDone()}
+function medDone(){Z.done=true;if(!S.log.includes(key(now())))S.log.push(key(now()));S.sits=(S.sits||0)+1;save();stayAwake(false);$('zctl').hidden=true;$('zword').textContent='';$('ztime').textContent='';$('zclose').textContent='Done';
+  if(Z.m.night){$('zline').textContent='Sleep well.';if(MU){MU.g.gain.cancelScheduledValues(ac.currentTime);MU.g.gain.setTargetAtTime(0,ac.currentTime,6)}setTimeout(()=>{if(Z&&Z.done)stopMusic()},25000)}
+  else{chime(396);setTimeout(()=>chime(528),1800);$('zline').textContent=`${MEND} That's ${streak()} day${streak()>1?'s':''} in a row.`;say(MEND);$('zclose').focus()}home()}
+$('mbtn').onclick=medOpen;
+on('zlist','button',b=>{S.med=b.dataset.k;save();zform();$('zlist').querySelector(`[data-k="${S.med}"]`).focus()});
+on('zmins','button',b=>{S.zm=+b.dataset.k;save();zform();$('zmins').querySelector(`[data-k="${S.zm}"]`).focus()});
+$('zgo').onclick=()=>medStart(S.med,S.zm);$('zpause').onclick=()=>zpause(!Z.paused);$('zclose').onclick=()=>$('med').close();
+$('med').addEventListener('close',()=>{if(Z){Z=null;quiet();stopMusic();drop($('zfig'));$('zfig').replaceChildren()}stayAwake(false)});
+$('pmed').onclick=()=>{$('play').close();medStart('breath',3)};
+
 /* Every sentence the app can say, so the recordings can be made to match. */
 function allLines(){const L=new Set(),add=t=>parts(t).forEach(q=>L.add(q)),sides=['left','right'];
   ['morning','afternoon','evening'].forEach(t=>add(`Good ${t}, and welcome.`));[...R.map(d=>d[0]),...Object.values(M).map(m=>m[1]),'Made for you'].forEach(n=>add(`This is ${n}.`));
   for(let n=3;n<=12;n++)for(const m of[5,10,15,20])add(`${n} poses over ${m} minutes.`);add(BEGIN);add(SAMPLE);
-  for(const i in X){add(X[i].n+'.');X[i].f.forEach(f=>{add(f[2]+'.');add(f[3])})}add('Now the other side. Last one.');CHEER.forEach(add);ENDS.forEach(add);
+  for(const i in X){add(X[i].n+'.');X[i].f.forEach(f=>{add(f[2]+'.');add(f[3])})}add('Now the other side. Last one.');for(const k in MED){const m=MED[k];[m.n+'.',...m.open,...m.mid,...m.end].forEach(add)}AGAIN.forEach(add);add(MEND);CHEER.forEach(add);ENDS.forEach(add);
   for(const i in CHECK)add(`Get into ${CHECK[i][2]||X[i].n}.`);add("Face the camera. Turn side-on. I'll check in ten seconds. Hold it there. I couldn't see enough of you. Try stepping back a little. Next time, try this.");
   for(let n=0;n<=100;n++)add(`You scored ${n} out of 100.`);WORDS.forEach(add);STAYED.forEach(add);BACK.forEach(add);HOW.forEach(h=>h[1]&&add(h[1]));
   ['Your back is tall, with your shoulders over your hips.','Your upper body is at just the right angle.','Both legs are right where they should be.','Both arms are beautifully placed.','Bring your shoulders over your hips.','Lift your chest a little higher.','Lower your chest a little more.'].forEach(add);
@@ -743,22 +804,22 @@ let MU=null;
 let queue=[],lastStyle='';
 function nextStyle(){if(!queue.length){queue=Object.keys(STYLES).map(k=>[Math.random(),k]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);if(queue[0]===lastStyle)queue.push(queue.shift())}return lastStyle=queue.shift()}
 function changeMusic(){if(MU&&S.music==='mix'&&ac.currentTime-MU.since>55){stopMusic();playMusic()}}
-function playMusic(){if(!S.mon||MU||!audio())return;const g=ac.createGain(),duck=ac.createGain();g.gain.value=0;g.connect(duck).connect(ac.destination);const m=compose(ac,g,S.music==='mix'?nextStyle():S.music);m.fill(ac.currentTime+4);
+function playMusic(){if(!S.mon||MU||!audio())return;const g=ac.createGain(),duck=ac.createGain();g.gain.value=0;g.connect(duck).connect(ac.destination);const m=compose(ac,g,S.music!=='mix'?S.music:Z?any(['pads','bowls','ocean','rain']):nextStyle());m.fill(ac.currentTime+4);
   g.gain.linearRampToValueAtTime(loud(),ac.currentTime+3);MU={m,g,since:ac.currentTime,id:setInterval(()=>{m.fill(ac.currentTime+4);duck.gain.setTargetAtTime(busy()?.4:1,ac.currentTime,.5)},400)}}
 function stopMusic(){if(!MU)return;const{m,g,id}=MU;MU=null;clearInterval(id);const t=ac.currentTime;g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(0,t,.4);setTimeout(()=>{m.end();g.disconnect()},2500)}
 /* Hearing isn't linear, so the slider is curved to feel even from end to end. */
 const loud=()=>(S.vol/100)**1.5;
-function volUI(){for(const i of['mvol','pvol']){$(i).value=S.vol;$(i+'o').textContent=S.vol+'%';$(i+'w').hidden=!S.mon}}
-for(const i of['mvol','pvol']){$(i).oninput=()=>{S.vol=+$(i).value;volUI();save();if(MU){const g=MU.g.gain,t=ac.currentTime;g.cancelScheduledValues(t);g.setTargetAtTime(loud(),t,.08)}else if(!G||!G.paused||G.done)playMusic()}}
+function volUI(){for(const i of['mvol','pvol','zvol']){$(i).value=S.vol;$(i+'o').textContent=S.vol+'%';$(i+'w').hidden=!S.mon}}
+for(const i of['mvol','pvol','zvol']){$(i).oninput=()=>{S.vol=+$(i).value;volUI();save();if(MU){const g=MU.g.gain,t=ac.currentTime;g.cancelScheduledValues(t);g.setTargetAtTime(loud(),t,.08)}else if(Z?!Z.paused&&!Z.done:!G||!G.paused||G.done)playMusic()}}
 const musicUI=()=>document.querySelectorAll('.mu').forEach(b=>{b.textContent=S.mon?'Music on':'Music off';b.setAttribute('aria-pressed',S.mon)})||volUI();
-document.querySelectorAll('.mu').forEach(b=>b.onclick=()=>{audio();S.mon=!S.mon;save();musicUI();if(!S.mon)stopMusic();else if(G&&!G.paused||G&&G.done)playMusic()});
+document.querySelectorAll('.mu').forEach(b=>b.onclick=()=>{audio();S.mon=!S.mon;save();musicUI();if(!S.mon)stopMusic();else if(G&&(!G.paused||G.done)||Z&&!Z.paused&&!Z.done)playMusic()});
 musicUI();
 /* A soft bell between poses, part of the music. */
 let hall=null;
 function chime(f=528){if(!S.mon||!ac)return;if(!hall){hall=ac.createGain();const v=room(ac),w=ac.createGain();w.gain.value=.5;hall.connect(ac.destination);hall.connect(v).connect(w).connect(ac.destination)}bell(ac,hall,f,ac.currentTime+.02,.16*loud()+.0001)}
 
 let G=null;
-function open(ids,j,session){audio();G={ids,j,session,sec:60,left:0,paused:false,done:false,start:j};
+function open(ids,j,session){audio();stayAwake(true);$('pmed').hidden=true;G={ids,j,session,sec:60,left:0,paused:false,done:false,start:j};
   $('ctl').hidden=false;$('bar').innerHTML=ids.map(()=>'<div><b></b></div>').join('');$('play').showModal();load(j);if(session&&j===0)say(`${hello()}, and welcome. This is ${heading()[0]}. ${ids.length} poses over ${S.mins} minutes. ${BEGIN}`,true);$('pause').focus()}
 function load(j){quiet();G.j=j;G.sec=G.session?each(G.ids[j]):60*wt(G.ids[j]);G.left=G.sec;G.t=0;G.last='';G.flip=false;const x=X[G.ids[j]];drop($('scene'));G.fig=figure(G.ids[j],$('scene'));
   $('pname').textContent=x.n;$('pchk').hidden=!CHECK[G.ids[j]];$('prev').disabled=j===0;$('next').textContent=j===G.ids.length-1?'Finish':'Next';setPause(false);changeMusic();chime();[j,j+1].forEach(k=>{const y=X[G.ids[k]];if(y)preload(y.n+'. '+y.f.map(f=>f[2]+'. '+f[3]).join(' ')+(y.two?' Now the other side.':''))})}
@@ -769,12 +830,12 @@ function next(skipped){if(G.j<G.ids.length-1)return load(G.j+1);
   const full=G.start===0&&!G.skip;if(full){S.n[S.level]++;if(!S.log.includes(key(now())))S.log.push(key(now()));save()}
   $('pname').textContent=full?'Session complete':'All done';$('breath').textContent='';$('side').textContent='';$('time').textContent='';
   $('cue').textContent=full?`That's ${streak()} day${streak()>1?'s':''} in a row. Take a slow breath before you get up.`:'You skipped some poses, so this one is not added to your streak.';
-  $('ctl').hidden=$('pchk').hidden=true;chime(396);say(ENDS[full?0:1]);home();$('close').focus()}
+  $('ctl').hidden=$('pchk').hidden=true;$('pmed').hidden=false;stayAwake(false);chime(396);say(ENDS[full?0:1]);home();$('close').focus()}
 $('next').onclick=()=>{G.skip=true;next()};
 $('prev').onclick=()=>load(Math.max(0,G.j-1));
 $('pause').onclick=()=>setPause(!G.paused);
 $('close').onclick=()=>$('play').close();
-$('play').addEventListener('close',()=>{quiet();stopMusic();drop($('scene'));$('scene').replaceChildren();G=null});
+$('play').addEventListener('close',()=>{quiet();stopMusic();stayAwake(false);drop($('scene'));$('scene').replaceChildren();G=null});
 document.addEventListener('keydown',e=>{if(!G||G.done||$('cam').open||e.target.type==='range')return;if(e.key==='ArrowRight')$('next').click();else if(e.key==='ArrowLeft')$('prev').click();else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$('pause').click()}});
 function tick(dt){if(G.paused||G.done)return;const x=X[G.ids[G.j]],hold=busy()&&talk.hold;
   if(!hold){G.t+=dt;G.left-=dt}if(G.left<=0)return next();
@@ -788,10 +849,10 @@ function tick(dt){if(G.paused||G.done)return;const x=X[G.ids[G.j]],hold=busy()&&
   [...$('bar').children].forEach((d,i)=>d.firstChild.style.width=(i<G.j?100:i>G.j?0:(1-G.left/G.sec)*100)+'%')}
 
 let prev=0;function loop(ms){const dt=Math.min(.25,(ms-prev)/1000);prev=ms;
-  if($('cam').open);else if(G)tick(dt);else for(const o of live)if(o.seen){o.t+=dt;draw(o,o.t)}
+  if($('cam').open);else if(Z)medTick(dt);else if($('med').open);else if(G)tick(dt);else for(const o of live)if(o.seen){o.t+=dt;draw(o,o.t)}
   requestAnimationFrame(loop)}
 $('np').textContent=Object.keys(X).length;home();library();requestAnimationFrame(loop);
-window.yoga={gain:()=>MU&&MU.g.gain.value,playing:()=>MU?lastStyle:'',allLines,compose,parts,cid,have,STYLES,noAdvice:()=>{const bad=new Set();for(const a in CHECK)for(const b in CHECK){const v=solve(b,holdAt(b)),q=Array.from({length:33},()=>[0,0,0]);[0,1].forEach(i=>{q[11+i]=[...v.sh,1];q[23+i]=[...v.z.p,1];q[13+i]=[...v.A[i][0],1];q[15+i]=[...v.A[i][1],1];q[25+i]=[...v.L[i][0],1];q[27+i]=[...v.L[i][1],1]});const j=judge(q,a);if(j)j.tips.forEach(t=>how(t)||bad.add(t))}return[...bad].join(' ')||'none'},P,X,solve,figure,make,judge,CHECK,holdAt,R,S,M,FOCUS,AVOID,asks,works,lv}; /* handy in the console, and used by tools/check.py */
+window.yoga={MED,plan,medTick:dt=>medTick(dt),sit:()=>Z,gain:()=>MU&&MU.g.gain.value,playing:()=>MU?lastStyle:'',allLines,compose,parts,cid,have,STYLES,noAdvice:()=>{const bad=new Set();for(const a in CHECK)for(const b in CHECK){const v=solve(b,holdAt(b)),q=Array.from({length:33},()=>[0,0,0]);[0,1].forEach(i=>{q[11+i]=[...v.sh,1];q[23+i]=[...v.z.p,1];q[13+i]=[...v.A[i][0],1];q[15+i]=[...v.A[i][1],1];q[25+i]=[...v.L[i][0],1];q[27+i]=[...v.L[i][1],1]});const j=judge(q,a);if(j)j.tips.forEach(t=>how(t)||bad.add(t))}return[...bad].join(' ')||'none'},P,X,solve,figure,make,judge,CHECK,holdAt,R,S,M,FOCUS,AVOID,asks,works,lv}; /* handy in the console, and used by tools/check.py */
 }
 </script>
 </body>
