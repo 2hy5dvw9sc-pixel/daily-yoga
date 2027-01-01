@@ -38,6 +38,8 @@ Everything is in `index.html`:
 
 `python3 tools/check.py` checks that hands, feet and joints land where each pose needs them, runs through a session, and redraws the pictures in `docs/`. It needs Playwright and Pillow.
 
+Before releasing any change to `index.html`, run `python3 tools/stamp.py`. Phones with a saved copy use that version to spot the update.
+
 ## Voice recordings
 
 The clips in `voice/` are AI-generated with [Kokoro](https://github.com/hexgrad/kokoro) (Apache 2.0), one per sentence. After changing any wording, run `python3 tools/voice_lines.py` and push: a GitHub Action records the new sentences and commits them. Until then, a changed line is read by the device's own voice.

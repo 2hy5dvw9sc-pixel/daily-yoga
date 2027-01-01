@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Daily yoga</title>
+<meta name="version" content="03528a8a06">
 <meta name="claude:search" content="A yoga app with five levels from novice to guru, a different routine for each day of the week and an animated figure showing every pose. Check a pose with the camera for a score out of 100. Six guided meditations with a breathing circle. Build a 7-day plan from your mood, focus areas and movements to avoid. Pick 5 to 20 minutes, follow a guided timer with a spoken voice guide and breathing cues, search a library of more than 60 poses and keep a practice streak. Flat dawn colours with a sun and hills. Also: yoga timer, stretching routine, workout player.">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Gabarito:wght@600;700&display=swap" rel="stylesheet">
 <style>
@@ -81,22 +82,23 @@ ol .th{background:var(--tint);border-radius:12px;padding:4px}ol small{font-size:
 
 <style>
 dialog{width:100%;height:100%;max-width:none;max-height:none;border:0;padding:0;background:var(--sky);color:var(--ink);overflow:auto}
-dialog .in{min-height:100%;max-width:640px;margin:auto;padding:14px max(4vw,16px) 24px;display:flex;flex-direction:column;gap:12px}
+dialog .in{min-height:100%;min-height:100dvh;max-width:640px;margin:auto;padding:14px max(4vw,16px) 24px;display:flex;flex-direction:column;gap:12px}
 .bar{display:flex;gap:4px;align-items:center}.bar div{flex:1;height:6px;border-radius:3px;background:var(--far);overflow:hidden}.bar b{display:block;height:100%;background:var(--ink);width:0}
 .top{display:flex;justify-content:space-between;align-items:center}.top button{padding:0 8px;font-size:15px}
-.scene{flex:1;display:grid;place-items:end center;position:relative;min-height:230px}
-.scene::before{content:"";position:absolute;width:min(62vw,300px);aspect-ratio:1;border-radius:50%;background:var(--sun);top:50%;left:50%;translate:-50% -50%;scale:var(--br,1)}
-.scene .fig{position:relative;max-height:52vh}
+.scene{flex:1 1 0;display:grid;place-items:center;position:relative;min-height:200px;container-type:size}
+.scene::before{content:"";position:absolute;width:min(72cqw,92cqh);aspect-ratio:1;border-radius:50%;background:var(--sun);top:50%;left:50%;translate:-50% -50%;scale:var(--br,1)}
+.scene .fig{position:absolute;inset:0;width:100%;height:100%}
+dialog:focus{outline:0}
 .cue{min-height:3em;font-size:18px}.now{display:flex;justify-content:space-between;align-items:end;gap:12px}
 .time{font:700 44px/1 Gabarito,sans-serif;font-variant-numeric:tabular-nums}
 .ctl{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:10px}.ctl button{background:var(--bg);min-height:56px}.ctl .go{background:var(--act);padding:0}
 .vol{display:grid;grid-template-columns:auto minmax(0,1fr) 3em;gap:12px;align-items:center;min-height:44px;font-size:15px}.vol input{width:100%;height:44px;margin:0;accent-color:var(--act)}.vol output{text-align:right;font-variant-numeric:tabular-nums}
-#pchk{align-self:start;padding:0;text-decoration:underline;text-underline-offset:4px}
+#pchk{align-self:start;justify-self:start;padding:0;text-decoration:underline;text-underline-offset:4px}
 button:disabled{opacity:.38;cursor:not-allowed;box-shadow:none}
 .ctl button:disabled{background:transparent}
 [hidden]{display:none!important}
 </style>
-<dialog id="play" aria-labelledby="pname"><div class="in">
+<dialog id="play" tabindex="-1" autofocus aria-labelledby="pname"><div class="in">
 <div class="top"><button id="close">Close</button><span id="side"></span><span><button class="vo"></button><button class="mu"></button></span></div>
 <div class="bar" id="bar"></div>
 <div class="scene" id="scene"></div>
@@ -114,7 +116,7 @@ button:disabled{opacity:.38;cursor:not-allowed;box-shadow:none}
 #vlist,#zlist{display:grid;gap:8px}#zlist button{display:grid;text-align:left;background:var(--bg);padding:10px 16px;min-height:60px}#zlist small{font-weight:400}#zlist [aria-pressed=true]{background:var(--act);color:var(--on)}#vlist button{display:flex;justify-content:space-between;gap:12px;align-items:center;text-align:left;background:var(--bg);padding:8px 16px}#vlist [aria-pressed=true]{background:var(--act);color:var(--on)}#vlist small{color:inherit}
 #vox small{font-size:14px}
 </style>
-<dialog id="make" aria-labelledby="qh"><div class="in">
+<dialog id="make" tabindex="-1" autofocus aria-labelledby="qh"><div class="in">
 <div class="top"><h2 id="qh">Build my plan</h2><button id="qno">Cancel</button></div>
 <h3>How do you feel?</h3><div class="chips" id="qmood" role="group" aria-label="Mood"></div>
 <h3>What do you want to work on? <small>Pick any</small></h3><div class="chips" id="qfocus" role="group" aria-label="Focus"></div>
@@ -123,7 +125,7 @@ button:disabled{opacity:.38;cursor:not-allowed;box-shadow:none}
 <h3>Time each day</h3><div class="chips" id="qmins" role="group" aria-label="Plan length"></div>
 <div class="foot"><button class="go" id="qgo">Make my 7-day plan</button></div>
 </div></dialog>
-<dialog id="vox" aria-labelledby="vh"><div class="in">
+<dialog id="vox" tabindex="-1" autofocus aria-labelledby="vh"><div class="in">
 <div class="top"><h2 id="vh">Voice and music</h2><button id="vdone">Done</button></div>
 <h3>Music</h3><div class="chips" id="mstyle" role="group" aria-label="Music"></div>
 <p id="mnote"><small>Mix it up changes the style as you move through your session.</small></p>
@@ -135,21 +137,31 @@ button:disabled{opacity:.38;cursor:not-allowed;box-shadow:none}
 </div></dialog>
 <style>
 #zpick h3{margin-bottom:8px}.night .vol input{accent-color:#b9a6e6}#med.on{background:var(--sky)}#med.night{background:#1c1433;color:#d9cfe6}
-.orb{flex:1;min-height:260px;display:grid;place-items:center;position:relative}.orb i{position:absolute;width:min(74vw,340px);aspect-ratio:1;border-radius:50%;background:var(--sun);opacity:.9}.night .orb i{background:#4a2c70}
-.orb div{position:relative;width:min(80%,330px)}#zword{font:700 30px/1.1 Gabarito,sans-serif;text-align:center;min-height:1.1em}#zline{text-align:center;min-height:4.5em;font-size:18px;text-wrap:balance}#ztime{text-align:center;font:600 18px Figtree,sans-serif;font-variant-numeric:tabular-nums}
+#zrun{flex:1;display:flex;flex-direction:column;gap:12px}.orb{flex:1 1 0;min-height:200px;display:grid;place-items:center;position:relative;container-type:size}.orb i{position:absolute;width:min(86cqw,98cqh);aspect-ratio:1;border-radius:50%;background:var(--sun);opacity:.9}.night .orb i{background:#4a2c70}
+.orb div{position:relative;width:min(88cqw,98cqh)}#zword{font:700 30px/1.1 Gabarito,sans-serif;text-align:center;min-height:1.1em}#zline{text-align:center;min-height:4.5em;font-size:18px;text-wrap:balance}#ztime{text-align:center;font:600 18px Figtree,sans-serif;font-variant-numeric:tabular-nums}
 .night button{background:#3b2d58!important;color:#f6ecf4!important}
 </style>
-<dialog id="med" aria-labelledby="zh"><div class="in">
+<dialog id="med" tabindex="-1" autofocus aria-labelledby="zh"><div class="in">
 <div class="top"><h2 id="zh">Meditate</h2><button id="zclose">Close</button></div>
 <div id="zpick"><p>Sit or lie somewhere comfortable. A voice guides you, with quiet spaces in between.</p>
 <h3>Choose one</h3><div id="zlist" role="group" aria-label="Meditation"></div>
 <h3>How long?</h3><div class="chips" id="zmins" role="group" aria-label="Meditation length"></div>
 <p style="margin:14px 0"><small>You can open your eyes or stop at any time. If sitting quietly feels upsetting, that happens to some people, and it's fine to leave it for another day.</small></p>
 <button class="go" id="zgo" style="width:100%">Begin</button></div>
-<div id="zrun" hidden style="flex:1;display:flex;flex-direction:column;gap:12px"><div class="orb"><i id="zorb"></i><div id="zfig"></div></div><div id="zword"></div><p id="zline" aria-live="off"></p><div id="ztime"></div>
+<div id="zrun" hidden><div class="orb"><i id="zorb"></i><div id="zfig"></div></div><div id="zword"></div><p id="zline" aria-live="off"></p><div id="ztime"></div>
 <div class="row" id="zctl" style="display:flex;gap:10px"><button class="go" id="zpause" style="flex:1">Pause</button><button class="vo"></button><button class="mu"></button></div>
 <label class="vol" id="zvolw"><span>Music volume</span><input type="range" id="zvol" min="0" max="100" step="1"><output id="zvolo"></output></label></div>
 </div></dialog>
+<style>
+@media(min-width:600px) and (min-aspect-ratio:11/10) and (max-height:820px){
+dialog .in{max-width:1080px}
+#play .in{display:grid;grid-template-columns:1.15fr 1fr;grid-template-rows:auto auto 1fr auto auto auto auto 1fr;gap:10px 32px}
+#play .top,#play .bar{grid-column:1/-1}#play .scene{grid-column:1;grid-row:3/9}#play .now{grid-row:3;align-self:end}#play .cue{grid-row:4;min-height:2.6em}#play #pchk{grid-row:5}#play .ctl{grid-row:6}#play #pmed{grid-row:7}#play .vol{grid-row:8;align-self:start}
+#play .in>:not(.top,.bar,.scene){grid-column:2}
+#zrun{display:grid;grid-template-columns:1.15fr 1fr;grid-template-rows:1fr auto auto auto 1fr;gap:10px 32px}#zrun .orb{grid-column:1;grid-row:1/6}#zrun>:not(.orb){grid-column:2}#zword{align-self:end}#zrun .vol{align-self:start}
+#cam .in{display:grid;grid-template-columns:1.15fr 1fr;grid-auto-rows:min-content;align-content:start;gap:10px 28px}#cam .top{grid-column:1/-1}#cam .view{grid-column:1;grid-row:2/9;min-height:0;height:calc(100dvh - 96px);position:sticky;top:14px}#cam .in>:not(.top,.view){grid-column:2}}
+@media(max-height:430px){dialog .in{padding-block:6px 10px}.scene,.orb{min-height:150px}#play .in,#zrun{row-gap:4px}.ctl button,#zctl button{min-height:46px}#play .cue,#zline{min-height:0;font-size:16px}#play .time{font-size:34px}}
+</style>
 <style>
 #cam{background:var(--tint)}#cam h2{padding-top:4px}
 #cam select{font:600 16px Figtree,sans-serif;width:100%;min-height:48px;padding:0 14px;border-radius:14px;border:0;background:var(--bg);color:var(--ink)}
@@ -162,7 +174,7 @@ button:disabled{opacity:.38;cursor:not-allowed;box-shadow:none}
 #res{display:grid;gap:8px;scroll-margin-top:12px}.sc{display:flex;gap:16px;align-items:center}#cam #res h3{margin-top:4px}#res li{margin-bottom:4px}#res b{font:700 64px/1 Gabarito,sans-serif}#res ul{margin:0;padding-left:18px}
 #cam .row{display:flex;gap:10px}#cam .row button{flex:1;padding:0 14px;min-height:56px}#cam .row :not(.go){background:var(--bg)}#cam small{font-size:14px;color:var(--soft)}
 </style>
-<dialog id="cam" aria-labelledby="ch"><div class="in">
+<dialog id="cam" tabindex="-1" autofocus aria-labelledby="ch"><div class="in">
 <div class="top"><h2 id="ch">Check my pose</h2><button id="cdone">Done</button></div>
 <select id="cpose" aria-label="Pose to check"></select>
 <p id="cmsg" role="status"></p>
@@ -724,7 +736,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(G&&!G.do
 function zform(){$('zlist').innerHTML=Object.entries(MED).map(([k,m])=>`<button data-k="${k}" aria-pressed="${k===S.med}"><span>${m.n}</span><small>${m.d}</small></button>`).join('');chips('zmins',[3,5,10,15,20].map(v=>[v,v+' min']),S.zm)}
 function medOpen(){audio();zform();$('zpick').hidden=false;$('zrun').hidden=true;$('zh').textContent='Meditate';$('zclose').textContent='Close';$('med').className='';if(!$('med').open)$('med').showModal();$('med').scrollTop=0}
 function medStart(k,min){audio();const m=MED[k],T=min*60,q=plan(k,T);Z={k,m,T,t:0,i:0,paused:false,done:false,...q};$('zpick').hidden=true;$('zrun').hidden=false;$('zctl').hidden=false;$('zh').textContent=m.n;$('zclose').textContent='End';$('med').className='on'+(m.night?' night':'');$('zword').textContent='';$('zline').textContent=m.lie?'Get comfortable. You can lie down for this one.':'Get comfortable.';
-  drop($('zfig'));const id=m.lie?'rest':'seat',o=figure(id,$('zfig'));draw(o,X[id].f.reduce((n,f)=>n+f[1],0)-.01);live.delete(o);if(!$('med').open)$('med').showModal();$('med').scrollTop=0;preload(q.lines.slice(0,5).map(l=>l.text).join(' '));zpause(false);chime(396);stayAwake(true);$('zpause').focus()}
+  drop($('zfig'));const id=m.lie?'rest':'seat',o=figure(id,$('zfig'));draw(o,X[id].f.reduce((n,f)=>n+f[1],0)-.01);live.delete(o);if(!$('med').open)$('med').showModal();$('med').scrollTop=0;preload(q.lines.slice(0,5).map(l=>l.text).join(' '));zpause(false);chime(396);stayAwake(true);$('med').focus()}
 function zpause(v){Z.paused=v;$('zpause').textContent=v?'Resume':'Pause';if(v){quiet();stopMusic()}else playMusic()}
 function medTick(dt){if(Z.paused||Z.done)return;Z.t+=dt;const{t,T,m,lines,start}=Z,l=lines[Z.i];
   if(l&&t>=l.at&&!busy()){Z.i++;if(!(l.b&&t>l.at+1.5)){if(!l.b)$('zline').textContent=l.text;say(l.text)}const nx=lines[Z.i];if(nx)preload(nx.text)}
@@ -822,9 +834,9 @@ function chime(f=528){if(!S.mon||!ac)return;if(!hall){hall=ac.createGain();const
 
 let G=null;
 function open(ids,j,session){audio();stayAwake(true);$('pmed').hidden=true;G={ids,j,session,sec:60,left:0,paused:false,done:false,start:j};
-  $('ctl').hidden=false;$('bar').innerHTML=ids.map(()=>'<div><b></b></div>').join('');$('play').showModal();load(j);if(session&&j===0)say(`${hello()}, and welcome. This is ${heading()[0]}. ${ids.length} poses over ${S.mins} minutes. ${BEGIN}`,true);$('pause').focus()}
+  $('ctl').hidden=false;$('bar').innerHTML=ids.map(()=>'<div><b></b></div>').join('');$('play').showModal();load(j);if(session&&j===0)say(`${hello()}, and welcome. This is ${heading()[0]}. ${ids.length} poses over ${S.mins} minutes. ${BEGIN}`,true);$('play').focus()}
 function load(j){quiet();G.j=j;G.sec=G.session?each(G.ids[j]):60*wt(G.ids[j]);G.left=G.sec;G.t=0;G.last='';G.flip=false;const x=X[G.ids[j]];drop($('scene'));G.fig=figure(G.ids[j],$('scene'));
-  $('pname').textContent=x.n;$('pchk').hidden=!CHECK[G.ids[j]];if(j===0&&document.activeElement===$('prev'))$('pause').focus();$('prev').disabled=j===0;$('next').textContent=j===G.ids.length-1?'Finish':'Next';setPause(false);changeMusic();chime();[j,j+1].forEach(k=>{const y=X[G.ids[k]];if(y)preload(y.n+'. '+y.f.map(f=>f[2]+'. '+f[3]).join(' ')+(y.two?' Now the other side.':''))})}
+  $('pname').textContent=x.n;$('pchk').hidden=!CHECK[G.ids[j]];if(j===0&&document.activeElement===$('prev'))$('play').focus();$('prev').disabled=j===0;$('next').textContent=j===G.ids.length-1?'Finish':'Next';setPause(false);changeMusic();chime();[j,j+1].forEach(k=>{const y=X[G.ids[k]];if(y)preload(y.n+'. '+y.f.map(f=>f[2]+'. '+f[3]).join(' ')+(y.two?' Now the other side.':''))})}
 function setPause(v){G.paused=v;G.c=-1;if(v){quiet();stopMusic()}else playMusic();$('pause').textContent=v?'Resume':'Pause'}
 function next(skipped){if(G.j<G.ids.length-1)return load(G.j+1);
   if(!G.session)return $('play').close();
@@ -849,6 +861,14 @@ function tick(dt){if(G.paused||G.done)return;const x=X[G.ids[G.j]],hold=busy()&&
   put('side',x.two?(G.flip?'Second side':'First side'):'');put('time',clock(Math.ceil(G.left)));put('breath',w.step[2]+(x.v?x.v==='top'?' (seen from above)':' (seen from the front)':''));put('cue',w.step[3]);
   if(!still.matches){const b=w.step[2]===I?w.q:1-w.q;$('scene').style.setProperty('--br',(.9+.14*b).toFixed(3))}
   [...$('bar').children].forEach((d,i)=>d.firstChild.style.width=(i<G.j?100:i>G.j?0:(1-G.left/G.sec)*100)+'%')}
+
+/* A phone can hold on to an old copy, above all from the Home Screen. Look for a newer one when the
+   app opens or comes back, and switch to it as soon as nothing is running. tools/stamp.py sets the version. */
+const VER=document.querySelector('meta[name=version]').content;let looked=0;
+async function freshen(){if(window.claude||!location.protocol.startsWith('http')||document.hidden||Date.now()-looked<60000)return;looked=Date.now();
+  try{const x=await fetch(location.pathname,{cache:'reload'});if(!x.ok)return;const v=((await x.text()).match(/name="version" content="([^"]+)"/)||[])[1];if(!v||v===VER||sessionStorage.getItem('tried')===v)return;
+    sessionStorage.setItem('tried',v);const go=()=>document.querySelector('dialog[open]')||$('find').value?setTimeout(go,2000):location.reload();go()}catch{}}
+document.addEventListener('visibilitychange',freshen);addEventListener('pageshow',freshen);
 
 let prev=0;function loop(ms){const dt=Math.min(.25,(ms-prev)/1000);prev=ms;
   if($('cam').open);else if(Z)medTick(dt);else if($('med').open);else if(G)tick(dt);else for(const o of live)if(o.seen){o.t+=dt;draw(o,o.t)}
