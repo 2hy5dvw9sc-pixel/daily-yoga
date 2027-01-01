@@ -17,7 +17,7 @@ header{position:relative;background:var(--sky);overflow:hidden}header svg{positi
 header .w{position:relative;padding-block:36px 120px}header p{margin-top:8px;max-width:34ch}
 form{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:20px}input,select{font:16px Figtree,sans-serif;min-height:48px;border:0;border-radius:14px;padding:0 14px;background:var(--bg);color:var(--ink);width:100%}
 section{padding-block:24px 8px}section h2+p{margin-top:8px}ul{list-style:none;margin:10px 0 0;padding:0}li{border-bottom:1px solid var(--line);padding:14px 0;display:grid;gap:8px}li>div{display:flex;flex-wrap:wrap;gap:8px}
-li.pick{padding:0}.pick button{width:100%;background:none;padding:14px 0;border-radius:0;justify-content:space-between;gap:14px;text-align:left}.pick button>small{flex:none;font-weight:600}.pick span small{font-weight:400}
+#sh,#gone{display:flex;justify-content:space-between;align-items:center;gap:12px}#gone{margin-top:12px}#sh button,#undo{flex:none}#books li{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px}#books .del{width:auto;background:var(--sky);border-radius:14px;padding:0 14px}li.pick{padding:0}.pick button{width:100%;background:none;padding:14px 0;border-radius:0;justify-content:space-between;gap:14px;text-align:left}.pick button>small{flex:none;font-weight:600}.pick span small{font-weight:400}
 footer{color:var(--soft);font-size:14px;padding-block:24px 48px}
 #top{padding-top:14px;display:flex;justify-content:space-between;gap:8px}#top select{width:auto;min-height:44px;background:var(--sky);font-weight:600}
 #text{padding-block:20px 250px}#text h1{margin-bottom:12px}#text h2{margin:28px 0 8px}#text p{margin-bottom:14px}#text span{cursor:pointer;border-radius:5px;scroll-margin:25vh}#text .now{background:var(--sky);box-shadow:0 0 0 3px var(--sky)}
@@ -33,7 +33,7 @@ footer{color:var(--soft);font-size:14px;padding-block:24px 48px}
 <div class="w"><h1>Listen to Wikipedia</h1><p>Any article, read by Heart.</p>
 <form id="f"><input id="q" type="search" placeholder="Name or Wikipedia link" aria-label="Find an article" required><button class="go">Find</button></form></div></header>
 <section class="w" id="found" hidden><h2>Articles found</h2><p id="msg" role="status"></p><ul id="hits"></ul></section>
-<section class="w" id="shelf" hidden><h2>Continue listening</h2><ul id="books"></ul></section>
+<section class="w" id="shelf" hidden><div id="sh"><h2>Continue listening</h2><button id="wipe">Remove all</button></div><ul id="books"></ul><p id="gone" role="status" hidden><span></span><button id="undo">Undo</button></p></section>
 <p class="w" id="vnote"></p>
 <footer class="w">Text from <a href="https://en.wikipedia.org">Wikipedia</a> is shared, tidied for listening, under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Heart is an AI voice, Kokoro, that runs on your device. It uses Google's MediaPipe.</footer>
 </main>
@@ -81,7 +81,12 @@ $('f').onsubmit=async e=>{e.preventDefault();$('found').hidden=false;$('hits').r
     $('msg').textContent=p.length?'Tap one to listen.':'Nothing found. Try another name.';$('hits').replaceChildren(...p.map(x=>row(x.pageid,x.title,x.description||'')))
   }catch{$('msg').textContent="Wikipedia didn't answer. Check your connection and try again."}};
 const row=(id,t,d)=>el('li',{className:'pick'},el('button',{onclick:()=>{unlock();open(id)}},el('span',{},el('h3',{textContent:t}),el('small',{textContent:d})),el('small',{textContent:'Listen'})));
-function home(){$('shelf').hidden=!S.recent.length;$('books').replaceChildren(...S.recent.map(x=>row(x.id,x.title,x.i?Math.round(100*x.i/x.n)+'% heard':'From the start')));
+/* Removing can be undone until the page is left or another article is opened. */
+let was=null;function remove(next,t){was=S.recent;S.recent=next;save();$('gone').firstChild.textContent=t;home();$('undo').focus()}
+$('wipe').onclick=()=>remove([],'All articles removed.');$('undo').onclick=()=>{S.recent=was;was=null;save();home()};
+function home(){$('shelf').hidden=!S.recent.length;$('wipe').hidden=S.recent.length<2;
+  $('books').replaceChildren(...S.recent.map(x=>{const li=row(x.id,x.title,x.i?Math.round(100*x.i/x.n)+'% heard':'From the start');li.append(el('button',{className:'del',textContent:'Remove',ariaLabel:'Remove '+x.title,onclick:()=>remove(S.recent.filter(y=>y.id!==x.id),x.title+' removed.')}));return li}));
+  if(was)$('shelf').hidden=false;$('gone').hidden=!was;
   $('vnote').textContent=chip===false?"This browser can't use the graphics chip, which Heart needs. On an iPhone, update to iOS 26 or later.":S.have?'':'The first time, Heart downloads about 300 MB, so use Wi-Fi.'}
 
 /* ---------- Heart: the Kokoro model on the graphics chip, in a background worker ---------- */
@@ -121,10 +126,10 @@ const stat=t=>$('stat').textContent=t;
 let open1=false;function unlock(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}if(!open1){open1=true;au.src=URL.createObjectURL(wav(new Float32Array(2400),24000,0));au.play().catch(()=>{open1=false});}}
 let lock=null;async function awake(b){try{if(b&&!lock&&navigator.wakeLock)lock=await navigator.wakeLock.request('screen');else if(!b&&lock){lock.release();lock=null}}catch{lock=null}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){lock=null;if(on)awake(true)}});
-async function open(id){const me=++turn;$('home').hidden=true;$('read').hidden=false;$('text').replaceChildren(el('p',{textContent:'Opening the article…'}));stat('');scrollTo(0,0);A=null;let p;
+async function open(id){const me=++turn;was=null;$('home').hidden=true;$('read').hidden=false;$('text').replaceChildren(el('p',{textContent:'Opening the article…'}));stat('');scrollTo(0,0);A=null;let p;
   try{p=(await(await fetch(API+'prop=extracts%7Cinfo&inprop=url&explaintext=1&exsectionformat=wiki&pageids='+id)).json()).query.pages[0];if(!p.extract)throw 0}catch{if(me===turn)$('text').replaceChildren(el('p',{textContent:"The article couldn't load. Go back and try again."}));return}
   if(me!==turn)return;drop();A={id,title:p.title,url:p.fullurl||'https://en.wikipedia.org/?curid='+id,lines:[['h',p.title],...script(p.extract)]};
-  const was=S.recent.find(x=>x.id===id);cur=was?Math.min(was.i,A.lines.length-1):0;wait=true;spans=[];const box=document.createDocumentFragment();let q;
+  const old=S.recent.find(x=>x.id===id);cur=old?Math.min(old.i,A.lines.length-1):0;wait=true;spans=[];const box=document.createDocumentFragment();let q;
   A.lines.forEach(([k,x],i)=>{const s=el('span',{textContent:x,onclick:()=>{unlock();go(i);if(!on)play()}});spans.push(s);if(k==='h'){box.append(el(i?'h2':'h1',{},s));q=null}else{if(k==='p'||!q)box.append(q=el('p'));else q.append(' ');q.append(s)}});
   box.append(el('p',{},el('small',{},'From ',el('a',{href:A.url,target:'_blank',rel:'noopener',textContent:'the Wikipedia article'}),' by its contributors, CC BY-SA 4.0.')));
   $('text').replaceChildren(box);$('seek').max=A.lines.length-1;$('pace').value=S.pace;stat('');
