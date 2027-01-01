@@ -92,6 +92,8 @@ dialog .in{min-height:100%;max-width:640px;margin:auto;padding:14px max(4vw,16px
 .ctl{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:10px}.ctl button{background:var(--bg);min-height:56px}.ctl .go{background:var(--act);padding:0}
 .vol{display:grid;grid-template-columns:auto minmax(0,1fr) 3em;gap:12px;align-items:center;min-height:44px;font-size:15px}.vol input{width:100%;height:44px;margin:0;accent-color:var(--act)}.vol output{text-align:right;font-variant-numeric:tabular-nums}
 #pchk{align-self:start;padding:0;text-decoration:underline;text-underline-offset:4px}
+button:disabled{opacity:.38;cursor:not-allowed;box-shadow:none}
+.ctl button:disabled{background:transparent}
 [hidden]{display:none!important}
 </style>
 <dialog id="play" aria-labelledby="pname"><div class="in">
@@ -822,7 +824,7 @@ let G=null;
 function open(ids,j,session){audio();stayAwake(true);$('pmed').hidden=true;G={ids,j,session,sec:60,left:0,paused:false,done:false,start:j};
   $('ctl').hidden=false;$('bar').innerHTML=ids.map(()=>'<div><b></b></div>').join('');$('play').showModal();load(j);if(session&&j===0)say(`${hello()}, and welcome. This is ${heading()[0]}. ${ids.length} poses over ${S.mins} minutes. ${BEGIN}`,true);$('pause').focus()}
 function load(j){quiet();G.j=j;G.sec=G.session?each(G.ids[j]):60*wt(G.ids[j]);G.left=G.sec;G.t=0;G.last='';G.flip=false;const x=X[G.ids[j]];drop($('scene'));G.fig=figure(G.ids[j],$('scene'));
-  $('pname').textContent=x.n;$('pchk').hidden=!CHECK[G.ids[j]];$('prev').disabled=j===0;$('next').textContent=j===G.ids.length-1?'Finish':'Next';setPause(false);changeMusic();chime();[j,j+1].forEach(k=>{const y=X[G.ids[k]];if(y)preload(y.n+'. '+y.f.map(f=>f[2]+'. '+f[3]).join(' ')+(y.two?' Now the other side.':''))})}
+  $('pname').textContent=x.n;$('pchk').hidden=!CHECK[G.ids[j]];if(j===0&&document.activeElement===$('prev'))$('pause').focus();$('prev').disabled=j===0;$('next').textContent=j===G.ids.length-1?'Finish':'Next';setPause(false);changeMusic();chime();[j,j+1].forEach(k=>{const y=X[G.ids[k]];if(y)preload(y.n+'. '+y.f.map(f=>f[2]+'. '+f[3]).join(' ')+(y.two?' Now the other side.':''))})}
 function setPause(v){G.paused=v;G.c=-1;if(v){quiet();stopMusic()}else playMusic();$('pause').textContent=v?'Resume':'Pause'}
 function next(skipped){if(G.j<G.ids.length-1)return load(G.j+1);
   if(!G.session)return $('play').close();
