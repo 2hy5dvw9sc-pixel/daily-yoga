@@ -52,7 +52,7 @@ let S={pace:'1.15',recent:[],have:false},A=null,spans=[],cur=0,on=false,turn=0;t
 /* Normal became the default pace: move everyone to it once, then keep what they choose. */
 if(S.pv!==2){S.pace='1.15';S.pv=2}
 const save=()=>{try{localStorage.setItem('listen2',JSON.stringify(S))}catch{}};
-let chip=null;const TRY=location.hash==='#try-fast';(async()=>{try{const a=TRY||navigator.gpu&&await navigator.gpu.requestAdapter({powerPreference:'high-performance'});chip=!!a}catch{chip=false}if(!A)home()})();
+let chip=null,was=null;const TRY=location.hash==='#try-fast';(async()=>{try{const a=TRY||navigator.gpu&&await navigator.gpu.requestAdapter({powerPreference:'high-performance'});chip=!!a}catch{chip=false}if(!A)home()})();
 if(!S.have&&self.caches)caches.match(FAST).then(x=>{if(x){S.have=true;save();if(!A)home()}}).catch(()=>{});
 const SW=navigator.serviceWorker,fast=!!self.crossOriginIsolated;
 if(SW&&!fast)SW.register('sw.js').catch(()=>{});
@@ -82,7 +82,7 @@ $('f').onsubmit=async e=>{e.preventDefault();$('found').hidden=false;$('hits').r
   }catch{$('msg').textContent="Wikipedia didn't answer. Check your connection and try again."}};
 const row=(id,t,d)=>el('li',{className:'pick'},el('button',{onclick:()=>{unlock();open(id)}},el('span',{},el('h3',{textContent:t}),el('small',{textContent:d})),el('small',{textContent:'Listen'})));
 /* Removing can be undone until the page is left or another article is opened. */
-let was=null;function remove(next,t){was=S.recent;S.recent=next;save();$('gone').firstChild.textContent=t;home();$('undo').focus()}
+function remove(next,t){was=S.recent;S.recent=next;save();$('gone').firstChild.textContent=t;home();$('undo').focus()}
 $('wipe').onclick=()=>remove([],'All articles removed.');$('undo').onclick=()=>{S.recent=was;was=null;save();home()};
 function home(){$('shelf').hidden=!S.recent.length;$('wipe').hidden=S.recent.length<2;
   $('books').replaceChildren(...S.recent.map(x=>{const li=row(x.id,x.title,x.i?Math.round(100*x.i/x.n)+'% heard':'From the start');li.append(el('button',{className:'del',textContent:'Remove',ariaLabel:'Remove '+x.title,onclick:()=>remove(S.recent.filter(y=>y.id!==x.id),x.title+' removed.')}));return li}));
